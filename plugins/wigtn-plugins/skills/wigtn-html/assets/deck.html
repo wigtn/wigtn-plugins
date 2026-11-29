@@ -151,6 +151,60 @@ body { overflow: hidden; }
 .stage table { font-size: 15px; }
 .th-dark thead th { background: var(--text); color: var(--bg); font-size: 13px; }
 
+/* 카메라: 장을 넘길 때 화면이 움직이는 방식(push · turn · slide · none). 기본은 push이고 구간 표지는 turn이다.
+   .deck의 data-camera가 발표 전체의 기본, 장표의 data-camera가 그 장만의 값이다 */
+.slide { background: var(--bg); }
+.slide.is-leaving, .slide.is-entering { display: grid; animation-duration: 0.62s; animation-fill-mode: both; animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); pointer-events: none; }
+.slide.is-entering { z-index: 2; }
+.slide.is-leaving { z-index: 1; }
+.slide.is-entering[data-cam="turn"] { animation-name: cam-turn-in; transform-origin: 100% 50%; }
+.slide.is-leaving[data-cam="turn"] { animation-name: cam-turn-out; transform-origin: 0% 50%; }
+.slide.is-entering[data-cam="turn"].is-back { animation-name: cam-turn-in-back; transform-origin: 0% 50%; }
+.slide.is-leaving[data-cam="turn"].is-back { animation-name: cam-turn-out-back; transform-origin: 100% 50%; }
+.slide.is-entering[data-cam="push"] { animation-name: cam-push-in; }
+.slide.is-leaving[data-cam="push"] { animation-name: cam-push-out; }
+.slide.is-entering[data-cam="push"].is-back { animation-name: cam-pull-in; }
+.slide.is-leaving[data-cam="push"].is-back { animation-name: cam-pull-out; }
+.slide.is-entering[data-cam="slide"] { animation-name: cam-slide-in; }
+.slide.is-leaving[data-cam="slide"] { animation-name: cam-slide-out; }
+.slide.is-entering[data-cam="slide"].is-back { animation-name: cam-slide-in-back; }
+.slide.is-leaving[data-cam="slide"].is-back { animation-name: cam-slide-out-back; }
+@keyframes cam-turn-in { from { transform: perspective(2400px) translateX(46%) rotateY(-58deg); opacity: 0; } to { transform: perspective(2400px) translateX(0) rotateY(0); opacity: 1; } }
+@keyframes cam-turn-out { from { transform: perspective(2400px) translateX(0) rotateY(0); opacity: 1; } to { transform: perspective(2400px) translateX(-46%) rotateY(58deg); opacity: 0; } }
+@keyframes cam-turn-in-back { from { transform: perspective(2400px) translateX(-46%) rotateY(58deg); opacity: 0; } to { transform: perspective(2400px) translateX(0) rotateY(0); opacity: 1; } }
+@keyframes cam-turn-out-back { from { transform: perspective(2400px) translateX(0) rotateY(0); opacity: 1; } to { transform: perspective(2400px) translateX(46%) rotateY(-58deg); opacity: 0; } }
+@keyframes cam-push-in { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes cam-push-out { from { transform: scale(1); opacity: 1; } to { transform: scale(1.22); opacity: 0; } }
+@keyframes cam-pull-in { from { transform: scale(1.22); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes cam-pull-out { from { transform: scale(1); opacity: 1; } to { transform: scale(0.82); opacity: 0; } }
+@keyframes cam-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes cam-slide-out { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes cam-slide-in-back { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes cam-slide-out-back { from { transform: translateX(0); } to { transform: translateX(100%); } }
+.stage.is-moving { overflow: hidden; }
+/* 비스듬히 본 화면: data-turn을 붙인 그림은 처음에 기울어져 보이고, 넘기면 정면으로 돌아온다 */
+.deck.is-ready [data-turn] { transform: perspective(1500px) rotateY(-24deg) rotateX(7deg) scale(0.9); transform-origin: 30% 50%; transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.8s; box-shadow: 28px 34px 60px -24px var(--text-2); }
+.deck.is-ready [data-turn="right"] { transform: perspective(1500px) rotateY(24deg) rotateX(7deg) scale(0.9); transform-origin: 70% 50%; }
+.deck.is-ready [data-turn].is-shown { transform: none; box-shadow: none; }
+
+/* 쌓아 둔 화면: 찍어 온 화면이 여러 장일 때 비스듬히 겹쳐 놓고, 넘길 때마다 다음 장이 앞으로 나온다 */
+.pile { position: relative; min-height: 0; flex: 1; }
+.deck.is-ready .pile { perspective: 1800px; }
+.deck.is-ready .pile > .shot {
+  position: absolute; left: 0; top: 0; width: 80%; gap: 0;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  box-shadow: 18px 24px 44px -22px var(--text-2);
+  transform-origin: 20% 50%;
+  transform: translate(calc(var(--i) * 58px), calc(var(--i) * 34px)) rotateY(-16deg) rotateX(4deg) scale(calc(1 - var(--i) * 0.035));
+  z-index: calc(10 - var(--i));
+  transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.5s;
+}
+.deck.is-ready .pile > .shot img { border: 0; border-radius: 0; max-height: 330px; object-fit: cover; object-position: left top; }
+.deck.is-ready .pile > .shot figcaption { padding: 8px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid var(--line); background: var(--bg); }
+.deck.is-ready .pile > .shot.is-shown { transform: translate(0, 0) rotateY(-16deg) rotateX(4deg) scale(1); z-index: calc(20 + var(--i)); }
+.deck.is-ready .pile > .shot:has(~ .shot.is-shown) { transform: translate(-34px, -22px) rotateY(-16deg) rotateX(4deg) scale(0.93); opacity: 0.35; z-index: 1; }
+.deck:not(.is-ready) .pile { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
 /* 단계 공개: 넘길 때마다 하나씩 나타난다. 인쇄할 때와 스크립트가 꺼졌을 때는 모두 보인다 */
 .deck.is-ready [data-step] { opacity: 0; visibility: hidden; transition: opacity 0.2s; }
 .deck.is-ready [data-step].is-shown { opacity: 1; visibility: visible; }
@@ -193,16 +247,19 @@ html:has(.deck:not(.is-ready)), html:has(.deck:not(.is-ready)) body { height: au
   .slide { position: relative; display: grid !important; width: 1280px; height: 720px; break-after: page; }
   .slide:last-of-type { break-after: auto; }
   .deck.is-ready [data-step] { opacity: 1; visibility: visible; }
+  .deck.is-ready [data-turn] { transform: none; box-shadow: none; }
+  .deck.is-ready .pile { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; perspective: none; }
+  .deck.is-ready .pile > .shot, .deck.is-ready .pile > .shot.is-shown { position: static; width: auto; transform: none; opacity: 1; box-shadow: none; }
   .deck-progress, .deck-ctl, .deck-outline, .deck-notes, .deck-count { display: none !important; }
 }
-@media (prefers-reduced-motion: reduce) { .deck * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .deck * { transition: none !important; animation: none !important; } }
 </style>
 <!-- 발표 자료. 장표는 <section class="slide">이고 data-layout으로 배치를 고른다:
      cover(표지) · map(지도) · section(구간 표지) · 없음(주장 + 그림 + 근거) · number(큰 숫자) · close(마무리).
      몸 안에서는 .cols(.c-7-5 등)로 칸을 나누고 .fig .evidence .bars .stats .steps .kicker를 조합한다.
      제목은 주제가 아니라 주장으로 쓴다. 한 장에 주장 하나. 넘치면 글자를 줄이지 않고 장을 나눈다.
      data-step을 붙인 요소는 넘길 때마다 적힌 순서대로 하나씩 나타난다. 발표자 메모는 <aside class="notes">. -->
-<div class="deck">
+<div class="deck" data-camera="push">
   <main class="stage">
 
     <section class="slide" data-layout="cover">
@@ -348,7 +405,8 @@ html:has(.deck:not(.is-ready)), html:has(.deck:not(.is-ready)) body { height: au
   if (!slides.length) return;
   const showAll = /[?&]steps=all\b/.test(location.search);
   const pad = (n) => String(n).padStart(2, "0");
-  const stepsOf = (s) => [...s.querySelectorAll("[data-step]")];
+  const stepsOf = (s) => [...s.querySelectorAll("[data-step], [data-turn], .pile > .shot + .shot")];
+  stage.querySelectorAll(".pile").forEach((pile) => [...pile.children].forEach((c, i) => c.style.setProperty("--i", i)));
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
   let cur = 0, shown = 0;
 
@@ -385,10 +443,31 @@ html:has(.deck:not(.is-ready)), html:has(.deck:not(.is-ready)) body { height: au
     notes.hidden = !(notesOn && notes.textContent);
     try { history.replaceState(null, "", "#" + (cur + 1)); } catch (e) {}
   }
+  let moving = 0;
+  function move(from, to) {
+    // 장표에 적은 것이 먼저다. 적지 않았으면 구간 표지는 turn, 나머지는 .deck에 적은 것(기본 push)
+    const cam = slides[to].dataset.camera || (slides[to].dataset.layout === "section" ? "turn" : deck.dataset.camera) || "none";
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    slides.forEach((s) => s.classList.remove("is-leaving", "is-entering", "is-back"));
+    if (cam === "none" || still || from === to) return;
+    const back = to < from;
+    [[slides[from], "is-leaving"], [slides[to], "is-entering"]].forEach(([s, c]) => {
+      s.dataset.cam = cam; s.classList.add(c); s.classList.toggle("is-back", back);
+    });
+    stage.classList.add("is-moving");
+    const mine = ++moving;
+    setTimeout(() => {
+      if (mine !== moving) return;
+      slides.forEach((s) => s.classList.remove("is-leaving", "is-entering", "is-back"));
+      stage.classList.remove("is-moving");
+    }, 660);
+  }
   function go(i, atEnd) {
+    const from = cur;
     cur = Math.max(0, Math.min(slides.length - 1, i));
     const n = stepsOf(slides[cur]).length;
     shown = atEnd || showAll ? n : 0;
+    if (deck.classList.contains("is-ready") && started) move(from, cur);
     render();
   }
   function next() {
@@ -466,8 +545,10 @@ html:has(.deck:not(.is-ready)), html:has(.deck:not(.is-ready)) body { height: au
     const n = parseInt(location.hash.slice(1), 10);
     if (n && n - 1 !== cur) go(n - 1);
   });
+  let started = false;
   deck.classList.add("is-ready");
   fit();
   go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  started = true;
 })();
 </script>
