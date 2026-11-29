@@ -6,7 +6,7 @@
 
 **一个插件。11 个智能体。从创意到通过验证的提交。**
 
-![Version](https://img.shields.io/badge/v0.1.29-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.30-Unified_Plugin-FF6B6B?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
 ![Skills](https://img.shields.io/badge/10-Skills-00D4AA?style=for-the-badge)
@@ -247,7 +247,7 @@ WIGTN Plugins 是一个 Claude Code 插件，由 11 个专业智能体负责需�
 | `screen-spec` | 从 PRD 生成 5 种 UI 产物 — IA、用户流程、屏幕规格、可点击 Wireframe HTML、Dev Handoff。灰度 + 语义色 lo-fi 线框图（风格在 `/implement` 决定）。由 `/screen-spec` 调用 |
 | `team-memory-protocol` | 并行构建中跨智能体共享上下文（SHARED_CONTEXT）管理 |
 | `wigtn-artifact` | 将文档型页面制作为 claude.ai artifact，并在同一地址上逐层打磨（结构 → 间距与文字 → 颜色 → 细节）。先询问格式（一页摘要、长篇指南、数据介绍、状态看板），再用宽松的行高、字距和段距、Pretendard 正文字体与 WIGTN 颜色变量组装仅浅色主题的起始文件。图示由 JSON 输入经 ELK 布局生成，出现重叠、绕行连线或未标记的循环时会中止 |
-| `wigtn-html` | 把演讲材料做成在浏览器中翻页的单个 `.html` 文件，用来代替 .pptx。固定 1280×720 舞台上的 16:9 幻灯片会随窗口缩放，支持键盘和滑动翻页、分步显示、标签页、点击节点只保留相连连线的图示、目录和演讲者备注，通过浏览器打印可得到每页一张幻灯片的 PDF。叙事规则来自 `wigtn-ppt`，字体与颜色变量来自 `wigtn-artifact`。Pretendard 仅保留用到的字形并与图片一起内嵌，可离线打开，通过邮件发送也不会损坏。也可以把滚动阅读的文档导出为单个文件 |
+| `wigtn-html` | 把演讲材料做成在浏览器中翻页的单个 `.html` 文件，用来代替 .pptx。固定 1280×720 舞台上的 16:9 幻灯片会随窗口缩放，支持键盘和滑动翻页、分步显示、标签页、点击节点只保留相连连线的图示、嵌入网页截图的证据栏、条形对比、大数字行、目录和演讲者备注，通过浏览器打印可得到每页一张幻灯片的 PDF。叙事规则来自 `wigtn-ppt`，字体与颜色变量来自 `wigtn-artifact`。Pretendard 仅保留用到的字形并与图片一起内嵌，可离线打开，通过邮件发送也不会损坏。也可以把滚动阅读的文档导出为单个文件 |
 | `wigtn-ppt` | 从故事出发生成可编辑的 .pptx 演讲或汇报材料：先确定一句话论点和阶段地图（目录），再为每页确定论断式标题、副标题、证据、关键数字和出处。构建前由检查器拦截主题式标题、无出处的数字、前面没有反方论据的提案、溢出的文字和韩文空格错误。固定网格上的 16 种布局（标题 28pt、副标题 16pt、正文 14pt 以上），原生图表、可在 PowerPoint 中转换为形状的 SVG、演讲者备注，并用 LibreOffice 渲染检查。提供 WIGTN Light/Dark 与中性主题，也可使用主题文件；仍支持 HTML 输出 |
 
 </details>

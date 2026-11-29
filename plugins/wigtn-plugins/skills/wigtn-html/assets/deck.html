@@ -86,6 +86,71 @@ body { overflow: hidden; }
 .diagram.has-pick [data-node], .diagram.has-pick [data-from] { opacity: 0.22; transition: opacity 0.15s; }
 .diagram.has-pick .is-picked { opacity: 1; }
 
+/* 밀도 높은 발표 장표: 제목 + 가는 선 + 한 줄 요지, 그 아래 그림과 근거를 나란히 */
+.stage {
+  --size-body: 18px; --size-small: 15px; --size-label: 13px; --size-h3: 20px; --size-h2: 34px; --size-h1: 60px;
+  --lh-body: 1.65; --lh-dense: 1.55; --pad-x: 56px; --mark: #FFE9A8;
+}
+.slide { padding: 40px var(--pad-x) 52px; gap: 24px; }
+.s-head { gap: 0; }
+.s-head h2 { padding-bottom: 14px; border-bottom: 1.5px solid var(--text); }
+.s-head .sub { padding-top: 14px; font-size: 16px; color: var(--text-2); max-width: 1000px; }
+.s-tag { position: absolute; right: var(--pad-x); top: 52px; font-family: var(--font-display); font-size: 13px; font-weight: 500; letter-spacing: 0.04em; color: var(--accent-text); }
+.s-body { justify-content: flex-start; gap: 22px; }
+.s-foot { font-size: 13px; padding-right: 120px; }
+.deck-count { bottom: 22px; font-size: 13px; }
+.cols { display: grid; gap: 40px; min-height: 0; flex: 1; align-items: stretch; }
+.cols > * { min-width: 0; min-height: 0; }
+.c-6-6 { grid-template-columns: 1fr 1fr; } .c-7-5 { grid-template-columns: 7fr 5fr; } .c-5-7 { grid-template-columns: 5fr 7fr; } .c-3 { grid-template-columns: repeat(3, 1fr); }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+.fig { margin: 0; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.fig > svg, .fig > img { width: 100%; flex: 1; min-height: 0; object-fit: contain; }
+.fig figcaption, .cap { font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.kicker { font-size: 13px; font-weight: 700; color: var(--text); padding-bottom: 8px; border-bottom: 1px solid var(--text); }
+/* 근거 자료: 인용한 원문 조각. 강조는 형광 한 줄 */
+.evidence { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.evidence .src { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: 13px; line-height: 1.4; color: var(--text-2); }
+.evidence .ttl { font-size: 15px; font-weight: 700; line-height: 1.5; }
+.evidence blockquote { margin: 0; font-size: 15px; line-height: 1.7; color: var(--text-2); }
+.evidence mark { background: var(--mark); color: var(--text); padding: 1px 2px; }
+/* 찍어 온 화면: 웹 페이지나 논문의 실제 모습. 테두리로 장표와 가른다. 아래에 출처와 확인한 날짜 */
+.shot { margin: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.shot img { display: block; width: 100%; min-height: 0; flex: 0 1 auto; object-fit: contain; object-position: left top; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.shot figcaption { font-family: var(--font-mono); font-size: 13px; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+/* 큰 숫자 줄 */
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 32px; }
+.stat b { display: block; font-family: var(--font-display); font-size: 40px; line-height: 1.2; font-weight: 700; color: var(--text); }
+.stat.is-key b { color: var(--accent-text); }
+.stat span { display: block; margin-top: 4px; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.stat small { display: block; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+/* 가로 막대 비교 */
+.bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 12px 14px; align-items: center; font-size: 15px; line-height: 1.4; }
+.bars i { display: block; height: 18px; width: calc(var(--v) * 1%); background: var(--line); border-radius: 2px; }
+.bars .is-key { font-weight: 700; } .bars i.is-key { background: var(--accent); }
+.bars em { font-style: normal; font-family: var(--font-mono); font-size: 14px; color: var(--text-2); }
+.bars em.is-key { color: var(--accent-text); }
+/* 번호 붙은 단계 */
+.steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.steps li { display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; font-weight: 700; font-size: 17px; line-height: 1.5; }
+.steps li::before { content: attr(data-n); font-family: var(--font-mono); font-weight: 500; color: var(--text-2); }
+.steps li small { grid-column: 2; font-weight: 400; font-size: 14px; color: var(--text-2); }
+.steps li.is-key, .steps li.is-key::before { color: var(--accent-text); }
+/* 삽화: 선과 면만. 색은 토큰 */
+.ill { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ill .f0 { fill: var(--bg); } .ill .f1 { fill: var(--surface-2); } .ill .f2 { fill: var(--line); }
+.ill .fa { fill: var(--accent); stroke: none; } .ill .sa { stroke: var(--accent); } .ill .s2 { stroke: var(--text-2); }
+.ill .dash { stroke-dasharray: 5 5; } .ill .thin { stroke-width: 1.5; }
+.ill text { stroke: none; fill: var(--text); font-family: var(--font-body); font-size: 15px; font-weight: 500; text-anchor: middle; }
+.ill text.t2 { fill: var(--text-2); font-size: 13px; font-weight: 400; } .ill text.ta { fill: var(--accent-text); font-weight: 700; }
+.slide[data-layout="cover"] { padding-top: 64px; grid-template-rows: auto minmax(0, 1fr) auto; }
+.slide[data-layout="cover"] .s-body { justify-content: flex-start; gap: 14px; }
+.slide[data-layout="cover"] .sub { font-size: 20px; }
+.cover-fig { min-height: 0; border-top: 1.5px solid var(--text); padding-top: 8px; }
+.cover-fig svg { width: 100%; height: 100%; }
+.stage th, .stage td { padding: 9px 14px; }
+.stage table { font-size: 15px; }
+.th-dark thead th { background: var(--text); color: var(--bg); font-size: 13px; }
+
 /* 단계 공개: 넘길 때마다 하나씩 나타난다. 인쇄할 때와 스크립트가 꺼졌을 때는 모두 보인다 */
 .deck.is-ready [data-step] { opacity: 0; visibility: hidden; transition: opacity 0.2s; }
 .deck.is-ready [data-step].is-shown { opacity: 1; visibility: visible; }
@@ -133,7 +198,8 @@ html:has(.deck:not(.is-ready)), html:has(.deck:not(.is-ready)) body { height: au
 @media (prefers-reduced-motion: reduce) { .deck * { transition: none !important; } }
 </style>
 <!-- 발표 자료. 장표는 <section class="slide">이고 data-layout으로 배치를 고른다:
-     cover(표지) · map(지도) · section(구간 표지) · 없음(주장 + 근거) · split(글 + 그림) · number(큰 숫자) · close(마무리).
+     cover(표지) · map(지도) · section(구간 표지) · 없음(주장 + 그림 + 근거) · number(큰 숫자) · close(마무리).
+     몸 안에서는 .cols(.c-7-5 등)로 칸을 나누고 .fig .evidence .bars .stats .steps .kicker를 조합한다.
      제목은 주제가 아니라 주장으로 쓴다. 한 장에 주장 하나. 넘치면 글자를 줄이지 않고 장을 나눈다.
      data-step을 붙인 요소는 넘길 때마다 적힌 순서대로 하나씩 나타난다. 발표자 메모는 <aside class="notes">. -->
 <div class="deck">
@@ -190,18 +256,37 @@ html:has(.deck:not(.is-ready)), html:has(.deck:not(.is-ready)) body { height: au
       <aside class="notes">{{발표자 메모. 화면에는 N을 눌러야 보인다}}</aside>
     </section>
 
-    <section class="slide" data-layout="split">
+    <section class="slide">
+      <span class="s-tag">{{01 단계 이름}}</span>
       <header class="s-head">
-        <h2>{{그림이 답하는 질문을 주장으로 바꾼 제목}}</h2>
+        <h2>{{주장형 제목}}</h2>
+        <p class="sub">{{한두 문장 요지. 이 장의 그림과 근거가 무엇을 말하는지}}</p>
       </header>
       <div class="s-body">
-        <ul class="points">
-          <li>{{그림에서 먼저 볼 곳}}</li>
-          <li data-step>{{그다음 볼 곳}}</li>
-        </ul>
-        <div>{{도식 조각(diagram.mjs의 --out)이나 그림. 노드를 누르면 이어진 선만 남는다}}</div>
+        <div class="cols c-7-5">
+          <figure class="fig">
+            {{그림 자리. 도식 조각, 삽화 SVG, 차트 가운데 하나. 찍어 온 화면이면 이 figure를 class="shot"으로 바꾼다}}
+            <figcaption>{{그림을 읽는 순서 한 문장}}</figcaption>
+          </figure>
+          <div class="stack">
+            <div class="evidence">
+              <div class="src"><span>{{출처 이름}}</span><span>{{날짜}}</span></div>
+              <div class="ttl">{{자료 제목}}</div>
+              <blockquote>{{원문을 그대로 옮긴 한두 문장. <mark>핵심 구절</mark>만 강조}}</blockquote>
+            </div>
+            <div class="kicker">{{작은 제목}}</div>
+            <div class="bars">
+              <span>{{견줄 것}}</span><i style="--v:100"></i><em>{{값}}</em>
+              <span class="is-key">{{강조할 것}}</span><i class="is-key" style="--v:40"></i><em class="is-key">{{값}}</em>
+            </div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat is-key"><b>{{숫자}}</b><span>{{무엇의 숫자인가}}</span><small>{{조건이나 견준 대상}}</small></div>
+          <div class="stat"><b>{{숫자}}</b><span>{{이름}}</span><small>{{조건}}</small></div>
+        </div>
       </div>
-      <div class="s-foot">{{읽는 순서 한 문장}}</div>
+      <div class="s-foot">{{출처: 그림, 인용, 숫자가 온 곳}}</div>
     </section>
 
     <section class="slide" data-layout="number">
