@@ -63,7 +63,7 @@ node "$SKILL/scripts/check-video.mjs" out/demo.mp4 --max-seconds 150 --width 192
 한 번에 묶어서 확인한다. 대화나 자료에서 이미 알 수 있는 것은 묻지 않는다.
 
 1. **길이 제한(초)**: 제출처 공고에서 직접 확인한다. 아래 기본값은 출발점일 뿐이다. 기억이나 지난해 규정으로 정하지 않는다.
-2. **해상도와 fps**: 기본 1920×1080, 30fps. 제출처가 파일 형식이나 크기 제한을 두는지도 본다.
+2. **해상도와 fps**: 1920×1080, 30fps. 템플릿의 화면 배치는 1920×1080 고정이다. 다른 크기가 필요하면 1920×1080으로 렌더한 다음 변환한다(예: `npx remotion ffmpeg -i out/demo.mp4 -vf scale=1280:720 -c:a copy out/demo-720p.mp4`). 제출처가 파일 형식이나 크기 제한을 두는지도 본다.
 3. **화면 글자 언어**: 자막, 화면 속 글자, 녹화되는 제품 UI까지 포함한다.
 4. **음성**: 자막만 / TTS 음성 / 사람이 녹음. 정하지 않았으면 자막만으로 시작한다.
 5. **올릴 곳**: 제출 시스템에 직접 올리는지, 영상 사이트 링크로 내는지. 익명 심사라면 이름·소속·저장소 주소가 화면에 나오면 안 된다.
@@ -80,7 +80,7 @@ node "$SKILL/scripts/check-video.mjs" out/demo.mp4 --max-seconds 150 --width 192
 | 숫자 | 화면과 대본의 모든 숫자가 사실 확인 표에 근거(파일 + commit)를 가진다 | 숫자가 있으면 같은 규칙 |
 | 글자 크기 | 24px 이상 | 20px 이상 |
 
-정한 값을 `src/config.ts`의 `LIMIT_SECONDS`(와 필요하면 `WIDTH`·`HEIGHT`·`FPS`)에 적는다. 타임라인이 이 값을 넘으면 빌드가 실패한다.
+정한 값을 `src/config.ts`의 `LIMIT_SECONDS`(와 필요하면 `FPS`)에 적는다. 타임라인이 이 값을 넘으면 빌드가 실패한다. `WIDTH`·`HEIGHT`는 1920×1080으로 둔다. 다른 값이면 빌드가 실패한다.
 
 ### 2단계: 대본을 쓴다 (`src/narration.ts`)
 
@@ -118,6 +118,8 @@ node "$SKILL/scripts/check-video.mjs" out/demo.mp4 --max-seconds 150 --width 192
    - 씬의 narration이 그 씬보다 길다
    - 앞 문장이 끝나기 전에 다음 문장이 시작한다(전환으로 씬이 겹치는 구간에서 생긴다)
    - `narration.ts`의 씬 id가 `SCENES`에 없다
+   - `off`가 음수다(문장이 씬 시작보다 먼저 나온다)
+   - `WIDTH`·`HEIGHT`가 1920×1080이 아니다
 6. 색은 `src/theme.ts`의 `dark`·`light` 중 하나를 고르고 `accent`만 바꾼다. 다른 회사의 브랜드 색과 로고는 넣지 않는다.
 
 ### 6단계: (선택) TTS 음성
@@ -132,8 +134,10 @@ node "$SKILL/scripts/check-video.mjs" out/demo.mp4 --max-seconds 150 --width 192
 6. 스크립트는 줄마다 길이를 어떻게 얻었는지 적는다. `measured`는 ffprobe로 mp3를 잰 값, `aligned`는 provider가 준 마지막 글자 시각, `estimated`는 글자 수로 어림한 값이다. `measured`가 아닌 줄은 자막이 음성과 맞는지 들어서 확인한다.
 7. 대본을 고치면 그 줄의 음성은 낡은 것이 된다. `NARRATION_AUDIO = true`인 채로는 빌드가 실패하고 어느 줄인지 알려 준다. 낡은 음성이 새 자막 아래에서 재생되는 일은 없다. 고르는 길은 둘이다.
    - `NARRATION_AUDIO = false`로 돌려 자막만으로 작업을 잇는다(만들어 둔 음성과 manifest는 그대로 남는다).
-   - 바뀐 줄만 다시 만든다(`--only id1,id2`). 이것도 유료이므로 다시 승인받는다.
+   - 바뀐 줄만 다시 만든다(`--only id1,id2`). 이것도 유료이므로 다시 승인받는다. `--only` 뒤에 id를 빠뜨리면 아무것도 보내지 않고 멈춘다. 전체를 보내지 않는다.
 8. 오류가 나면 스크립트는 짧은 코드만 출력한다(`http_401_unauthorized`, `network_error` 등). provider의 응답 본문은 출력하지 않는다. `narration-manifest.json`이 깨져 있으면 아무것도 보내지 않고 멈춘다. 빈 것으로 보고 전부 다시 만들지 않는다.
+9. 한 프로젝트에서 `--confirm` 실행은 한 번에 하나만 돈다. 다른 실행이 도는 중이면 아무것도 보내지 않고 멈춘다(`narration-manifest.json.lock`). 여러 줄을 만들 때는 `--only`에 id를 한꺼번에 적는다.
+10. `narration-manifest.json`은 자막만 쓸 때도 번들에 들어가므로 파일이 있어야 하고 JSON 문법이 맞아야 한다. 없거나 깨져서 `npx remotion compositions`가 실패하면 버전 관리에서 되살린다. 음성을 쓰지 않는다면 내용을 `{"version": 1, "segments": {}}`로 바꿔도 된다.
 
 ### 7단계: 스틸로 검토하고 마지막에 렌더한다
 
@@ -159,7 +163,7 @@ node "$SKILL/scripts/check-video.mjs" out/demo.mp4 \
 
 | 지키는 방법 | 항목 |
 |---|---|
-| 코드가 막는다 (빌드 실패) | 전체 길이 ≤ `LIMIT_SECONDS` · narration이 씬 안에 들어감 · narration끼리 겹치지 않음 · 모르는 씬 id · 음성을 켰을 때 모든 줄의 음성이 지금 대본·voice·model과 일치 |
+| 코드가 막는다 (빌드 실패) | 전체 길이 ≤ `LIMIT_SECONDS` · 캔버스 1920×1080 · narration이 씬 안에 들어감 · narration끼리 겹치지 않음 · 모르는 씬 id · 음성을 켰을 때 모든 줄의 음성이 지금 대본·voice·model과 일치 |
 | 스크립트로 잰다 | 길이·해상도·fps·오디오 스트림 유무·파일 크기 (`check-video.mjs`) · 대본 길이 추정 (`budget`) |
 | 사람이 확인한다 | 사실 확인 표의 근거 · 과장하는 말과 효과음이 없는지 · 실제 화면 비중 60% · 숫자 옆 출처 · 글자 크기와 자막 두 줄 · 자막이 화면을 가리지 않는지 · clip에 비밀 값이 없는지 · 빈 slot · 음성이 자막과 같은 말을 하는지 |
 | 외부 서비스에 달렸다 | 제출처의 실제 길이·형식 규정 · TTS 음질과 발음, 과금 · 렌더할 때 받는 글꼴 · 영상 사이트의 재인코딩 |
@@ -192,7 +196,7 @@ demo-video/
     ├── src/core.mjs         렌더러와 스크립트가 함께 쓰는 규칙 (음성 일치 판단, narration 배치 검사)
     ├── src/scenes/          Title · Footage · Points · Outro
     ├── src/theme.ts · motion.tsx · transitions.tsx · Root.tsx · index.ts
-    ├── scripts/             budget.mjs · gen-tts.mjs(유료 API) · record.mjs(Playwright 템플릿)
+    ├── scripts/             budget.mjs · gen-tts.mjs(유료 API) · record.mjs(Playwright 템플릿) · _mask.mjs(녹화 마스크)
     ├── factcheck.md         사실 확인 표
     └── narration-manifest.json   줄마다 음성을 만든 글·voice·model, 파일, 길이
 ```

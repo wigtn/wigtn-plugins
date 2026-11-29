@@ -40,7 +40,7 @@ export const CAPTURES = {
 지키는 법:
 
 - 공개해도 되는 시연용 계정과 시연용 데이터로만 찍는다. 실제 운영 화면을 찍지 않는다. 이것이 유일하게 확실한 방법이다.
-- 녹화기의 `mask`는 보조 수단이다. clip에 적은 CSS selector에 맞는 요소를 첫 화면이 그려지기 전부터 불투명한 회색 면으로 덮는다. 페이지를 옮겨도 유지한다. 흐리게 하는 것이 아니라 내용을 아예 그리지 않는다.
+- 녹화기의 `mask`는 보조 수단이다. clip에 적은 CSS selector에 맞는 요소를 첫 화면이 그려지기 전부터 불투명한 회색 면으로 덮는다. 페이지를 옮겨도 유지한다. 흐리게 하는 것이 아니라 내용을 아예 그리지 않는다. 페이지가 그 요소에 인라인 `!important` 스타일을 걸어 두어도 덮어쓴다.
 - `mask`가 막지 못하는 것: selector에 맞지 않는 요소, canvas나 이미지 안에 그려진 글자, shadow DOM 안, 적어 두지 않은 자리에 뜨는 값(알림, 오류 메시지). 그래서 진짜 비밀 값이 있는 화면은 `mask`를 믿고 찍지 않는다.
 - 손으로 녹화할 때는 알림을 끄고 북마크 줄과 다른 탭을 숨기고 새 브라우저 프로필을 쓴다.
 - 토큰이 한 프레임이라도 읽히면 그 clip은 지우고 다시 찍는다. 이미 노출된 토큰은 폐기하도록 사용자에게 알린다.
@@ -60,6 +60,7 @@ node scripts/record.mjs search                                     # 하나만
 const CLIPS = {
   search: {
     url: `${BASE}/search`,
+    ready: "input[name=q]",                               // 이 요소가 보이면 steps를 시작한다 (없어도 된다)
     mask: [".account-email"],                             // clip 전체에서 덮을 요소 (steps 안이 아니라 여기에 적는다)
     steps: async (page) => {
       await wait(1500);                                   // 첫 화면이 자리 잡을 시간
@@ -73,6 +74,7 @@ const CLIPS = {
 };
 ```
 
+- 녹화기는 DOM이 로드되면 바로 `steps`로 넘어간다. 네트워크가 조용해질 때까지 기다리지 않는다. 계속 통신하는 페이지는 조용해지지 않기 때문이다. 화면이 준비됐는지는 `ready`에 selector를 적거나 `steps` 안에서 `page.waitForSelector(...)`로 기다린다.
 - 결과는 `public/captures/<slot>.mp4`. ffmpeg가 없으면 Remotion에 들어 있는 것을 쓰고 그것도 없으면 `.webm`으로 남긴다.
 - 그 다음 `src/captures.ts`의 `file`에 파일 이름을 적는다.
 - 녹화에는 마우스 포인터가 찍히지 않아서 스크립트가 동그란 포인터를 그려 넣는다.

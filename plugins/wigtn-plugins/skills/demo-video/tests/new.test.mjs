@@ -48,8 +48,20 @@ test("refuses a symbolic link, even to an empty directory", (t) => {
   const dir = tmp(t);
   fs.mkdirSync(path.join(dir, "real"));
   fs.symlinkSync(path.join(dir, "real"), path.join(dir, "link"));
-  const r = sh(dir, "link");
-  assert.equal(r.code, 2);
-  assert.match(r.out, /symbolic link/);
-  assert.deepEqual(fs.readdirSync(path.join(dir, "real")), []);
+  for (const arg of ["link", "link/", "link//", "link/.", "link/./", path.join(dir, "link") + "/"]) {
+    const r = sh(dir, arg);
+    assert.equal(r.code, 2, arg);
+    assert.match(r.out, /symbolic link/, arg);
+    assert.deepEqual(fs.readdirSync(path.join(dir, "real")), [], arg);
+  }
+});
+
+test("a trailing slash on a real path is fine, and the root directory is still refused", (t) => {
+  const dir = tmp(t);
+  fs.mkdirSync(path.join(dir, "empty"));
+  for (const arg of ["empty/", "fresh/", "dotted/."]) {
+    assert.equal(sh(dir, arg).code, 0, arg);
+    assert.ok(created(path.join(dir, arg)), arg);
+  }
+  for (const arg of ["/", "//", "/."]) assert.equal(sh(dir, arg).code, 2, arg);
 });

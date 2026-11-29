@@ -1,8 +1,11 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
+// Bundled even in captions-only mode, where its content is ignored: the file must exist
+// and be valid JSON. If it is lost or damaged, restore it from version control, or for
+// captions only put {"version": 1, "segments": {}} in it.
 import manifest from "../narration-manifest.json";
 import { FPS, NARRATION_AUDIO, TTS_MODEL, TTS_VOICE } from "./config";
-import { resolveAudio, TAIL_SECONDS } from "./core.mjs";
+import { captionSlices, own, resolveAudio, segmentFrames } from "./core.mjs";
 import { ramp } from "./motion";
 import { estimateFrames, NARRATION, type NarSeg } from "./narration";
 import { FONT, TYPE, useTheme } from "./theme";
@@ -20,10 +23,7 @@ const AUDIO = resolveAudio({
 });
 
 /** Length of a segment in frames: its audio (plus a short tail) when it has one, else an estimate. */
-export const segFrames = (s: NarSeg) => {
-  const a = AUDIO[s.id];
-  return a ? Math.ceil((a.seconds + TAIL_SECONDS) * FPS) : (s.est ?? estimateFrames(s.text));
-};
+export const segFrames = (s: NarSeg) => segmentFrames(AUDIO, s, FPS, estimateFrames);
 
 const LONG = 96; // a sentence longer than this is split once, at a natural break
 
@@ -93,30 +93,22 @@ export type NarrationItem = { id: string; scene: string; text: string; from: num
  * Global narration layer, rendered outside the TransitionSeries so a line is not
  * cut off by a scene transition. `items` is the checked schedule from planNarration
  * (Demo.tsx). Each segment plays one audio clip (when it has one); its caption is
- * chunked by sentence and each chunk gets a share of the length by character count.
+ * chunked by sentence and each chunk gets a share of the length by character count
+ * (captionSlices in core.mjs: a segment too short for all its chunks shows them joined).
  */
 export const Narration: React.FC<{ items: NarrationItem[] }> = ({ items }) => {
   return (
     <>
       {items.map((s) => {
-        const chunks = chunkText(s.text);
-        const totalChars = chunks.reduce((a, c) => a + c.length, 0) || 1;
-        const audio = AUDIO[s.id];
-        let acc = 0;
+        const audio = own(AUDIO, s.id);
         return (
           <Sequence key={s.id} from={s.from} durationInFrames={s.frames} layout="none">
             {audio ? <Audio src={staticFile(`audio/narration/${audio.file}`)} /> : null}
-            {chunks.map((c, i) => {
-              const start = acc;
-              const slice =
-                i === chunks.length - 1 ? s.frames - acc : Math.max(16, Math.round((s.frames * c.length) / totalChars));
-              acc += slice;
-              return (
-                <Sequence key={i} from={start} durationInFrames={Math.max(1, slice)} layout="none">
-                  <CaptionLine text={c} dur={Math.max(1, slice)} />
-                </Sequence>
-              );
-            })}
+            {captionSlices(chunkText(s.text), s.frames).map((c, i) => (
+              <Sequence key={i} from={c.from} durationInFrames={Math.max(1, c.frames)} layout="none">
+                <CaptionLine text={c.text} dur={Math.max(1, c.frames)} />
+              </Sequence>
+            ))}
           </Sequence>
         );
       })}

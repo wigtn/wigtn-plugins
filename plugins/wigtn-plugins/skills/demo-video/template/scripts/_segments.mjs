@@ -70,12 +70,22 @@ export function parseSegments(src) {
     if (textTok.quote !== '"') throw new Error(`segment "${id}": text must be a double-quoted string.`);
     segs.push({ id, text: unescape(textTok.raw, id) });
   }
-  const fields = (shape.match(/\btext\s*:\s*"§\d+§"/g) || []).length;
-  if (fields !== segs.length) {
-    throw new Error(
-      `${fields} text fields found but ${segs.length} could be read. Each segment must look like ` +
-        `{ id: "name", ..., text: "one double-quoted string" } with id first and no string concatenation.`,
-    );
+  // Every `id` and `text` field of NARRATION must belong to a segment read above, whatever
+  // its value is: a line such as { id: "x", text: SOME_CONST } is an error here, before
+  // any plan or paid request, not a line that silently has no audio.
+  const decl = shape.search(/\bNARRATION\b[^=;]*=/);
+  if (decl < 0) throw new Error("`export const NARRATION = { ... }` not found");
+  const body = shape.slice(decl);
+  for (const key of ["id", "text"]) {
+    const quoted = [...body.matchAll(/"§(\d+)§"\s*:/g)].filter((k) => strings[Number(k[1])].raw === key).length;
+    const fields = (body.match(new RegExp(`\\b${key}\\b\\s*(?=[:,}])`, "g")) || []).length + quoted;
+    if (fields !== segs.length) {
+      throw new Error(
+        `${fields} ${key} fields found but ${segs.length} segments could be read. Each segment must look like ` +
+          `{ id: "name", ..., text: "one double-quoted string" } with id first, unquoted keys, and the text ` +
+          `written out in place: no variable, no function call, no string concatenation.`,
+      );
+    }
   }
   if (!segs.length) throw new Error("no segments found");
   const dup = segs.map((s) => s.id).filter((id, i, a) => a.indexOf(id) !== i);
@@ -118,4 +128,20 @@ export function flag(name) {
 export function option(name, fallback) {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : fallback;
+}
+
+/**
+ * A comma-separated list option. null = the option was not given. Given without a usable
+ * value (nothing after it, another option after it, an empty item) it throws: for an
+ * option that narrows what is sent, "no value" must never fall back to "everything".
+ */
+export function listOption(name, argv = process.argv) {
+  const i = argv.indexOf(name);
+  if (i < 0) return null;
+  const value = argv[i + 1];
+  const items = value === undefined || value.startsWith("--") ? [] : value.split(",").map((s) => s.trim());
+  if (!items.length || items.some((s) => !s)) {
+    throw new Error(`${name} needs a value: ${name} id1,id2`);
+  }
+  return items;
 }

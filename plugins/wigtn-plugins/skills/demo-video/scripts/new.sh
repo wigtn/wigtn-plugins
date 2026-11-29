@@ -22,6 +22,15 @@ case "$TARGET" in
   /*) ;;
   *) TARGET="./$TARGET" ;;
 esac
+# Drop trailing "/" and "/." so the checks below look at the path itself: "link/" and
+# "link/." name the directory a link points at, and -L would not see the link.
+while [ "${#TARGET}" -gt 1 ]; do
+  case "$TARGET" in
+    */.) TARGET="${TARGET%.}" ;;
+    */) TARGET="${TARGET%/}" ;;
+    *) break ;;
+  esac
+done
 
 if [ -L "$TARGET" ]; then
   echo "demo-video: $TARGET is a symbolic link. Nothing was copied. Give the real directory path." >&2

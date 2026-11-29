@@ -5,8 +5,8 @@
  *   node scripts/record.mjs            # every clip
  *   node scripts/record.mjs main       # one clip
  *
- * Each clip opens its URL in a fresh 1920x1080 browser context, runs the listed
- * steps, and saves public/captures/<name>.mp4 (or .webm when no ffmpeg is found).
+ * Each clip opens its URL in a fresh 1920x1080 browser context, waits for the DOM
+ * (and for the clip's `ready` selector, when it has one), runs the listed steps, and saves public/captures/<name>.mp4 (or .webm when no ffmpeg is found).
  * Then set the file name in src/captures.ts.
  *
  * Scope, on purpose: this opens pages and performs steps, nothing else. It does not
@@ -16,7 +16,8 @@
  * RECORD ONLY PAGES AND DATA THAT ARE SAFE TO PUBLISH. Use a demo account and demo
  * data. `mask` is a second line of defence, not a licence to record real secrets:
  * - it covers elements matching the CSS selectors you list with an opaque block,
- *   from before the first paint and on every navigation and frame of the clip;
+ *   from before the first paint and on every navigation and frame of the clip,
+ *   also when the page styles them inline with !important (see _mask.mjs);
  * - it cannot cover what your selectors do not match: text inside a canvas, an
  *   image or shadow DOM, a value shown in a place you did not list.
  * Watch every clip from the first frame to the last before using it. If a secret
@@ -26,6 +27,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { maskScript } from "./_mask.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "public", "captures");
@@ -34,27 +36,6 @@ const VIEW = { width: 1920, height: 1080 };
 const BASE = process.env.DEMO_BASE_URL || "http://localhost:3000";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/**
- * Opaque masking, installed before any page script runs and re-installed on every
- * navigation and in every frame (context.addInitScript). The matched element becomes
- * a flat grey block: its text, children and background are not rendered at all, so
- * nothing can be recovered from the recording (unlike a blur).
- */
-function maskScript(selectors) {
-  const list = selectors.join(", ");
-  const inner = selectors.map((s) => `${s} *`).join(", ");
-  const css =
-    `${list} { color: transparent !important; -webkit-text-fill-color: transparent !important; ` +
-    `text-shadow: none !important; caret-color: transparent !important; background: #8a8f98 !important; ` +
-    `border-color: #8a8f98 !important; filter: contrast(0) !important; }` +
-    `${inner} { visibility: hidden !important; }`;
-  return `(() => {
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(${JSON.stringify(css)});
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-  })();`;
-}
 
 /** Move like a person: glide to the element, pause, then click. */
 async function clickSlow(page, selector) {
@@ -80,6 +61,10 @@ async function scrollSlow(page, pixels, steps = 24) {
 const CLIPS = {
   main: {
     url: `${BASE}/`,
+    // What must be visible before the steps start, e.g. ".results". The recorder waits
+    // for the DOM only, not for the network to go quiet: a page that keeps polling
+    // never goes quiet. Leave it out when the steps do their own waiting.
+    // ready: "main",
     // Selectors to cover for the whole clip, first frame included. List them here,
     // not inside steps: steps run after the page has already been recorded loading.
     mask: [], // e.g. ["[data-secret]", ".user-email"]
@@ -129,7 +114,8 @@ async function record(chromium, name, clip) {
   const page = await context.newPage();
   let webm;
   try {
-    await page.goto(clip.url, { waitUntil: "networkidle" });
+    await page.goto(clip.url, { waitUntil: "domcontentloaded" });
+    if (clip.ready) await page.locator(clip.ready).first().waitFor({ state: "visible" });
     await clip.steps(page);
   } finally {
     const video = page.video();

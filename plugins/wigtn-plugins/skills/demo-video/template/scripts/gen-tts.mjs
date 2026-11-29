@@ -6,6 +6,10 @@
  *   node scripts/gen-tts.mjs --plan       # no network, no key: what would be sent, and the state of each line
  *   node scripts/gen-tts.mjs --confirm [--only id1,id2] [--force]
  *
+ * --only without a value is refused (it never means "all lines"). One sending run per
+ * project at a time: a second one stops with nothing sent while narration-manifest.json.lock
+ * is held by a live run.
+ *
  * The API key is read from the ELEVENLABS_API_KEY environment variable of the shell
  * that runs this. Set it in your shell profile or secret manager; do not type the
  * value on the command line, do not put it in a file in this project. It is never
@@ -33,13 +37,14 @@ import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { audioState, emptyManifest, validateManifest } from "../src/core.mjs";
-import { flag, option, readConfig, readSegments } from "./_segments.mjs";
+import { audioState, emptyManifest, own, validateManifest } from "../src/core.mjs";
+import { flag, listOption, readConfig, readSegments } from "./_segments.mjs";
 
 const VOICE = readConfig("TTS_VOICE", "");
 const MODEL = readConfig("TTS_MODEL", "");
 const MANIFEST = "narration-manifest.json";
 const OUT_DIR = path.join("public", "audio", "narration");
+const LOCK = `${MANIFEST}.lock`;
 
 class CodedError extends Error {
   constructor(code) {
@@ -66,6 +71,79 @@ if (!/^[A-Za-z0-9_-]+$/.test(VOICE) || !/^[A-Za-z0-9_.-]+$/.test(MODEL)) {
   process.exit(2);
 }
 
+// --only narrows what is sent. Given without a value it is an error, checked before
+// anything else: it must never widen to "every line".
+let wanted;
+try {
+  const ids = listOption("--only");
+  wanted = ids && new Set(ids);
+} catch (e) {
+  console.error(`${e.message}. Nothing was sent.`);
+  process.exit(2);
+}
+
+/** Does the lock file name a run that has ended? Its content is the pid of the run that made it. */
+function lockIsStale() {
+  let pid;
+  let age;
+  try {
+    pid = Number(fs.readFileSync(LOCK, "utf8").trim());
+    age = Date.now() - fs.statSync(LOCK).mtimeMs;
+  } catch {
+    return true; // it went away while we looked
+  }
+  // No pid yet: the other run is between creating the file and writing to it, unless that was long ago.
+  if (!Number.isInteger(pid) || pid <= 0) return age > 10_000;
+  try {
+    process.kill(pid, 0); // signal 0 sends nothing: it only asks whether the process exists
+    return false;
+  } catch (e) {
+    return e.code === "ESRCH";
+  }
+}
+
+/**
+ * One sending run per project at a time. Each run reads the manifest once, adds its own
+ * results and replaces the file, then deletes audio the manifest no longer names; two runs
+ * doing that at once would drop each other's entries and delete each other's paid audio.
+ * The lock is held from before the manifest is read until the process exits, however it exits.
+ * A lock left by a run that crashed (its process is gone) is taken over.
+ */
+function lockProject() {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.writeFileSync(LOCK, `${process.pid}\n`, { flag: "wx" });
+      break;
+    } catch (e) {
+      if (e?.code !== "EEXIST") {
+        console.error(`FAILED: ${fsCode(e, "lock")}. Nothing was sent.`);
+        process.exit(1);
+      }
+      if (attempt === 0 && lockIsStale()) {
+        try {
+          fs.unlinkSync(LOCK);
+        } catch {
+          /* another run removed it first */
+        }
+        continue;
+      }
+      console.error(`Another gen-tts run is using this project (${LOCK} exists). Nothing was sent.`);
+      console.error(`Run again when it has finished. If no run is active, delete ${LOCK} and run again.`);
+      process.exit(1);
+    }
+  }
+  process.on("exit", () => {
+    try {
+      fs.unlinkSync(LOCK);
+    } catch {
+      /* already gone */
+    }
+  });
+  for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => process.exit(1));
+}
+// Only a run that can send takes the lock: --plan and a run without --confirm write nothing.
+if (flag("--confirm") && !flag("--plan")) lockProject();
+
 // A manifest that cannot be read is an explicit stop, never "empty": treating it as
 // empty would regenerate, and bill, every segment.
 let manifest;
@@ -84,8 +162,6 @@ if (fs.existsSync(MANIFEST)) {
   manifest = emptyManifest();
 }
 
-const only = option("--only", "");
-const wanted = only ? new Set(only.split(",").map((s) => s.trim())) : null;
 const all = readSegments();
 if (wanted) {
   const unknown = [...wanted].filter((id) => !all.some((s) => s.id === id));
@@ -95,7 +171,7 @@ if (wanted) {
   }
 }
 const stateOf = (s) => {
-  const entry = manifest.segments[s.id];
+  const entry = own(manifest.segments, s.id);
   const st = audioState(entry, { text: s.text, voice: VOICE, model: MODEL });
   if (st.state === "fresh" && !fs.existsSync(path.join(OUT_DIR, entry.file))) return { state: "missing", changed: [] };
   return st;

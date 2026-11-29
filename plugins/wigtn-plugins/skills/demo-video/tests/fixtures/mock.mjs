@@ -19,6 +19,7 @@ const ok = (text) =>
 
 globalThis.fetch = async (url, init) => {
   calls++;
+  if (process.env.MOCK_DELAY_MS) await new Promise((r) => setTimeout(r, Number(process.env.MOCK_DELAY_MS)));
   if (LOG) fs.appendFileSync(LOG, `${String(url)}\n`);
   const text = JSON.parse(init.body).text;
   if (MODE === "throw") throw new Error(`connect failed ${MARKER} key=${init.headers["xi-api-key"]}`);

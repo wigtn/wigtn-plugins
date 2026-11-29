@@ -3,7 +3,7 @@ import { AbsoluteFill, Easing } from "remotion";
 import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import { Narration, segFrames } from "./Caption";
 import { FPS, GAP_FRAMES, LIMIT_SECONDS } from "./config";
-import { planNarration } from "./core.mjs";
+import { assertWithinLimit, planNarration } from "./core.mjs";
 import { NARRATION } from "./narration";
 import { Footage } from "./scenes/Footage";
 import { Outro } from "./scenes/Outro";
@@ -54,7 +54,7 @@ export const SCENES: { id: string; dur: number; el: React.ReactNode }[] = [
 ];
 
 // One pass lays out every narration line on the global timeline and throws when
-// a line names an unknown scene, runs past its scene, or is still running when the
+// a line names an unknown scene, starts before or runs past its scene, or is still running when the
 // next line starts (which can happen across a transition, where scenes overlap).
 const PLAN = planNarration({
   scenes: SCENES.map(({ id, dur }) => ({ id, dur })),
@@ -73,11 +73,7 @@ export const SCENE_STARTS: Record<string, number> = PLAN.starts;
 // Fail the build instead of shipping a film that breaks a constraint.
 // Note: only evaluating the composition runs these checks (`npx remotion compositions`,
 // a still, a render). `tsc` does not.
-if (TOTAL > S(LIMIT_SECONDS)) {
-  throw new Error(
-    `Timeline is ${(TOTAL / FPS).toFixed(1)}s but LIMIT_SECONDS is ${LIMIT_SECONDS}s (src/config.ts). Shorten scenes in src/Demo.tsx.`,
-  );
-}
+assertWithinLimit(TOTAL, FPS, LIMIT_SECONDS);
 
 const timing = () => linearTiming({ durationInFrames: TR, easing: Easing.bezier(0.65, 0, 0.35, 1) });
 

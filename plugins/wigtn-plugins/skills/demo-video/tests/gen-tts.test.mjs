@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -161,4 +162,87 @@ test("unsafe narration text stops the run before anything is sent", (t) => {
   const r = tts(dir, ["--confirm"], KEY);
   assert.equal(r.code, 2);
   assert.equal(r.calls, 0);
+});
+
+test("--only without a value is refused before anything is sent, never widened to every line", (t) => {
+  const dir = project(t);
+  for (const args of [["--confirm", "--only"], ["--only", "--confirm"], ["--confirm", "--only", ""], ["--confirm", "--only", "title,"], ["--confirm", "--force", "--only"]]) {
+    const r = tts(dir, args, KEY);
+    assert.equal(r.code, 2, `${args.join(" ")}: ${r.out}`);
+    assert.match(r.out, /--only needs a value/);
+    assert.match(r.out, /Nothing was sent/);
+    assert.equal(r.calls, 0);
+  }
+  assert.equal(tts(dir, ["--plan", "--only"]).code, 2);
+  assert.deepEqual(JSON.parse(manifestOf(dir)).segments, {});
+  assert.deepEqual(audioFiles(dir), []);
+});
+
+test("a line whose text is not written out stops plan, budget and the paid run", (t) => {
+  const dir = project(t);
+  const file = path.join(dir, "src", "narration.ts");
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace('"State each result once, with its source."', "RESULT_LINE"));
+  for (const args of [["--plan"], ["--confirm"]]) {
+    const r = tts(dir, args, KEY);
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /4 id fields found but 3 segments could be read/);
+    assert.equal(r.calls, 0);
+  }
+  assert.equal(run(process.execPath, ["scripts/budget.mjs"], { cwd: dir }).code, 2);
+});
+
+const LOCK = "narration-manifest.json.lock";
+
+test("a second run while one is sending stops with nothing sent, and no entry or audio is lost", async (t) => {
+  const dir = project(t);
+  const logA = path.join(dir, "fetch-a.log");
+  const env = { ...process.env, ...KEY, FFPROBE: fakeProbe(dir, "", 1), MOCK_LOG: logA, MOCK_DELAY_MS: "1500" };
+  const a = spawn(process.execPath, ["--import", MOCK, "scripts/gen-tts.mjs", "--confirm", "--only", "title"], { cwd: dir, env, stdio: "ignore" });
+  const done = new Promise((resolve) => a.on("exit", resolve));
+  while (!fs.existsSync(logA)) await new Promise((r) => setTimeout(r, 20)); // A is inside its request
+  assert.ok(fs.existsSync(path.join(dir, LOCK)));
+
+  const b = tts(dir, ["--confirm", "--only", "points"], KEY);
+  assert.equal(b.code, 1, b.out);
+  assert.match(b.out, /Another gen-tts run is using this project/);
+  assert.equal(b.calls, 0);
+  assert.equal(tts(dir, ["--plan"]).code, 0, "--plan does not need the lock");
+
+  assert.equal(await done, 0);
+  assert.ok(!fs.existsSync(path.join(dir, LOCK)), "the lock is released when the run ends");
+  const again = tts(dir, ["--confirm", "--only", "points"], KEY);
+  assert.equal(again.code, 0, again.out);
+  const m = JSON.parse(manifestOf(dir)).segments;
+  assert.deepEqual(Object.keys(m), ["title", "points"]);
+  assert.deepEqual(audioFiles(dir), [m.title.file, m.points.file].sort());
+});
+
+test("the lock: a live owner blocks, a crashed owner does not, and a failed run releases it", (t) => {
+  const dir = project(t);
+  const lock = path.join(dir, LOCK);
+  fs.writeFileSync(lock, `${process.pid}\n`); // this test process is alive
+  let r = tts(dir, ["--confirm", "--only", "title"], KEY);
+  assert.equal(r.code, 1);
+  assert.equal(r.calls, 0);
+  assert.ok(fs.existsSync(lock), "another run's lock is left alone");
+
+  const dead = run(process.execPath, ["-e", "console.log(process.pid)"]).stdout.trim(); // a pid that has exited
+  fs.writeFileSync(lock, `${dead}\n`);
+  r = tts(dir, ["--confirm", "--only", "title"], { ...KEY, MOCK_MODE: "401" });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /FAILED title: http_401_unauthorized/); // it got past the stale lock, then failed
+  assert.ok(!fs.existsSync(lock), "released after a failure");
+
+  r = tts(dir, ["--confirm"]); // no key: stops early, still releases
+  assert.equal(r.code, 1);
+  assert.ok(!fs.existsSync(lock));
+});
+
+test("a segment id that is also an Object.prototype name has no audio until it is generated", (t) => {
+  const dir = project(t);
+  const file = path.join(dir, "src", "narration.ts");
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace('id: "title"', 'id: "constructor"'));
+  const r = tts(dir, ["--plan"]);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /send {2}constructor .* no audio/);
 });

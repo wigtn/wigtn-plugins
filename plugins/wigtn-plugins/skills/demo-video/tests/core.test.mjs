@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
-import { audioState, emptyManifest, planNarration, resolveAudio, TAIL_SECONDS, validateManifest } from "../template/src/core.mjs";
+import {
+  assertCanvas, assertWithinLimit, audioState, captionSlices, emptyManifest, own, planNarration, resolveAudio, segmentFrames,
+  TAIL_SECONDS, validateManifest,
+} from "../template/src/core.mjs";
+import { TEMPLATE } from "./helpers.mjs";
 
 const entry = (over = {}) => ({ text: "Hello there.", voice: "v1", model: "m1", file: "a.0123456789ab.mp3", seconds: 2, timing: "measured", ...over });
 const manifest = (segments) => ({ version: 1, segments });
@@ -70,4 +76,80 @@ test("planNarration: unknown scene keys, overlong scenes and duplicate ids are e
   assert.throws(() => plan(scenes, { title: [{ id: "t", off: 12, text: "x" }] }, { t: 109 }), /its narration needs/);
   assert.throws(() => plan(scenes, { title: [{ id: "t", text: "x" }, { id: "t", text: "y" }] }, { t: 10 }), /used twice/);
   assert.throws(() => plan([...scenes, ...scenes], {}, {}), /used twice in SCENES/);
+});
+
+test("planNarration: an off before the scene start, or one that is not a number, is an error", () => {
+  const scenes = [{ id: "title", dur: 120 }];
+  for (const off of [-1, -30, NaN, Infinity, "12"]) {
+    assert.throws(() => plan(scenes, { title: [{ id: "t", off, text: "x" }] }, { t: 10 }), /off is a number of frames/, String(off));
+  }
+  assert.doesNotThrow(() => plan(scenes, { title: [{ id: "t", off: 0, text: "x" }] }, { t: 10 }));
+  assert.doesNotThrow(() => plan(scenes, { title: [{ id: "t", text: "x" }] }, { t: 10 }));
+});
+
+test("ids named like Object.prototype members are ordinary ids", () => {
+  assert.equal(own({}, "constructor"), undefined);
+  assert.equal(own({ a: 1 }, "a"), 1);
+  // captions-only: AUDIO is {}; the length must be the estimate, not NaN from an inherited function
+  assert.equal(segmentFrames({}, { id: "constructor", text: "x", est: 20 }, 30, () => 99), 20);
+  assert.equal(segmentFrames({}, { id: "toString", text: "x" }, 30, () => 99), 99);
+  assert.equal(segmentFrames({ a: { seconds: 2 } }, { id: "a", text: "x", est: 20 }, 30, () => 99), 69);
+  assert.throws(
+    () => resolveAudio({ enabled: true, manifest: manifest({}), segments: [{ id: "constructor", text: "x" }], ...want }),
+    /constructor \(no audio\)/,
+  );
+  const p = plan([{ id: "constructor", dur: 120 }], { constructor: [{ id: "valueOf", off: 12, text: "x" }] }, { valueOf: 30 });
+  assert.deepEqual(p.items, [{ id: "valueOf", scene: "constructor", text: "x", from: 12, frames: 30 }]);
+  assert.throws(() => plan([{ id: "title", dur: 120 }], { toString: [{ id: "t", text: "x" }] }, { t: 10 }), /no scene with that id/);
+});
+
+test("captionSlices: every caption gets its time inside the segment", () => {
+  // The review's case: two sentences in a 16-frame segment. The old layout gave the first
+  // all 16 frames and started the second where the segment ends.
+  assert.deepEqual(captionSlices(["One.", "Two."], 16), [{ text: "One. Two.", from: 0, frames: 16 }]);
+  assert.deepEqual(captionSlices(["One.", "Two."], 32), [{ text: "One.", from: 0, frames: 16 }, { text: "Two.", from: 16, frames: 16 }]);
+  assert.deepEqual(captionSlices(["One.", "Two."], 31), [{ text: "One. Two.", from: 0, frames: 31 }]);
+  assert.deepEqual(captionSlices(["Only one."], 5), [{ text: "Only one.", from: 0, frames: 5 }]);
+  assert.deepEqual(captionSlices([], 40), []);
+  for (const [chunks, frames] of [
+    [["Hi.", "A much longer sentence that takes most of the time."], 90],
+    [["A much longer sentence that takes most of the time.", "Hi."], 90],
+    [["a.", "b.", "A long one in the middle of the others.", "c.", "d."], 81],
+    [["aa.", "bbbb.", "cc."], 50],
+    [["Same length one.", "Same length two.", "Same length 3.."], 100],
+  ]) {
+    const out = captionSlices(chunks, frames);
+    assert.equal(out[0].from, 0);
+    out.forEach((c, i) => {
+      assert.ok(c.frames >= 16, `${JSON.stringify(out)}: a caption is shorter than 16 frames`);
+      assert.equal(c.from + c.frames, i === out.length - 1 ? frames : out[i + 1].from, "slices are back to back and end with the segment");
+    });
+    assert.equal(out.map((c) => c.text).join(" "), chunks.join(" "), "no text is dropped");
+  }
+  // with room to spare, the share follows the character count
+  assert.deepEqual(captionSlices(["1234567890", "1234567890123456789012345678901234567890"], 100).map((c) => c.frames), [20, 80]);
+});
+
+test("assertWithinLimit compares seconds, the unit the final check measures", () => {
+  // 30 fps, limit 10.02 s: 301 frames is 10.033 s. Rounding the limit to frames (301) let it pass.
+  assert.throws(() => assertWithinLimit(301, 30, 10.02), /Timeline is 10\.03s but LIMIT_SECONDS is 10\.02s/);
+  assert.doesNotThrow(() => assertWithinLimit(300, 30, 10.02));
+  assert.doesNotThrow(() => assertWithinLimit(4500, 30, 150));
+  assert.throws(() => assertWithinLimit(4501, 30, 150));
+});
+
+test("assertCanvas: only the canvas the scenes are laid out for", () => {
+  assert.doesNotThrow(() => assertCanvas(1920, 1080));
+  for (const [w, h] of [[1280, 720], [3840, 2160], [1080, 1920], [1920, 1200]]) {
+    assert.throws(() => assertCanvas(w, h), /laid out for 1920x1080 only/);
+  }
+});
+
+test("the template ships the manifest the recovery note names, and the renderer calls the shared checks", () => {
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(TEMPLATE, "narration-manifest.json"), "utf8")), emptyManifest());
+  const src = (f) => fs.readFileSync(path.join(TEMPLATE, "src", f), "utf8");
+  assert.match(src("Root.tsx"), /^assertCanvas\(WIDTH, HEIGHT\);$/m);
+  assert.match(src("Demo.tsx"), /^assertWithinLimit\(TOTAL, FPS, LIMIT_SECONDS\);$/m);
+  assert.match(src("Caption.tsx"), /segmentFrames\(AUDIO, s, FPS, estimateFrames\)/);
+  assert.match(src("Caption.tsx"), /captionSlices\(chunkText\(s\.text\), s\.frames\)/);
 });
