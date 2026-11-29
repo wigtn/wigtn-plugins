@@ -1,0 +1,6 @@
+node_modules/
+out/
+public/captures/_raw/
+narration-manifest.json.lock
+.env*
+.DS_Store

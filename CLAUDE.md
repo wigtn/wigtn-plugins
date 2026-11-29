@@ -4,7 +4,7 @@
 
 A unified Claude Code plugin enabling AI-powered Vibe Coding: idea to production with minimal friction.
 
-**Version**: 0.1.30
+**Version**: 0.1.31
 **License**: Apache-2.0
 **Repository**: https://github.com/wigtn/wigtn-plugins
 
@@ -14,11 +14,11 @@ A unified Claude Code plugin enabling AI-powered Vibe Coding: idea to production
 wigtn-plugins/
 ├── .claude-plugin/           # Marketplace metadata
 ├── plugins/
-│   └── wigtn-plugins/         # Unified plugin: 11 agents, 5 commands, 10 skills, 20 design styles
+│   └── wigtn-plugins/         # Unified plugin: 11 agents, 5 commands, 11 skills, 20 design styles
 │       ├── .claude-plugin/   # Plugin metadata
 │       ├── agents/           # 11 agent definitions
 │       ├── commands/         # 5 commands (/prd, /screen-spec, /implement, /auto-commit, /review-pr)
-│       ├── skills/           # 10 skills (code-review-levels, design-system-reference, architecture-diagram, knowledge-wiki, paper-scout, screen-spec, team-memory-protocol, wigtn-artifact, wigtn-html, wigtn-ppt)
+│       ├── skills/           # 11 skills (code-review-levels, design-system-reference, architecture-diagram, demo-video, knowledge-wiki, paper-scout, screen-spec, team-memory-protocol, wigtn-artifact, wigtn-html, wigtn-ppt)
 │       ├── contracts/        # INGEST-POLICY.md (knowledge wiki), PRD-CONTRACT.md
 │       ├── scripts/          # Bundled shell scripts + knowledge_wiki/ (Python, hook entries)
 │       └── hooks/            # Hooks configuration
@@ -135,6 +135,7 @@ Hooks are defined in `plugins/wigtn-plugins/hooks/hooks.json` and follow the Cla
 | `plugins/wigtn-plugins/skills/wigtn-ppt/themes/` | `wigtn-light`, `wigtn-dark`, `neutral`. Other brands' themes live outside this public repo and are passed by path |
 | `plugins/wigtn-plugins/skills/wigtn-artifact/` | Document-style claude.ai artifacts, polished one layer at a time at the same URL: `scripts/start.py` (assembles `assets/base.html` tokens + one of four format skeletons in `assets/formats/`, fetches pinned Pretendard by checksum), `scripts/diagram.mjs` (JSON spec → ELK layout → token-styled SVG, fails on overlap, detours, unmarked cycles), `scripts/measure.py` (format numbers of a page). `references/corpus/` holds anonymized measurements only (`ref-NN`); never add a reference's organization, client name or body text |
 | `plugins/wigtn-plugins/skills/wigtn-html/` | Talk as one self-contained `.html` file presented from the browser: `scripts/deck.py` assembles `wigtn-artifact`'s tokens + `assets/deck.html` (1280×720 stage scaled to the window, seven slide layouts, inline script for navigation, step reveals, tabs, diagram highlight, outline, notes, print-to-PDF CSS), `scripts/shot.py` captures web pages with headless Chrome as evidence images, `scripts/pack.py` subsets Pretendard to the glyphs in use (fonttools via uv, pinned) and inlines font and images. Also exports scrolling documents via `wigtn-artifact`'s `start.py --standalone`. Reads `wigtn-artifact` (tokens, diagram script) and `wigtn-ppt/references/storyline.md` by relative path, so the three folders ship together |
+| `plugins/wigtn-plugins/skills/demo-video/` | Demo video builder (Remotion): constraints → script (`src/narration.ts`, single source for captions and optional TTS) → fact-check table → capture slots → still-frame review → render → `scripts/check-video.mjs` (ffprobe: duration, size, fps, audio). `scripts/new.sh` copies `template/`; `references/` holds `script-format.md`, `capture-guide.md`, `motion-guide.md`. Profiles `paper-demo` and `showcase`. The template's `scripts/gen-tts.mjs` calls a paid API and needs `--confirm`; `src/core.mjs` holds the rules the renderer and the scripts share (stale-audio check, narration layout). Offline tests: `tests/`, run by `.github/scripts/test_demo_video.sh` |
 | `plugins/wigtn-plugins/skills/paper-scout/` | Recent arXiv paper triage: `scripts/fetch_papers.py` (collect, HF upvotes, seen-state) + `scripts/fetch_source.py` (TeX source and figures for the detail mode); interest profile in `~/.config/wigtn/paper-scout/profile.md` (private, wins) or `references/profile.md` (public template) |
 | `plugins/wigtn-plugins/skills/knowledge-wiki/` | Team knowledge wiki: settings, field legend, diagnosis, manual runs |
 | `plugins/wigtn-plugins/scripts/knowledge_wiki/` | Hook entries and gates (accumulate, recall/sync, compile, gates, publish, config) |
