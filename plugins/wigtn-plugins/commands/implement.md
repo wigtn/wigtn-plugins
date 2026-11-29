@@ -191,7 +191,7 @@ PRD 구조를 그대로 매핑해 **제안만** 만든다 (생성은 Step 7).
 | Epic (부모 이슈) | 기능명 / PRD 제목 — 1개 |
 | 하위 이슈 | PRD §FR 각 1개, `parentId` = Epic |
 | 의존성 | FR 테이블 Dependencies 컬럼. `FR-002 → FR-001` 이면 FR-002가 FR-001에 `blockedBy` |
-| 우선순위 (선택) | FR Priority (P0→Urgent, P1→High, P2→Medium…) |
+| 우선순위 (선택) | FR Priority (Must→Urgent, Should→High, Could→Medium) |
 | 라벨 (선택) | Implementation Phase (MVP/Enhancement 등) |
 
 하위 이슈 본문: **기능**(FR 설명) / **구현 범위(파일)**(Step 5 매핑) / **완료 조건**(acceptance criteria) + `Generated from PRD §{FR-ID}`.

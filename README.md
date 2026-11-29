@@ -4,7 +4,7 @@
 
 <img src="assets/readme/banner.jpg" width="100%" alt="WIGTN Plugins: one plugin, 11 agents, from idea to a verified commit. /prd, /screen-spec, parallel /implement, /auto-commit">
 
-![Version](https://img.shields.io/badge/v0.1.32-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.33-Unified_Plugin-FF6B6B?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
 ![Skills](https://img.shields.io/badge/11-Skills-00D4AA?style=for-the-badge)
@@ -175,7 +175,7 @@ Independent steps can run in parallel; dependent steps remain ordered. Runtime v
 
 | Command | What it does |
 |---------|-------------|
-| `/prd <feature>` | Generate PRD + phased task plan from a feature idea (now includes User Roles, Page State Matrix, User Flow sections for UI features) |
+| `/prd <feature>` | Generate a PRD + phased task plan from a feature idea. Nine fixed sections (Overview, Goals, User Scenarios, Metrics / KPIs, Features & Requirements, Technical Requirements, Timeline, Q&A, References), in Korean or English. Asks where the document should live: a Confluence page (when a Confluence MCP is connected), a .docx for Google Docs, or Markdown. Korean documents get a wording pass before delivery |
 | `/screen-spec <feature>` | Optional UI gate: IA + User Flow + Screen Spec + clickable HTML wireframe + Dev Handoff. Lo-fi wireframe (grayscale + semantic colors); style is decided later at `/implement` |
 | `/implement <feature>` | Design + build with automatic parallel team dispatch (consumes screen-spec output if present) |
 | `/auto-commit` | Evidence-backed findings → deterministic rollup → objective checks → commit + PR |

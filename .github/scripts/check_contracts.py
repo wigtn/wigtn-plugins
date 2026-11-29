@@ -292,7 +292,7 @@ def check_prd_contract() -> None:
         # 표 헤더로 재정의하는 경우만 위반. 산문에서 규칙을 인용하는 것은 허용.
         if re.search(r"^\|.*" + marker + r".*\|", body, re.M):
             errors.append(
-                f"{rel(f)}: PRD 골격(§5.4 Pages 표)을 재진술함 — "
+                f"{rel(f)}: PRD 골격(§6.9 Pages 표)을 재진술함 — "
                 f"contracts/PRD-CONTRACT.md 를 참조만 한다"
             )
 

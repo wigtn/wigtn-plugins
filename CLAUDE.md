@@ -4,7 +4,7 @@
 
 A unified Claude Code plugin enabling AI-powered Vibe Coding: idea to production with minimal friction.
 
-**Version**: 0.1.32
+**Version**: 0.1.33
 **License**: Apache-2.0
 **Repository**: https://github.com/wigtn/wigtn-plugins
 
@@ -46,7 +46,8 @@ plugins/wigtn-plugins/
 
 ```
 /prd <feature>
-  → PRD.md + PLAN_{feature}.md  (§2.3 User Roles, §5.4 Pages, §5.4.1 State Matrix, §5.5 User Flow 포함)
+  → PRD.md + PLAN_{feature}.md  (9절: Overview · Goals · User Scenarios · Metrics/KPIs · Features & Requirements · Technical Requirements · Timeline · Q&A · References. §3.3 User Roles, §6.9 Pages, §6.9.1 State Matrix, §6.10 User Flow 포함)
+     내놓을 곳을 먼저 묻는다: Confluence(MCP 있을 때) | .docx | Markdown. 마크다운 원본은 늘 남긴다. 한국어면 내놓기 전에 표현 다듬기
     → digging (`prd-reviewer`: 4-lens 적대적 분석 + completeness-critic; 조건부 external-grounding)
       → /screen-spec <feature>  (FE 페이지가 있을 때만; IA / Flow / Spec / Wireframe / Handoff 5종 생성)
         → /implement (triage → quick-fix: 경량 단일 에이전트 | feature/greenfield: DESIGN → BUILD
@@ -57,7 +58,7 @@ plugins/wigtn-plugins/
 
 `/implement`는 진입 시 **작업 규모 triage**로 라우팅한다: `quick-fix`(버그픽스·소규모 수정)는 디깅·팀빌드·별도 verifier를 스킵하고 단일 에이전트가 인라인 구현(설계-구현 분리·커밋 확인은 유지). `feature`/`greenfield`만 풀 DESIGN→BUILD 파이프라인. `--quick`/`--full`로 강제 가능.
 
-`/screen-spec`은 PRD §5.4에 `Has FE Components: Yes` 행이 1개+ 있을 때만 실행. 백엔드/API 전용 PRD에서는 스킵하고 바로 `/implement`로 진행.
+`/screen-spec`은 PRD §6.9에 `Has FE Components: Yes` 행이 1개+ 있을 때만 실행. 백엔드/API 전용 PRD에서는 스킵하고 바로 `/implement`로 진행.
 
 PRD 리뷰(digging)는 4렌즈 전부 **코드베이스 grounding**만 하던 것에 더해, 조건부 **external-grounding**을 수행한다(deep-research 패턴 축소 이식). PRD가 외부 세계에 의존하는 주장(3rd-party API 동작·가격·한도, 라이브러리 능력, 규제, 경쟁사)을 담고 Scale Grade ≥ Startup 또는 3rd-party 연동 ≥1일 때만 발화 — 그 주장만 골라 WebSearch로 `confirmed/contradicted/unverifiable` 태깅하고, **모순 주장만 3표 적대 재검증**해 Feasibility/Security의 Critical 씨앗으로 넣는다. Hobby·refactor·외부주장 0·WebSearch 불가 시 무마찰 스킵(웹 호출 0). 정의는 `prd-reviewer`에 **자립적으로** 들어 있다(위임 없음).
 
@@ -138,6 +139,8 @@ Hooks are defined in `plugins/wigtn-plugins/hooks/hooks.json` and follow the Cla
 | `plugins/wigtn-plugins/skills/demo-video/` | Demo video builder (Remotion): constraints → script (`src/narration.ts`, single source for captions and optional TTS) → fact-check table → capture slots → still-frame review → render → `scripts/check-video.mjs` (ffprobe: duration, size, fps, audio). `scripts/new.sh` copies `template/`; `references/` holds `script-format.md`, `capture-guide.md`, `motion-guide.md`. Profiles `paper-demo` and `showcase`. The template's `scripts/gen-tts.mjs` calls a paid API and needs `--confirm`; `src/core.mjs` holds the rules the renderer and the scripts share (stale-audio check, narration layout). Offline tests: `tests/`, run by `.github/scripts/test_demo_video.sh` |
 | `plugins/wigtn-plugins/skills/paper-scout/` | Recent arXiv paper triage: `scripts/fetch_papers.py` (collect, HF upvotes, seen-state) + `scripts/fetch_source.py` (TeX source and figures for the detail mode); interest profile in `~/.config/wigtn/paper-scout/profile.md` (private, wins) or `references/profile.md` (public template) |
 | `plugins/wigtn-plugins/skills/knowledge-wiki/` | Team knowledge wiki: settings, field legend, diagnosis, manual runs |
+| `plugins/wigtn-plugins/scripts/prd_wording.py` | Finds heavy or jargon wording in a Korean PRD (prints JSON with line numbers; the model rewrites). Used by `/prd` before delivery |
+| `plugins/wigtn-plugins/scripts/prd_docx.py` | Converts a PRD Markdown file to .docx (headings, tables, lists; python-docx via uv, pinned). Used by `/prd` for the Google Docs target |
 | `plugins/wigtn-plugins/scripts/knowledge_wiki/` | Hook entries and gates (accumulate, recall/sync, compile, gates, publish, config) |
 | `plugins/wigtn-plugins/contracts/INGEST-POLICY.md` | What may enter the team wiki, the four gates, publish and recall boundaries |
 | `assets/readme/` | README images: `banner.jpg` (top of all three READMEs), `pipeline-flow.jpg` (The Pipeline), `agent-memory-tiers.jpg` (above the Agents list). The banner shows the version and the agent/command/skill/style counts, so a version bump or a count change needs a new banner |
