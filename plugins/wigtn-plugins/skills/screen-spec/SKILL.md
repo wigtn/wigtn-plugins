@@ -33,27 +33,29 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent
 
 | PRD 섹션 | 쓰이는 곳 |
 |---|---|
-| §2.3 User Roles | 각 화면의 Audience (Role Key를 그대로) |
-| §3 Functional Requirements | 페이지 ↔ FR 매핑 (01, 05) |
-| §5.4 Pages | 대상 페이지 목록 (route / auth / responsive) |
-| §5.4.1 Page State Matrix | 화면별 상태 명세 (03) |
-| §5.5 User Flow | 플로우 확장의 출발점 (02) |
+| §3.3 User Roles | 각 화면의 Audience (Role Key를 그대로) |
+| §3.4 Acceptance Criteria | 시나리오 ↔ Flow 매핑 (02), task 분해 참조 (05) |
+| §5 Features & Requirements | 페이지 ↔ FR 매핑 (01, 05) |
+| §6.9 Pages | 대상 페이지 목록 (route / auth / responsive) |
+| §6.9.1 Page State Matrix | 화면별 상태 명세 (03) |
+| §6.10 User Flow | 플로우 확장의 출발점 (02) |
 
-§5.4에서는 `Has FE Components: Yes` 인 행만 대상으로 한다. PRD 골격 정본은 `${CLAUDE_PLUGIN_ROOT}/contracts/PRD-CONTRACT.md`.
+§6.9에서는 `Has FE Components: Yes` 인 행만 대상으로 한다. PRD 골격 정본은 `${CLAUDE_PLUGIN_ROOT}/contracts/PRD-CONTRACT.md`.
 
 상태 어휘는 5개로 고정: `loading` / `empty` / `error` / `success` / `no-permission`.
-§5.4.1에서 체크된 상태는 03-SCREEN-SPEC.md에 **1줄 이상 명세**한다 (누락은 리뷰의 critical).
+§6.9.1에서 체크된 상태는 03-SCREEN-SPEC.md에 **1줄 이상 명세**한다 (누락은 리뷰의 critical).
 
 **중단 조건** — 추측으로 메우지 말고 stop한다:
 - FE 페이지 0개 → "백엔드 전용 PRD입니다. `/implement` 로 진행하세요"
-- §5.4.1 누락 → "Page State Matrix가 필요합니다"
-- §5.5 누락 → "User Flow가 필요합니다"
+- §6.9.1 누락 → "Page State Matrix가 필요합니다"
+- §6.10 누락 → "User Flow가 필요합니다"
 
 ## 플랫폼 판정
 
 `--platform` 명시값이 있으면 그것이 우선. 없으면 PRD §1 Overview의 **모바일 시그널**(`React Native`, `RN`, `iOS`, `Android`, `네이티브`, `앱스토어`, `모바일 앱`, `mobile`)을 보고 `mobile` 로 자동 전환하며, 전환했음과 `--platform=web` 으로 덮어쓸 수 있음을 사용자에게 알린다. 시그널이 없으면 `web`.
 
 ⚠️ 단독 `앱`은 시그널이 아니다 — `웹앱` / `web app` 에 부분 매칭되어 오탐한다.
+⚠️ §1.3 Scope의 "제외"나 §2.3 Non-Goals에 적힌 시그널은 세지 않는다 — "제외: 네이티브 앱"은 웹 제품이라는 뜻이다.
 
 모바일 템플릿은 네비 패턴 3종을 모두 담고 있으므로, 실제 산출물에서는 **쓰지 않는 패턴 섹션을 제거**한다.
 

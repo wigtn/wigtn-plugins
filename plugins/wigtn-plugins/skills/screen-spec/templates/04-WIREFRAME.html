@@ -20,7 +20,7 @@
 </head>
 <body class="bg-neutral-50 text-neutral-900">
 
-  <header class="sticky top-0 z-50 bg-white border-b shadow-sm">
+  <header class="sticky top-0 z-50 bg-white border-b">
     <nav class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-6" aria-label="화면 목록">
       <span class="font-semibold">{feature-name} — 화면정의서</span>
       <div class="flex gap-4 text-sm">
@@ -34,7 +34,7 @@
 
   <main class="max-w-6xl mx-auto px-4 py-8 space-y-16">
 
-    <!-- Screen template — duplicate this <section> per page in PRD §5.4 -->
+    <!-- Screen template — duplicate this <section> per page in PRD §6.9 -->
     <section id="screen-{slug-1}" class="border rounded-lg p-6 bg-white" aria-labelledby="screen-{slug-1}-title">
       <header class="mb-4 flex items-baseline gap-3">
         <h2 id="screen-{slug-1}-title" class="text-xl font-semibold">{route-1}</h2>
@@ -63,7 +63,7 @@
       </div>
 
       <details class="mt-6">
-        <summary class="cursor-pointer text-sm underline">States (PRD §5.4.1 체크 항목만 표시)</summary>
+        <summary class="cursor-pointer text-sm underline">States (PRD §6.9.1 체크 항목만 표시)</summary>
         <div class="mt-3 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
           <div class="wf-box bg-neutral-50">[loading] 스켈레톤 / 스피너</div>
           <div class="wf-box bg-neutral-100">[empty] CTA 포함 안내</div>
@@ -74,7 +74,7 @@
       </details>
     </section>
 
-    <!-- Additional screens: copy the <section> above per route in PRD §5.4 -->
+    <!-- Additional screens: copy the <section> above per route in PRD §6.9 -->
     <section id="screen-{slug-2}" class="border rounded-lg p-6 bg-white" aria-labelledby="screen-{slug-2}-title">
       <header class="mb-4 flex items-baseline gap-3">
         <h2 id="screen-{slug-2}-title" class="text-xl font-semibold">{route-2}</h2>

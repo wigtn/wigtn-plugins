@@ -45,8 +45,8 @@
 
 | 항목 | 통과 기준 |
 |------|----------|
-| 빈 상태 메시지 | §5.4.1에서 `empty: ✓`인 모든 화면에 카피 존재 |
-| 에러 메시지 | §5.4.1에서 `error: ✓`인 모든 화면에 카피 존재 |
+| 빈 상태 메시지 | §6.9.1에서 `empty: ✓`인 모든 화면에 카피 존재 |
+| 에러 메시지 | §6.9.1에서 `error: ✓`인 모든 화면에 카피 존재 |
 | 권한 안내 | `no-permission: ✓`인 화면에 안내 카피 + CTA |
 | placeholder | 모든 input에 예시 또는 형식 안내 |
 | 버튼 라벨 | 명사가 아닌 동사 ("저장하기") |
@@ -80,33 +80,39 @@
 | 항목 | 통과 기준 |
 |------|----------|
 | Open Questions | 화면당 ≤3개 (그 이상이면 명세가 모호) |
-| TODO 마커 | `TBD`, `???`가 5개 이상이면 WARN |
+| TODO 마커 | `TBD`, `???`가 5개 이상이면 major |
 | Wireframe 링크 | 모든 화면 명세에 wireframe anchor |
-| Style 일관성 | 선택된 design-discovery 스타일과 일치 |
+| Style 중립 | 색·글꼴·그림자 같은 스타일 결정이 들어가 있지 않다(스타일은 `/implement`에서 고른다) |
 
 ## Output Format
 
-frontend-developer 에이전트 응답:
+frontend-developer 에이전트 응답. 판정은 `/screen-spec` 본문의 롤업과 같다. 여기서 따로 정하지 않는다.
 
 ```yaml
 result: PASS | WARN | FAIL
-warn_count: 0
-fail_items:
-  - section: 3.4 Components
-    screen: /admin
-    issue: filter_dept에 validation 누락
-    suggestion: "min 1 select 추가"
-  - section: 5.4 Microcopy
+counts: { critical: 0, major: 1, minor: 2 }
+findings:
+  - severity: critical      # critical | major | minor
+    check: "4. Microcopy Coverage"   # 이 문서의 절 제목
     screen: /my
     issue: empty 상태 카피 누락
     suggestion: "'첫 {항목}을 만들어보세요' 형식의 안내 추가"
+  - severity: major
+    check: "5. Component Specification"
+    screen: /admin
+    issue: filter_dept에 validation 누락
+    suggestion: "min 1 select 추가"
 fix_strategy: regenerate_section  # 전체 재생성 vs 부분 패치
 ```
 
-## 통과 기준 요약
+## 심각도와 판정
 
-- **PASS**: FAIL 0건 + WARN ≤3
-- **WARN**: FAIL 0건 + WARN 4~7
-- **FAIL**: FAIL ≥1 또는 WARN ≥8
+| 심각도 | 해당하는 것 |
+|---|---|
+| critical | PRD §6.9.1에서 체크된 상태가 03에 없다. 화면 명세에 wireframe anchor가 없거나 04와 어긋난다. §6.9의 FE 페이지가 산출물에서 빠졌다 |
+| major | 그 밖의 통과 기준 미달 가운데 구현할 때 다시 물어야 하는 것(카피 누락, 검증 규칙 누락, 시나리오와 Flow 매핑 누락, Open Questions가 화면당 3개 초과) |
+| minor | 다듬으면 좋은 것(표기 흔들림, `TBD` 몇 개) |
 
-PASS면 `/implement`로 진행. FAIL이면 해당 섹션 재생성.
+- **FAIL**: critical ≥1. 해당 산출물만 재생성 후 재검증
+- **WARN**: critical 0이고 (major ≥1 또는 minor ≥5). 표시하고 진행
+- **PASS**: 그 외. `/implement`로 진행

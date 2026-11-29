@@ -58,7 +58,9 @@ app/
 └── {slug-3}/page.tsx           # {route-3}
 ```
 
-Auth middleware: `middleware.ts` — {보호 대상 라우트 패턴}.
+> 위 구조는 Next.js App Router일 때의 예시다. 다른 스택이면 PRD §6.8과 저장소의 실제 구조에 맞춰 다시 적는다. 스택이 정해지지 않았으면 라우트 목록만 적는다.
+
+접근 보호: {보호 대상 라우트 패턴과 보호하는 곳(예: Next.js `middleware.ts`, API의 토큰 검사). 인증이 없는 제품이면 `N/A`}.
 
 > **모바일(`--platform=mobile`)인 경우**: 라우팅이 React Navigation Stack/Tab/Drawer 구조로 변환됨. 화면명을 라우트 키 대신 NavigatorScreenName으로 사용.
 
@@ -83,7 +85,7 @@ Task Plan(`docs/todo_plan/PLAN_{feature-name}.md`)에 반영할 순서:
 4. **Phase 4: Polish**
    - 반응형 마무리
    - 에러 처리 / 빈 상태
-   - 부가 기능 (P1/P2)
+   - 부가 기능 (Should/Could)
 
 ## 7. Open Questions Carried Over
 
@@ -96,7 +98,7 @@ Task Plan(`docs/todo_plan/PLAN_{feature-name}.md`)에 반영할 순서:
 
 ## 8. Acceptance Mapping for /implement
 
-`/implement`가 PRD Acceptance Criteria(§2.2)를 task로 분해할 때 참조:
+`/implement`가 PRD Acceptance Criteria(§3.4)를 task로 분해할 때 참조:
 
 | Scenario | Implementation Tasks |
 |----------|---------------------|

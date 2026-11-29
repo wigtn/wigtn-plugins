@@ -8,7 +8,7 @@
 각 화면은 다음 7개 슬롯을 모두 채운다:
 
 1. **Meta**: Audience / Auth / Linked FRs / Layout / Responsive
-2. **States**: §5.4.1에서 체크된 상태마다 1줄 이상
+2. **States**: §6.9.1에서 체크된 상태마다 1줄 이상
 3. **Components**: 폼 필드/버튼/리스트 등 모든 UI 슬롯
 4. **Microcopy**: 진입 안내, 버튼 라벨, 에러 메시지, 빈 상태 메시지
 5. **Responsive**: 분기점별 레이아웃 변화
@@ -31,7 +31,7 @@
 
 ### States
 
-PRD §5.4.1에서 체크된 항목만 1줄 이상 명세:
+PRD §6.9.1에서 체크된 항목만 1줄 이상 명세:
 - [x] loading: {구체적 처리 — 스피너/스켈레톤}
 - [ ] empty: N/A 또는 {CTA 포함 안내}
 - [x] error: {inline 또는 배너, 메시지 톤}
@@ -119,7 +119,7 @@ PRD §5.4.1에서 체크된 항목만 1줄 이상 명세:
 
 ### States
 
-- [x] no-permission: {role 아님 → / 리다이렉트 + 토스트}
+- [x] no-permission: {권한이 없을 때 보이는 것. PRD §3.4의 시나리오대로(안내 화면, 입력 칸만 보이기, `/`로 보내기 등)}
 - [x] success: {필터/페이지네이션 테이블}
 
 ### Components

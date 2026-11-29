@@ -6,7 +6,7 @@
 
 **一个插件。11 个智能体。从创意到通过验证的提交。**
 
-![Version](https://img.shields.io/badge/v0.1.32-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.33-Unified_Plugin-FF6B6B?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
 ![Skills](https://img.shields.io/badge/11-Skills-00D4AA?style=for-the-badge)
@@ -177,7 +177,7 @@ WIGTN Plugins 是一个 Claude Code 插件，由 11 个专业智能体负责需�
 
 | 命令 | 功能 |
 |------|------|
-| `/prd <功能>` | 根据功能创意生成 PRD + 分阶段任务计划（针对 UI 功能新增 User Roles、Page State Matrix、User Flow 章节） |
+| `/prd <功能>` | 根据功能创意生成 PRD + 分阶段任务计划。固定九个章节（Overview、Goals、User Scenarios、Metrics / KPIs、Features & Requirements、Technical Requirements、Timeline、Q&A、References），可选韩语或英语。先询问文档放在哪里：Confluence 页面（已连接 Confluence MCP 时）、用于 Google Docs 的 .docx，或 Markdown。韩语文档在交付前会做一次措辞润色 |
 | `/screen-spec <功能>` | 可选 UI 阶段：IA + 用户流程 + 屏幕规格 + 可点击 HTML 线框图 + Dev Handoff。灰度 + 语义色 lo-fi 线框图（风格决策在 `/implement` 阶段） |
 | `/implement <功能>` | 自动并行模式检测，进行设计 + 构建（如存在 screen-spec 产物则作为输入使用） |
 | `/auto-commit` | 有证据支持的 findings → 确定性汇总 → 客观检查 → 提交 + PR |

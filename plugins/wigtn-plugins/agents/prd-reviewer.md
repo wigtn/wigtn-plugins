@@ -32,12 +32,20 @@ Critical 이슈 1개+ → ❌ BLOCKED → 수정 필요
 여기서 그 목록을 재진술하지 않는다 — 재진술하면 둘이 어긋나고, 어긋나는 순간
 게이트가 무엇을 강제하는지 아무도 모르게 된다. (CI가 재진술을 검사한다)
 
-계약에 없고 **이 리뷰어만 판단하는 것**은 아래 셋이다:
+같은 파일의 Major 표(M-1~M-4)는 누락 시 Major로 보고한다. Major는 게이트를 막지 않는다. "누락"의 범위도 그 파일이 정한다.
 
-- 핵심 기능 누락 / 구현 불가능한 요구사항 / 데이터 무결성 위험 — 유형 무관 항상 Critical
+계약에 없고 **이 리뷰어만 판단하는 것**은 아래와 같다:
+
+- 핵심 기능 누락 / 구현 불가능한 요구사항 — 유형 무관 항상 Critical
+- 데이터 무결성 위험 — **되돌릴 수 없고 PRD가 지키겠다고 한 데이터**가 틀어지거나 사라질 때 Critical
+  (결제·주문·계정·사용자가 만든 콘텐츠, 또는 §6.3·§6.4가 보관·복구를 약속한 데이터).
+  PRD가 잃어도 된다고 밝힌 데이터(익명 집계, 캐시 등)나 다시 만들 수 있는 데이터의 불일치는 Major.
 - 보안 취약점(Rate Limiting 미정의, 인증 정책 누락, GDPR/개인정보 미고려 등) —
   **런타임/외부 노출 API 또는 인증·개인정보 처리가 존재할 때만** Critical.
   공격 표면이 없는 순수 리팩터·오프라인 배치면 Major 이하로 강등.
+  "미정의"는 아예 없다는 뜻이다. 일부 엔드포인트에만 정의된 경우(예: 쓰기 API에는 있고 관리 API에는 없음)는 Major.
+- 판단이 Critical과 Major 사이에서 갈리면 Major로 두고, 어느 문장을 어떻게 읽었는지 한 줄로 적는다.
+  게이트를 막는 판정은 근거가 분명할 때만 낸다.
 - Scale Grade ↔ 기술 스택 2단계 이상 Over/Under-Spec 괴리 —
   `product-feature`·`internal-backend`에서만 적용
 
@@ -57,7 +65,7 @@ Critical 이슈 1개+ → ❌ BLOCKED → 수정 필요
 
 각 렌즈는 **최소 1개 이상 "PRD를 깨는" 구체 시나리오**를 찾으려 시도한다(못 찾으면 "이 각도에선 결함 없음"을 근거와 함께 명시). 일반론·원론적 코멘트는 금지 — 모든 지적은 **PRD 섹션 번호 또는 코드 경로**를 증거로 단다.
 
-Completeness 렌즈는 FE 페이지 존재 시 §2.3 User Roles / §5.4 Pages 인벤토리 / §5.4.1 Page State Matrix / §5.5 User Flow Mermaid의 필수 충족 여부를 반드시 점검한다(위 Quality Gate의 Critical 기준과 연동).
+Completeness 렌즈는 FE 페이지 존재 시 §3.3 User Roles / §6.9 Pages 인벤토리 / §6.9.1 Page State Matrix / §6.10 User Flow Mermaid의 필수 충족 여부를 반드시 점검한다(위 Quality Gate의 Critical 기준과 연동).
 
 ## Analysis Protocol
 
@@ -67,6 +75,7 @@ Completeness 렌즈는 FE 페이지 존재 시 §2.3 User Roles / §5.4 Pages �
 Glob: "**/prd/**/*.md"
 Glob: "**/docs/prd/**/*.md"
 Glob: "**/*-prd.md"
+Glob: "**/PRD_*.md"
 Read: <found-prd-file>
 ```
 
@@ -104,7 +113,7 @@ grounding_gate:
 
 ```
 1. 전체 구조 파악 → 섹션 누락 확인
-2. 요구사항 완전성 → FR/NFR, Scale Grade, SLA/SLO  (+ research_context.competitor_norm 갭)
+2. 요구사항 완전성 → FR/NFR, Scale Grade, SLA(§6.0~6.4)  (+ research_context.competitor_norm 갭)
 3. 기술적 실현 가능성 → 구현 난이도, 리스크  (+ research_context.contradicted 능력·가격·한도)
 4. 보안 취약점 → 잠재 보안 이슈  (+ research_context: known CVE·인증 provider 제약·규제)
 5. 일관성 검증 → 충돌/모순, Scale Grade 정합성
@@ -131,7 +140,7 @@ grounding_gate:
 
 | Level | 기준 | 액션 |
 |-------|------|------|
-| **Critical** | 보안 취약점, 핵심 기능 누락, 구현 불가 | 즉시 수정 필수 |
+| **Critical** | 위 Quality Gate 절이 정한 것(계약 C-1~C-10과 이 리뷰어의 판단 항목). 여기서 다시 정하지 않는다 | 즉시 수정 필수 |
 | **Major** | 품질 저하, 재작업 유발 가능 | 구현 전 수정 권장 |
 | **Minor** | 개선하면 좋은 사항 | 선택적 수정 |
 
@@ -157,7 +166,7 @@ grounding_gate:
 ## 외부 근거 검증 (조건부 — Phase 1.5 실행 시만)
 | Claim (PRD 섹션) | Verdict | Source |
 |------------------|---------|--------|
-| NextAuth SAML 지원 (§4.5) | **contradicted** (3표) | next-auth.js.org |
+| NextAuth SAML 지원 (§6.5) | **contradicted** (3표) | next-auth.js.org |
 
 > 미실행 시: "외부 근거 검증: 스킵 (사유: Hobby/외부주장 0/WebSearch 불가 등)" 한 줄로 마감.
 
@@ -174,7 +183,7 @@ grounding_gate:
 ### Minor (개선 제안)
 
 ## 누락된 요구사항
-| ID | 요구사항 | 권장 우선순위 |
+| ID | 요구사항 | 권장 우선순위 (Must / Should / Could) |
 |----|---------|--------------|
 
 ## 리스크 매트릭스
@@ -189,7 +198,7 @@ grounding_gate:
 
 ## 다음 단계 (PRD 통과 후)
 
-§5.4에 `Has FE Components: Yes`인 페이지가 1개+면 화면정의서 단계를 권장.
+§6.9에 `Has FE Components: Yes`인 페이지가 1개+면 화면정의서 단계를 권장.
 
 - FE 페이지 있음 → `/screen-spec <feature>` (IA/Flow/Spec/Wireframe/Handoff 5종 생성)
 - FE 페이지 없음 (API/Job 전용) → `/implement <feature>` 바로 진행

@@ -35,7 +35,7 @@ PRD를 입력으로 **화면정의서 5종**을 만든다. `/prd` 다음, `/impl
 
 ## 실행 조건
 
-PRD §5.4 Pages에서 `Has FE Components` 가 `Yes` 인 행이 **1개 이상**일 때만 실행한다.
+PRD §6.9 Pages에서 `Has FE Components` 가 `Yes` 인 행이 **1개 이상**일 때만 실행한다.
 0개면 백엔드 전용이므로 차단하고 `/implement` 로 안내한다. PRD가 없으면 `/prd <feature-name>` 이 먼저다.
 PRD 골격은 `${CLAUDE_PLUGIN_ROOT}/contracts/PRD-CONTRACT.md` 가 정본 — 여기서 재진술하지 않는다.
 
@@ -54,15 +54,15 @@ PRD 골격은 `${CLAUDE_PLUGIN_ROOT}/contracts/PRD-CONTRACT.md` 가 정본 — �
 - `--interview`: 화면 레이어 의사결정(네비 패턴·밀도·에러 톤·빈 상태·전환·모바일 우선순위)을 단일 턴 배치 Q&A로 끌어낸다
 - `--platform=<web|mobile>`: 와이어프레임 템플릿 분기. 미지정 시 PRD §1 Overview의 모바일 시그널로 자동 판정
 - `--pages=<list>`: 지정 페이지만 재생성 (쉼표 구분). 나머지 산출물은 보존
-- `--verify-vision`: (선택) 04-WIREFRAME.html을 렌더·캡처해 §5.4.1 상태와 대조. 렌더 도구가 없으면 스킵
+- `--verify-vision`: (선택) 04-WIREFRAME.html을 렌더·캡처해 §6.9.1 상태와 대조. 렌더 도구가 없으면 스킵
 
 ## 실행
 
-1. `docs/prd/PRD_<feature-name>.md` 에서 §2.3 User Roles(→ 화면 Audience), §3 FR, §5.4 Pages(FE 행만), §5.4.1 Page State Matrix, §5.5 User Flow를 읽는다. §5.4.1이나 §5.5가 없으면 무엇이 없는지 알리고 stop — 추측으로 채우지 않는다.
+1. `docs/prd/PRD_<feature-name>.md` 에서 §3.3 User Roles(→ 화면 Audience), §3.4 Acceptance Criteria(→ 시나리오와 Flow 매핑), §5 FR, §6.9 Pages(FE 행만), §6.9.1 Page State Matrix, §6.10 User Flow를 읽는다. §6.9.1이나 §6.10이 없으면 무엇이 없는지 알리고 stop — 추측으로 채우지 않는다.
 2. `screen-spec` 스킬로 5종을 순서대로 생성한다 (뒤 산출물이 앞 산출물을 입력으로 쓴다).
 3. `frontend-developer` 에이전트로 리뷰한다.
 
-`--verify-vision` 이 주어지면, 리뷰 전에 `04-WIREFRAME.html` 을 렌더·캡처해 §5.4.1의 상태 목록과
+`--verify-vision` 이 주어지면, 리뷰 전에 `04-WIREFRAME.html` 을 렌더·캡처해 §6.9.1의 상태 목록과
 `03-SCREEN-SPEC.md` 를 눈으로 대조한다. 렌더 도구가 없으면 스킵하고 스킵했다고 보고한다.
 
 ## 리뷰 게이트 (findings 롤업)

@@ -1,6 +1,6 @@
 # User Flow — {feature-name}
 
-> **Generated from**: docs/prd/PRD_{feature-name}.md §5.5
+> **Generated from**: docs/prd/PRD_{feature-name}.md §6.10
 > **Created**: {YYYY-MM-DD}
 > **Status**: Draft
 
@@ -48,7 +48,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   Start(["/admin 진입"]) --> CheckRole{role 확인}
-  CheckRole -->|권한 없음| Redirect["/ 로 리다이렉트"]
+  CheckRole -->|권한 없음| Denied["no-permission 처리 (PRD §3.4의 시나리오대로)"]
   CheckRole -->|권한 있음| List[전체 목록]
   List --> Filter[필터 적용]
   Filter --> Action[액션 트리거]

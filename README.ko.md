@@ -6,7 +6,7 @@
 
 **하나의 플러그인. 11개 에이전트. 아이디어에서 검증된 커밋까지.**
 
-![Version](https://img.shields.io/badge/v0.1.32-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.33-Unified_Plugin-FF6B6B?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
 ![Skills](https://img.shields.io/badge/11-Skills-00D4AA?style=for-the-badge)
@@ -177,7 +177,7 @@ WIGTN 팀원에게는 팀 지식 위키도 제공합니다. WIGTN 저장소에�
 
 | 명령어 | 기능 |
 |--------|------|
-| `/prd <기능>` | 기능 아이디어로부터 PRD + 단계별 작업 계획 생성 (UI가 있는 기능은 User Roles, Page State Matrix, User Flow 섹션이 추가됨) |
+| `/prd <기능>` | 기능 아이디어로부터 PRD + 단계별 작업 계획 생성. 아홉 절(Overview, Goals, User Scenarios, Metrics / KPIs, Features & Requirements, Technical Requirements, Timeline, Q&A, References)로 쓰고 한국어와 영어 가운데 고릅니다. 내놓을 곳을 먼저 묻습니다: Confluence 페이지(Confluence MCP가 연결돼 있을 때), Google Docs용 .docx, Markdown. 한국어 문서는 내놓기 전에 표현을 다듬습니다 |
 | `/screen-spec <기능>` | 선택적 UI 게이트: IA + 유저 플로우 + 화면별 명세 + 클릭 가능한 HTML 와이어프레임 + Dev Handoff. 흑백 + 의미색 lo-fi 와이어프레임 (스타일 결정은 `/implement` 단계) |
 | `/implement <기능>` | 자동 병렬 모드 감지, 설계 + 빌드 (screen-spec 산출물이 있으면 입력으로 사용) |
 | `/auto-commit` | 근거가 있는 findings → 결정론적 롤업 → 객관 검증 → 커밋 + PR |
