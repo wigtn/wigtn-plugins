@@ -4,10 +4,10 @@
 
 <img src="assets/readme/banner.jpg" width="100%" alt="WIGTN Plugins: one plugin, 11 agents, from idea to a verified commit. /prd, /screen-spec, parallel /implement, /auto-commit">
 
-![Version](https://img.shields.io/badge/v0.1.27-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.28-Unified_Plugin-FF6B6B?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
-![Skills](https://img.shields.io/badge/8-Skills-00D4AA?style=for-the-badge)
+![Skills](https://img.shields.io/badge/10-Skills-00D4AA?style=for-the-badge)
 ![Styles](https://img.shields.io/badge/20-Design_Styles-F59E0B?style=for-the-badge)
 
 [![GitHub Stars](https://img.shields.io/github/stars/wigtn/wigtn-plugins?style=flat-square)](https://github.com/wigtn/wigtn-plugins/stargazers)
@@ -233,7 +233,7 @@ For WIGTN members. The plugin collects nothing outside `github.com/wigtn/` repos
 </details>
 
 <details>
-<summary><b>Skills (8)</b> — click to expand</summary>
+<summary><b>Skills (10)</b> — click to expand</summary>
 
 | Skill | What it provides |
 |-------|-----------------|
@@ -244,6 +244,8 @@ For WIGTN members. The plugin collects nothing outside `github.com/wigtn/` repos
 | `paper-scout` | Fetches recent arXiv papers, adds Hugging Face Daily Papers upvotes as a popularity signal, and skips ones already shown, and picks the ones that match your interest profile (`~/.config/wigtn/paper-scout/profile.md`, falling back to `references/profile.md`), summarized in Korean. On request it reads one paper's TeX source and figures in depth. Semantic Scholar and OpenReview are not wired in |
 | `screen-spec` | Generates 5 UI artifacts from PRD — IA, User Flow, Screen Spec, clickable Wireframe HTML, Dev Handoff. Lo-fi wireframe (grayscale + semantic colors); style decisions deferred to `/implement`. Invoked by `/screen-spec` |
 | `team-memory-protocol` | SHARED_CONTEXT management for cross-agent coordination during parallel builds |
+| `wigtn-artifact` | Builds document-style pages as claude.ai artifacts and polishes them at the same URL, one layer at a time (structure → spacing and copy → color → details). Asks for the format first (one-page brief, long guide, data-led overview, status board), then assembles a light-only starting file with generous line height, letter spacing and paragraph gaps, Pretendard body type and WIGTN color tokens. Diagrams come from a JSON spec laid out by ELK and fail on overlaps, detours and unmarked cycles |
+| `wigtn-html` | Same standards as `wigtn-artifact`, delivered as one self-contained `.html` file instead of a published page: Pretendard is subset to the glyphs in use and inlined together with images, so the file opens offline and survives being mailed |
 | `wigtn-ppt` | Builds a talk or briefing as an editable .pptx, story first: a one-sentence thesis and a stage map (the agenda), then each slide's claim title, lead, evidence, hero number and source. A checker blocks topic-only titles, numbers without a source, a proposal with no counter-argument before it, text that overflows, and Korean spacing errors before anything is built. 16 layouts on a fixed grid (title 28pt, lead 16pt, readable text 14pt or more); native charts, SVG pictures PowerPoint can convert to shapes, speaker notes; LibreOffice render for review. WIGTN Light/Dark and neutral themes, or a theme file. HTML output is still available |
 
 </details>

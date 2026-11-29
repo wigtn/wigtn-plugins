@@ -1,0 +1,31 @@
+<script>
+/* 목차: 지금 읽는 섹션 표시와 읽은 정도 막대. data-nav가 붙은 목차에만 동작한다 */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('[data-nav] a[href^="#"]')).filter(function (a) {
+    var t = document.getElementById(a.getAttribute('href').slice(1));
+    return t && t.tagName === 'SECTION';
+  });
+  function mark(id) {
+    links.forEach(function (a) {
+      if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  if (links.length) mark(links[0].getAttribute('href').slice(1));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    links.forEach(function (a) { io.observe(document.getElementById(a.getAttribute('href').slice(1))); });
+  }
+  var bar = document.querySelector('[data-progress]');
+  if (bar) {
+    var update = function () {
+      var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+      bar.style.width = (max > 0 ? Math.min(100, h.scrollTop / max * 100) : 0) + '%';
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+})();
+</script>

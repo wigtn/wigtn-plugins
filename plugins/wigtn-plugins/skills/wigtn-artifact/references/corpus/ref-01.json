@@ -1,0 +1,476 @@
+{
+ "id": "ref-01",
+ "kind": "긴 안내서: 시스템 구조 설명",
+ "size_kb": 247,
+ "fonts": {
+  "google": [
+   "IBM+Plex+Sans+KR",
+   "JetBrains+Mono"
+  ],
+  "embedded": [],
+  "font_files": [],
+  "libraries": [],
+  "stacks": {
+   "--sans": "\"IBM Plex Sans KR\",\"Pretendard\",\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"Noto Sans KR\",system-ui,sans-serif",
+   "--mono": "\"JetBrains Mono\",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+  }
+ },
+ "type": {
+  "body_rule": "margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.72;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere",
+  "headings_rule": "text-wrap:balance;margin:0;line-height:1.28;letter-spacing:-.02em",
+  "font_size_px": [
+   [
+    10.5,
+    5
+   ],
+   [
+    11.0,
+    10
+   ],
+   [
+    11.5,
+    13
+   ],
+   [
+    12.0,
+    28
+   ],
+   [
+    12.5,
+    19
+   ],
+   [
+    13.0,
+    14
+   ],
+   [
+    13.5,
+    16
+   ],
+   [
+    13.6,
+    1
+   ],
+   [
+    14.0,
+    24
+   ],
+   [
+    14.5,
+    13
+   ],
+   [
+    15.0,
+    15
+   ],
+   [
+    15.5,
+    3
+   ],
+   [
+    16.0,
+    6
+   ],
+   [
+    16.5,
+    1
+   ],
+   [
+    17.0,
+    2
+   ],
+   [
+    18.0,
+    1
+   ],
+   [
+    21.0,
+    1
+   ],
+   [
+    22.0,
+    1
+   ],
+   [
+    28.0,
+    1
+   ]
+  ],
+  "font_size_other": [
+   [
+    "clamp(34px,5vw,60px)",
+    1
+   ],
+   [
+    "clamp(26px,3.2vw,36px)",
+    1
+   ],
+   [
+    "clamp(30px,3.8vw,44px)",
+    1
+   ]
+  ],
+  "share_under_13px": 0.43,
+  "line_height": [
+   [
+    "1.35",
+    6
+   ],
+   [
+    "1.5",
+    5
+   ],
+   [
+    "1.4",
+    4
+   ],
+   [
+    "1.6",
+    3
+   ],
+   [
+    "1.3",
+    3
+   ],
+   [
+    "1.1",
+    2
+   ],
+   [
+    "1.45",
+    2
+   ],
+   [
+    "1.72",
+    1
+   ],
+   [
+    "1.28",
+    1
+   ],
+   [
+    "1.08",
+    1
+   ],
+   [
+    "1.55",
+    1
+   ],
+   [
+    "1.7",
+    1
+   ]
+  ],
+  "letter_spacing": [
+   [
+    ".06em",
+    3
+   ],
+   [
+    ".04em",
+    2
+   ],
+   [
+    "-.02em",
+    1
+   ],
+   [
+    ".08em",
+    1
+   ],
+   [
+    "-.035em",
+    1
+   ],
+   [
+    ".03em",
+    1
+   ],
+   [
+    ".02em",
+    1
+   ]
+  ]
+ },
+ "space": {
+  "widths": {
+   "--read": "760px",
+   "--wide": "1080px",
+   "--rail": "220px"
+  },
+  "max_width": [
+   [
+    "var(--wide)",
+    6
+   ],
+   [
+    "none",
+    6
+   ],
+   [
+    "var(--read)",
+    5
+   ],
+   [
+    "980px)",
+    3
+   ],
+   [
+    "720px)",
+    2
+   ],
+   [
+    "calc(var(--rail) + var(--wide) + 56px)",
+    1
+   ],
+   [
+    "36em",
+    1
+   ],
+   [
+    "860px)",
+    1
+   ]
+  ],
+  "margin_top": [
+   [
+    "2px",
+    14
+   ],
+   [
+    "22px",
+    11
+   ],
+   [
+    "20px",
+    8
+   ],
+   [
+    "16px",
+    7
+   ],
+   [
+    "18px",
+    7
+   ],
+   [
+    "28px",
+    6
+   ],
+   [
+    "10px",
+    5
+   ],
+   [
+    "12px",
+    4
+   ],
+   [
+    "4px",
+    4
+   ],
+   [
+    "26px",
+    3
+   ]
+  ],
+  "padding_top": [
+   [
+    "14px",
+    2
+   ],
+   [
+    "64px",
+    2
+   ],
+   [
+    "88px",
+    1
+   ],
+   [
+    "34px",
+    1
+   ],
+   [
+    "18px",
+    1
+   ],
+   [
+    "3px",
+    1
+   ],
+   [
+    "2px",
+    1
+   ],
+   [
+    "48px",
+    1
+   ]
+  ],
+  "gap": [
+   [
+    "12px",
+    12
+   ],
+   [
+    "8px",
+    8
+   ],
+   [
+    "10px",
+    8
+   ],
+   [
+    "6px",
+    8
+   ],
+   [
+    "14px",
+    8
+   ],
+   [
+    "0",
+    5
+   ],
+   [
+    "18px",
+    4
+   ],
+   [
+    "16px",
+    4
+   ],
+   [
+    "4px",
+    4
+   ],
+   [
+    "1px",
+    3
+   ]
+  ],
+  "breakpoints": [
+   "560",
+   "600",
+   "720",
+   "760",
+   "860",
+   "980"
+  ]
+ },
+ "color": {
+  "tokens": {
+   "--paper": "#ffffff",
+   "--card": "#ffffff",
+   "--ink": "#1a1a1a",
+   "--ink-2": "#444444",
+   "--mute": "#767676",
+   "--rule": "#e6e6e6",
+   "--wash": "#f7f7f7",
+   "--red": "#EA002C",
+   "--red-wash": "#fdecef",
+   "--orange": "#FF7A00",
+   "--orange-wash": "#fff3e8",
+   "--green": "#009E42",
+   "--green-wash": "#e8f6ee",
+   "--line": "#bdbdbd"
+  },
+  "literals_outside_root": 16,
+  "dark_media": false,
+  "data_theme": false,
+  "gradients": 3
+ },
+ "surface": {
+  "border_radius": [
+   [
+    "10px",
+    21
+   ],
+   [
+    "999px",
+    8
+   ],
+   [
+    "3px",
+    5
+   ],
+   [
+    "6px",
+    4
+   ],
+   [
+    "2px",
+    4
+   ],
+   [
+    "0 0 10px 10px",
+    4
+   ],
+   [
+    "4px",
+    3
+   ],
+   [
+    "0",
+    2
+   ]
+  ],
+  "box_shadow": 2,
+  "border_width": [
+   [
+    "1px",
+    78
+   ],
+   [
+    "1.5px",
+    12
+   ],
+   [
+    "2px",
+    2
+   ],
+   [
+    "3px",
+    1
+   ]
+  ],
+  "fixed_height_rules": 47,
+  "overflow_hidden": 27
+ },
+ "structure": {
+  "section": 13,
+  "h1": 1,
+  "h2": 17,
+  "h3": 33,
+  "h4": 17,
+  "p": 71,
+  "table": 45,
+  "svg": 15,
+  "figure": 14,
+  "button": 13,
+  "details": 20,
+  "input": 2,
+  "pre": 5,
+  "dl": 2,
+  "nav": 1,
+  "aside": 0,
+  "canvas": 0,
+  "img": 0
+ },
+ "behavior": {
+  "sticky": 2,
+  "intersection_observer": 2,
+  "aria_pressed": 31,
+  "local_storage": 2,
+  "hash_route": 0,
+  "clipboard": 1,
+  "keyframes": 4,
+  "transition": 15,
+  "reduced_motion": 2,
+  "keyboard": 1,
+  "scroll_snap": 0,
+  "timers": 4
+ },
+ "layout_comment": true
+}

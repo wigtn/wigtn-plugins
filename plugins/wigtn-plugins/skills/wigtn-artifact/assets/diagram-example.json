@@ -1,0 +1,37 @@
+{
+  "id": "order-flow",
+  "title": "주문 한 건이 결제되고 배송 요청으로 넘어가기까지의 구조",
+  "question": "주문이 늦어질 때 어디를 먼저 봐야 하는가?",
+  "read": "위에서 아래로 읽는다. 주문 서비스가 결제와 재고를 차례로 부른 뒤 큐에 넘긴다. 큐 뒤쪽은 주문 응답 시간에 영향을 주지 않는다.",
+  "groups": [
+    { "id": "edge", "label": "들어오는 길" },
+    { "id": "core", "label": "주문 처리" },
+    { "id": "async", "label": "나중에 처리" }
+  ],
+  "nodes": [
+    { "id": "web", "label": "웹", "group": "edge" },
+    { "id": "app", "label": "모바일 앱", "group": "edge" },
+    { "id": "gw", "label": "게이트웨이", "sub": "인증 · 속도 제한", "group": "edge" },
+    { "id": "order", "label": "주문 서비스", "sub": "p95 420ms", "group": "core", "focus": true },
+    { "id": "pay", "label": "결제 서비스", "group": "core" },
+    { "id": "stock", "label": "재고 서비스", "group": "core" },
+    { "id": "db", "label": "주문 DB", "sub": "PostgreSQL", "group": "core", "kind": "store" },
+    { "id": "pg", "label": "결제 대행사", "kind": "external" },
+    { "id": "queue", "label": "작업 큐", "group": "async", "kind": "store" },
+    { "id": "ship", "label": "배송 요청", "group": "async" },
+    { "id": "mail", "label": "알림 발송", "group": "async" }
+  ],
+  "edges": [
+    { "from": "web", "to": "gw", "label": "HTTPS" },
+    { "from": "app", "to": "gw", "label": "HTTPS" },
+    { "from": "gw", "to": "order", "label": "주문 생성" },
+    { "from": "order", "to": "pay", "label": "결제 승인" },
+    { "from": "pay", "to": "pg", "label": "승인 요청" },
+    { "from": "order", "to": "stock", "label": "재고 차감" },
+    { "from": "order", "to": "db", "label": "저장" },
+    { "from": "stock", "to": "db", "label": "수량 갱신" },
+    { "from": "order", "to": "queue", "label": "주문 완료", "dashed": true },
+    { "from": "queue", "to": "ship", "label": "배송 건" },
+    { "from": "queue", "to": "mail", "label": "알림 건" }
+  ]
+}

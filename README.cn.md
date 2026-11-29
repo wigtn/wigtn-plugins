@@ -6,10 +6,10 @@
 
 **一个插件。11 个智能体。从创意到通过验证的提交。**
 
-![Version](https://img.shields.io/badge/v0.1.27-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.28-Unified_Plugin-FF6B6B?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
-![Skills](https://img.shields.io/badge/8-Skills-00D4AA?style=for-the-badge)
+![Skills](https://img.shields.io/badge/10-Skills-00D4AA?style=for-the-badge)
 ![Styles](https://img.shields.io/badge/20-Design_Styles-F59E0B?style=for-the-badge)
 
 [![GitHub Stars](https://img.shields.io/github/stars/wigtn/wigtn-plugins?style=flat-square)](https://github.com/wigtn/wigtn-plugins/stargazers)
@@ -235,7 +235,7 @@ WIGTN Plugins 是一个 Claude Code 插件，由 11 个专业智能体负责需�
 </details>
 
 <details>
-<summary><b>技能（8 个）</b> — 点击展开</summary>
+<summary><b>技能（10 个）</b> — 点击展开</summary>
 
 | 技能 | 提供内容 |
 |------|---------|
@@ -246,6 +246,8 @@ WIGTN Plugins 是一个 Claude Code 插件，由 11 个专业智能体负责需�
 | `paper-scout` | 获取最近的 arXiv 论文，附上 Hugging Face Daily Papers 的点赞数作为热度信号，跳过已展示过的论文，并按关注领域配置（`~/.config/wigtn/paper-scout/profile.md`，没有则用 `references/profile.md`）筛选后用韩语整理。按需深入阅读单篇论文的 TeX 源码和图片。尚未接入 Semantic Scholar 和 OpenReview |
 | `screen-spec` | 从 PRD 生成 5 种 UI 产物 — IA、用户流程、屏幕规格、可点击 Wireframe HTML、Dev Handoff。灰度 + 语义色 lo-fi 线框图（风格在 `/implement` 决定）。由 `/screen-spec` 调用 |
 | `team-memory-protocol` | 并行构建中跨智能体共享上下文（SHARED_CONTEXT）管理 |
+| `wigtn-artifact` | 将文档型页面制作为 claude.ai artifact，并在同一地址上逐层打磨（结构 → 间距与文字 → 颜色 → 细节）。先询问格式（一页摘要、长篇指南、数据介绍、状态看板），再用宽松的行高、字距和段距、Pretendard 正文字体与 WIGTN 颜色变量组装仅浅色主题的起始文件。图示由 JSON 输入经 ELK 布局生成，出现重叠、绕行连线或未标记的循环时会中止 |
+| `wigtn-html` | 与 `wigtn-artifact` 标准相同，但不发布，而是导出为单个 `.html` 文件：Pretendard 仅保留用到的字形并与图片一起内嵌，可离线打开，通过邮件发送也不会损坏 |
 | `wigtn-ppt` | 从故事出发生成可编辑的 .pptx 演讲或汇报材料：先确定一句话论点和阶段地图（目录），再为每页确定论断式标题、副标题、证据、关键数字和出处。构建前由检查器拦截主题式标题、无出处的数字、前面没有反方论据的提案、溢出的文字和韩文空格错误。固定网格上的 16 种布局（标题 28pt、副标题 16pt、正文 14pt 以上），原生图表、可在 PowerPoint 中转换为形状的 SVG、演讲者备注，并用 LibreOffice 渲染检查。提供 WIGTN Light/Dark 与中性主题，也可使用主题文件；仍支持 HTML 输出 |
 
 </details>

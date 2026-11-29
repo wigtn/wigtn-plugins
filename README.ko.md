@@ -6,10 +6,10 @@
 
 **하나의 플러그인. 11개 에이전트. 아이디어에서 검증된 커밋까지.**
 
-![Version](https://img.shields.io/badge/v0.1.27-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.28-Unified_Plugin-FF6B6B?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
-![Skills](https://img.shields.io/badge/8-Skills-00D4AA?style=for-the-badge)
+![Skills](https://img.shields.io/badge/10-Skills-00D4AA?style=for-the-badge)
 ![Styles](https://img.shields.io/badge/20-Design_Styles-F59E0B?style=for-the-badge)
 
 [![GitHub Stars](https://img.shields.io/github/stars/wigtn/wigtn-plugins?style=flat-square)](https://github.com/wigtn/wigtn-plugins/stargazers)
@@ -235,7 +235,7 @@ WIGTN 팀원용 기능입니다. 직접 위키를 설정하지 않는 한 `githu
 </details>
 
 <details>
-<summary><b>스킬 (8개)</b> — 클릭하여 펼치기</summary>
+<summary><b>스킬 (10개)</b> — 클릭하여 펼치기</summary>
 
 | 스킬 | 제공하는 것 |
 |------|-----------|
@@ -246,6 +246,8 @@ WIGTN 팀원용 기능입니다. 직접 위키를 설정하지 않는 한 `githu
 | `paper-scout` | 최근 arXiv 논문을 가져와 Hugging Face Daily Papers 업보트를 인기 신호로 붙이고, 이미 보여 준 논문은 빼고, 관심 프로필(`~/.config/wigtn/paper-scout/profile.md`, 없으면 `references/profile.md`)과 맞는 논문만 골라 한국어로 정리합니다. 요청하면 한 편의 TeX 소스와 그림까지 읽고 분석합니다. Semantic Scholar·OpenReview는 아직 연동하지 않았습니다 |
 | `screen-spec` | PRD로부터 5종 UI 산출물 생성 — IA, User Flow, 화면별 명세, 클릭 가능한 Wireframe HTML, Dev Handoff. 흑백 + 의미색 lo-fi 와이어프레임(스타일은 `/implement`에서 결정). `/screen-spec`에서 호출 |
 | `team-memory-protocol` | 병렬 빌드 중 에이전트 간 공유 컨텍스트(SHARED_CONTEXT) 관리 |
+| `wigtn-artifact` | 문서형 페이지를 claude.ai 아티팩트로 만들고 같은 주소에서 한 층씩 다듬습니다(구조 → 간격과 글 → 색 → 세부). 형식(한 장 요약, 긴 안내서, 수치 소개서, 현황판)을 먼저 묻고, 행간·자간·문단 간격을 넉넉하게 잡은 light 전용 시작 파일을 Pretendard 본문 글꼴과 WIGTN 색 토큰으로 조립합니다. 도식은 JSON 입력을 ELK로 배치하고 겹침·돌아가는 선·표시 없는 순환이 있으면 멈춥니다 |
+| `wigtn-html` | `wigtn-artifact`와 같은 기준으로 만들되 게시하지 않고 `.html` 파일 한 개로 내보냅니다. Pretendard를 쓰인 글자만 남겨 그림과 함께 파일 안에 넣으므로 네트워크 없이 열리고 메일로 보내도 깨지지 않습니다 |
 | `wigtn-ppt` | 발표·브리핑 자료를 이야기부터 설계해 편집 가능한 .pptx로 생성. 한 문장 주장과 단계 지도(목차)를 먼저 세우고 장마다 주장형 제목·부제·근거·큰 숫자·출처를 정함. 주제형 제목, 출처 없는 숫자, 반론 없는 제안, 넘치는 글자, 한글 띄어쓰기 오류는 빌드 전에 검사기가 막음. 고정 격자 위 16가지 레이아웃(제목 28pt, 부제 16pt, 읽는 글자 14pt 이상), 기본 차트, PowerPoint에서 도형으로 풀 수 있는 SVG, 발표자 노트, LibreOffice 렌더 확인. WIGTN Light/Dark·중립 테마 또는 테마 파일. HTML 출력도 유지 |
 
 </details>

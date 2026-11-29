@@ -1,0 +1,62 @@
+<!-- 긴 안내서: 왼쪽 2단 목차(묶음 이름 + 번호 붙은 장)와 읽은 정도 막대. 퍼플의 역할은 현재 위치 -->
+<div class="shell">
+  <nav class="rail" data-nav aria-label="목차">
+    <div class="rail-bar"><i data-progress></i></div>
+    <div>
+      <div class="rail-group">{{묶음 이름 1}}</div>
+      <ol>
+        <li><a href="#ch-1"><span class="n">01</span>{{장 제목}}</a></li>
+        <li><a href="#ch-2"><span class="n">02</span>{{장 제목}}</a></li>
+      </ol>
+      <div class="rail-group">{{묶음 이름 2}}</div>
+      <ol>
+        <li><a href="#ch-3"><span class="n">03</span>{{장 제목}}</a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="lead">
+      <div class="prose">
+        <span class="label">{{구분}}</span>
+        <h1>{{제목}}</h1>
+        <p class="muted">{{이 문서가 하는 일 한 문장}}</p>
+      </div>
+      <dl class="facts">
+        <div><dt>{{기간}}</dt><dd>{{값}}</dd></div>
+        <div><dt>{{범위}}</dt><dd>{{값}}</dd></div>
+        <div><dt>{{담당}}</dt><dd>{{값}}</dd></div>
+        <div><dt>{{기준일}}</dt><dd>{{값}}</dd></div>
+      </dl>
+    </header>
+
+    <section id="ch-1">
+      <div class="ch-head"><span class="ch-num">01</span><h2>{{장 제목}}</h2></div>
+      <p class="ch-intro">{{이 장이 답하는 것 한두 문장}}</p>
+      <div class="prose">
+        <p>{{본문}}</p>
+        <h3>{{절 제목}}</h3>
+        <p>{{본문}}</p>
+      </div>
+      <div class="scroll-x">
+        <table>
+          <thead><tr><th>{{열}}</th><th>{{열}}</th><th>{{열}}</th></tr></thead>
+          <tbody><tr><td>{{값}}</td><td>{{값}}</td><td>{{값}}</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ch-2">
+      <div class="ch-head"><span class="ch-num">02</span><h2>{{장 제목}}</h2></div>
+      <p class="ch-intro">{{이 장이 답하는 것 한두 문장}}</p>
+      <div class="prose"><p>{{본문}}</p></div>
+      <div class="note">{{주의할 점. 없으면 이 블록을 지운다}}</div>
+    </section>
+
+    <section id="ch-3">
+      <div class="ch-head"><span class="ch-num">03</span><h2>{{장 제목}}</h2></div>
+      <p class="ch-intro">{{이 장이 답하는 것 한두 문장}}</p>
+      <div class="prose"><p>{{본문}}</p></div>
+    </section>
+  </main>
+</div>
