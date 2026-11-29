@@ -19,8 +19,14 @@ const ok = (text) =>
 
 globalThis.fetch = async (url, init) => {
   calls++;
-  if (process.env.MOCK_DELAY_MS) await new Promise((r) => setTimeout(r, Number(process.env.MOCK_DELAY_MS)));
+  // Log first: the log is how a test knows this request has started, so it must not wait on the delay or the hold.
   if (LOG) fs.appendFileSync(LOG, `${String(url)}\n`);
+  if (process.env.MOCK_DELAY_MS) await new Promise((r) => setTimeout(r, Number(process.env.MOCK_DELAY_MS)));
+  // Hold the request open until the test creates this file. A fixed delay races with process start-up on slow runners.
+  if (process.env.MOCK_HOLD_FILE) {
+    const until = Date.now() + 30000;
+    while (!fs.existsSync(process.env.MOCK_HOLD_FILE) && Date.now() < until) await new Promise((r) => setTimeout(r, 20));
+  }
   const text = JSON.parse(init.body).text;
   if (MODE === "throw") throw new Error(`connect failed ${MARKER} key=${init.headers["xi-api-key"]}`);
   if (MODE === "401") return new Response(JSON.stringify({ detail: `${MARKER} for text ${text}` }), { status: 401 });

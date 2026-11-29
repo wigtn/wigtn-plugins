@@ -196,7 +196,8 @@ const LOCK = "narration-manifest.json.lock";
 test("a second run while one is sending stops with nothing sent, and no entry or audio is lost", async (t) => {
   const dir = project(t);
   const logA = path.join(dir, "fetch-a.log");
-  const env = { ...process.env, ...KEY, FFPROBE: fakeProbe(dir, "", 1), MOCK_LOG: logA, MOCK_DELAY_MS: "1500" };
+  const hold = path.join(dir, "release-a"); // A stays inside its request until this file exists
+  const env = { ...process.env, ...KEY, FFPROBE: fakeProbe(dir, "", 1), MOCK_LOG: logA, MOCK_HOLD_FILE: hold };
   const a = spawn(process.execPath, ["--import", MOCK, "scripts/gen-tts.mjs", "--confirm", "--only", "title"], { cwd: dir, env, stdio: "ignore" });
   const done = new Promise((resolve) => a.on("exit", resolve));
   while (!fs.existsSync(logA)) await new Promise((r) => setTimeout(r, 20)); // A is inside its request
@@ -208,6 +209,7 @@ test("a second run while one is sending stops with nothing sent, and no entry or
   assert.equal(b.calls, 0);
   assert.equal(tts(dir, ["--plan"]).code, 0, "--plan does not need the lock");
 
+  fs.writeFileSync(hold, "");
   assert.equal(await done, 0);
   assert.ok(!fs.existsSync(path.join(dir, LOCK)), "the lock is released when the run ends");
   const again = tts(dir, ["--confirm", "--only", "points"], KEY);
