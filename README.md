@@ -4,7 +4,7 @@
 
 <img src="assets/readme/banner.jpg" width="100%" alt="WIGTN Plugins: one plugin, 11 agents, from idea to a verified commit. /prd, /screen-spec, parallel /implement, /auto-commit">
 
-![Version](https://img.shields.io/badge/v0.1.28-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.29-Unified_Plugin-FF6B6B?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
 ![Skills](https://img.shields.io/badge/10-Skills-00D4AA?style=for-the-badge)
@@ -245,7 +245,7 @@ For WIGTN members. The plugin collects nothing outside `github.com/wigtn/` repos
 | `screen-spec` | Generates 5 UI artifacts from PRD — IA, User Flow, Screen Spec, clickable Wireframe HTML, Dev Handoff. Lo-fi wireframe (grayscale + semantic colors); style decisions deferred to `/implement`. Invoked by `/screen-spec` |
 | `team-memory-protocol` | SHARED_CONTEXT management for cross-agent coordination during parallel builds |
 | `wigtn-artifact` | Builds document-style pages as claude.ai artifacts and polishes them at the same URL, one layer at a time (structure → spacing and copy → color → details). Asks for the format first (one-page brief, long guide, data-led overview, status board), then assembles a light-only starting file with generous line height, letter spacing and paragraph gaps, Pretendard body type and WIGTN color tokens. Diagrams come from a JSON spec laid out by ELK and fail on overlaps, detours and unmarked cycles |
-| `wigtn-html` | Same standards as `wigtn-artifact`, delivered as one self-contained `.html` file instead of a published page: Pretendard is subset to the glyphs in use and inlined together with images, so the file opens offline and survives being mailed |
+| `wigtn-html` | Builds a talk as one self-contained `.html` file that you present from the browser, in place of a .pptx. 16:9 slides on a fixed 1280×720 stage that scales to the window, keyboard and swipe navigation, step-by-step reveals, tabs, diagrams whose nodes highlight their connections on click, an outline panel, speaker notes, and browser print to a one-slide-per-page PDF. Story rules come from `wigtn-ppt`, type and color tokens from `wigtn-artifact`. Pretendard is subset to the glyphs in use and inlined with the images, so the file opens offline and survives being mailed. Can also export a scrolling document as a single file |
 | `wigtn-ppt` | Builds a talk or briefing as an editable .pptx, story first: a one-sentence thesis and a stage map (the agenda), then each slide's claim title, lead, evidence, hero number and source. A checker blocks topic-only titles, numbers without a source, a proposal with no counter-argument before it, text that overflows, and Korean spacing errors before anything is built. 16 layouts on a fixed grid (title 28pt, lead 16pt, readable text 14pt or more); native charts, SVG pictures PowerPoint can convert to shapes, speaker notes; LibreOffice render for review. WIGTN Light/Dark and neutral themes, or a theme file. HTML output is still available |
 
 </details>
