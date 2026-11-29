@@ -1,0 +1,90 @@
+<!-- 수치 소개서: 왼쪽 1단 목차(핵심 요약 + 장) 아래에 접어 둔 자료 목록. 퍼플의 역할은 현재 위치 -->
+<style>
+.claim { max-width: var(--measure); margin: 0; font-size: 1.3125rem; font-weight: 700; line-height: 1.7; }
+.exhibit { margin: 0; display: flex; flex-direction: column; gap: 1rem; scroll-margin-top: 5rem; }
+.exhibit-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.875rem; }
+.exhibit-no { font-family: var(--font-mono); font-size: var(--size-label); letter-spacing: 0; color: var(--text-2); }
+.exhibit-title { font-weight: 700; line-height: var(--lh-dense); }
+.chart { border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem; min-height: 16rem; overflow-x: auto; }
+.source { margin: 0; font-size: var(--size-label); line-height: var(--lh-dense); color: var(--text-2); }
+.exhibit summary { font-size: var(--size-small); line-height: var(--lh-dense); color: var(--text-2); cursor: pointer; }
+.verdict { max-width: var(--measure); padding: 1.25rem 1.5rem; border: 1.5px solid var(--text); border-radius: 8px; background: var(--surface); }
+</style>
+<div class="shell">
+  <nav class="rail" data-nav aria-label="목차">
+    <div class="rail-bar"><i data-progress></i></div>
+    <ol>
+      <li><a href="#summary"><span class="n">00</span>핵심 요약</a></li>
+      <li><a href="#ch-1"><span class="n">01</span>{{장 제목}}</a></li>
+      <li><a href="#ch-2"><span class="n">02</span>{{장 제목}}</a></li>
+    </ol>
+    <details>
+      <summary>자료 목록</summary>
+      <ol>
+        <li><a href="#fig-1-1"><span class="n">1-1</span>{{자료 제목}}</a></li>
+        <li><a href="#fig-2-1"><span class="n">2-1</span>{{자료 제목}}</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main class="page">
+    <header class="lead">
+      <div class="prose">
+        <span class="label">{{구분}}</span>
+        <h1>{{제목}}</h1>
+        <p class="muted">{{이 문서의 주장 한 문장}}</p>
+      </div>
+      <dl class="facts big">
+        <div><dt>{{수치 이름}}</dt><dd>{{값}}<span class="unit">{{단위}}</span><span class="gloss">{{한 줄 풀이와 출처}}</span></dd></div>
+        <div><dt>{{수치 이름}}</dt><dd>{{값}}<span class="unit">{{단위}}</span><span class="gloss">{{한 줄 풀이와 출처}}</span></dd></div>
+        <div><dt>{{수치 이름}}</dt><dd>{{값}}<span class="unit">{{단위}}</span><span class="gloss">{{한 줄 풀이와 출처}}</span></dd></div>
+        <div><dt>{{수치 이름}}</dt><dd>{{값}}<span class="unit">{{단위}}</span><span class="gloss">{{한 줄 풀이와 출처}}</span></dd></div>
+      </dl>
+    </header>
+
+    <section id="summary">
+      <div class="ch-head"><span class="ch-num">00</span><h2>핵심 요약</h2></div>
+      <div class="scroll-x">
+        <table>
+          <thead><tr><th>결론</th><th>근거가 있는 장</th></tr></thead>
+          <tbody>
+            <tr><td>{{한 줄 결론}}</td><td><a href="#ch-1">01 {{장 제목}}</a></td></tr>
+            <tr><td>{{한 줄 결론}}</td><td><a href="#ch-2">02 {{장 제목}}</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ch-1">
+      <div class="ch-head"><span class="ch-num">01</span><h2>{{장 제목}}</h2></div>
+      <p class="claim">{{이 장의 결론을 먼저. 두세 문장}}</p>
+      <figure class="exhibit" id="fig-1-1">
+        <div class="exhibit-head"><span class="exhibit-no">자료 1-1</span><span class="exhibit-title">{{이 자료에서 읽어 낼 내용}}</span></div>
+        <div class="chart">{{차트. dataviz 스킬을 읽고 그린다}}</div>
+        <p class="source">{{출처 · 조사 시점 · 표본 크기 · 이 자료의 한계}}</p>
+        <details>
+          <summary>표로 보기</summary>
+          <div class="scroll-x">
+            <table>
+              <thead><tr><th>{{열}}</th><th>{{열}}</th></tr></thead>
+              <tbody><tr><td>{{값}}</td><td>{{값}}</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+      </figure>
+      <div class="prose"><p>{{자료를 읽는 법과 반론}}</p></div>
+      <div class="verdict">{{이 장의 결론 상자. 한 장에 하나만}}</div>
+    </section>
+
+    <section id="ch-2">
+      <div class="ch-head"><span class="ch-num">02</span><h2>{{장 제목}}</h2></div>
+      <p class="claim">{{이 장의 결론을 먼저. 두세 문장}}</p>
+      <figure class="exhibit" id="fig-2-1">
+        <div class="exhibit-head"><span class="exhibit-no">자료 2-1</span><span class="exhibit-title">{{이 자료에서 읽어 낼 내용}}</span></div>
+        <div class="chart">{{차트}}</div>
+        <p class="source">{{출처 · 조사 시점 · 표본 크기 · 이 자료의 한계}}</p>
+      </figure>
+      <div class="prose"><p>{{본문}}</p></div>
+    </section>
+  </main>
+</div>

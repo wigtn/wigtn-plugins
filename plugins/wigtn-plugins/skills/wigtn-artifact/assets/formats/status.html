@@ -1,0 +1,85 @@
+<!-- 현황판: 위쪽에 붙는 가로 목차 띠. 항목마다 건수를 함께 보인다. 퍼플의 역할은 타임라인의 "지금" 점 -->
+<style>
+.status-page { gap: var(--gap-block); }
+.status-page > section { padding-top: 1rem; }
+.status-page .label { color: var(--text-2); }
+.updated { font-family: var(--font-mono); font-size: var(--size-label); letter-spacing: 0; color: var(--text-2); }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(8rem, 1fr); min-width: 36rem; }
+.timeline li { position: relative; padding-top: 1.5rem; font-size: var(--size-small); line-height: var(--lh-dense); }
+.timeline li::before { content: ""; position: absolute; top: 0.3125rem; left: 0; right: 0; height: 1px; background: var(--line); }
+.timeline li::after { content: ""; position: absolute; top: 0; left: 0; width: 0.6875rem; height: 0.6875rem; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--text-2); background: var(--bg); }
+.timeline li.done::after { background: var(--text-2); }
+.timeline li.now::after { border-color: var(--accent); background: var(--accent); }
+.timeline .when { display: block; font-family: var(--font-mono); font-size: var(--size-label); letter-spacing: 0; color: var(--text-2); }
+</style>
+<nav class="strip" data-nav aria-label="목차">
+  <ol>
+    <li><a href="#overview">한눈에</a></li>
+    <li><a href="#blocked">막힌 것<span class="n">{{건수}}</span></a></li>
+    <li><a href="#items">전체 항목<span class="n">{{건수}}</span></a></li>
+    <li><a href="#schedule">일정</a></li>
+    <li><a href="#changes">바뀐 것</a></li>
+  </ol>
+</nav>
+
+<main class="page status-page">
+  <section id="overview">
+    <header class="lead">
+      <div class="prose">
+        <span class="label">{{구분}}</span>
+        <h1>{{제목}}</h1>
+        <span class="updated">갱신 {{YYYY-MM-DD}}</span>
+      </div>
+    </header>
+    <dl class="facts big">
+      <div><dt>전체</dt><dd>{{수}}</dd></div>
+      <div><dt>진행</dt><dd>{{수}}</dd></div>
+      <div><dt>막힘</dt><dd>{{수}}</dd></div>
+      <div><dt>끝남</dt><dd>{{수}}</dd></div>
+    </dl>
+  </section>
+
+  <section id="blocked">
+    <div class="ch-head"><h2>막힌 것</h2></div>
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th>항목</th><th>막힌 이유</th><th>풀 사람</th><th>기한</th></tr></thead>
+        <tbody><tr><td>{{항목}}</td><td>{{이유}}</td><td>{{이름}}</td><td class="mono">{{MM-DD}}</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="items">
+    <div class="ch-head"><h2>전체 항목</h2></div>
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th>항목</th><th>상태</th><th>담당</th><th>기한</th><th>다음 할 일</th></tr></thead>
+        <tbody>
+          <tr><td>{{항목}}</td><td><span class="chip ok">진행</span></td><td>{{이름}}</td><td class="mono">{{MM-DD}}</td><td>{{할 일}}</td></tr>
+          <tr><td>{{항목}}</td><td><span class="chip risk">막힘</span></td><td>{{이름}}</td><td class="mono">{{MM-DD}}</td><td>{{할 일}}</td></tr>
+          <tr><td>{{항목}}</td><td><span class="chip warn">늦음</span></td><td>{{이름}}</td><td class="mono">{{MM-DD}}</td><td>{{할 일}}</td></tr>
+          <tr><td>{{항목}}</td><td><span class="chip">끝남</span></td><td>{{이름}}</td><td class="mono">{{MM-DD}}</td><td>{{할 일}}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="schedule">
+    <div class="ch-head"><h2>일정</h2></div>
+    <div class="scroll-x">
+      <ol class="timeline">
+        <li class="done"><span class="when">{{MM-DD}}</span>{{지난 단계}}</li>
+        <li class="now"><span class="when">{{MM-DD}}</span>{{지금 단계}}</li>
+        <li><span class="when">{{MM-DD}}</span>{{남은 단계}}</li>
+        <li><span class="when">{{MM-DD}}</span>{{남은 단계}}</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="changes">
+    <div class="ch-head"><h2>바뀐 것</h2></div>
+    <div class="prose small">
+      <p><span class="mono">{{YYYY-MM-DD}}</span> {{지난 갱신 뒤로 바뀐 것 한 줄}}</p>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,486 @@
+{
+ "id": "ref-02",
+ "kind": "긴 안내서: 현장 투입 매뉴얼",
+ "size_kb": 1433,
+ "fonts": {
+  "google": [
+   "JetBrains+Mono"
+  ],
+  "embedded": [
+   "Pretendard"
+  ],
+  "font_files": [],
+  "libraries": [],
+  "stacks": {
+   "--sans": "\"Pretendard\",-apple-system,BlinkMacSystemFont,\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"Noto Sans KR\",system-ui,sans-serif",
+   "--mono": "\"JetBrains Mono\",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+  }
+ },
+ "type": {
+  "body_rule": "margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.72;\n  -webkit-font-smoothing:antialiased;font-feature-settings:\"ss06\";word-break:keep-all;overflow-wrap:anywhere",
+  "headings_rule": "text-wrap:balance;margin:0;line-height:1.25;letter-spacing:-.02em",
+  "font_size_px": [
+   [
+    9.5,
+    1
+   ],
+   [
+    10.5,
+    1
+   ],
+   [
+    11.0,
+    7
+   ],
+   [
+    11.5,
+    5
+   ],
+   [
+    12.0,
+    19
+   ],
+   [
+    12.5,
+    8
+   ],
+   [
+    12.8,
+    1
+   ],
+   [
+    13.0,
+    14
+   ],
+   [
+    13.5,
+    5
+   ],
+   [
+    13.6,
+    1
+   ],
+   [
+    13.76,
+    1
+   ],
+   [
+    14.0,
+    13
+   ],
+   [
+    14.5,
+    11
+   ],
+   [
+    15.0,
+    14
+   ],
+   [
+    16.0,
+    5
+   ],
+   [
+    17.0,
+    3
+   ],
+   [
+    18.0,
+    2
+   ],
+   [
+    19.0,
+    2
+   ],
+   [
+    21.0,
+    1
+   ],
+   [
+    22.0,
+    2
+   ],
+   [
+    30.0,
+    1
+   ]
+  ],
+  "font_size_other": [
+   [
+    "clamp(38px,5.4vw,64px)",
+    1
+   ],
+   [
+    "clamp(28px,3.4vw,40px)",
+    1
+   ]
+  ],
+  "share_under_13px": 0.36,
+  "line_height": [
+   [
+    "1.4",
+    3
+   ],
+   [
+    "1.35",
+    2
+   ],
+   [
+    "1.5",
+    2
+   ],
+   [
+    "1.72",
+    1
+   ],
+   [
+    "1.25",
+    1
+   ],
+   [
+    "1.3",
+    1
+   ],
+   [
+    "1.6",
+    1
+   ],
+   [
+    "1.04",
+    1
+   ],
+   [
+    "1.55",
+    1
+   ],
+   [
+    "1.65",
+    1
+   ],
+   [
+    "1.1",
+    1
+   ]
+  ],
+  "letter_spacing": [
+   [
+    ".06em",
+    5
+   ],
+   [
+    ".04em",
+    3
+   ],
+   [
+    "-.02em",
+    2
+   ],
+   [
+    ".05em",
+    2
+   ],
+   [
+    "-.01em",
+    1
+   ],
+   [
+    "0",
+    1
+   ],
+   [
+    ".08em",
+    1
+   ],
+   [
+    "-.045em",
+    1
+   ],
+   [
+    ".02em",
+    1
+   ],
+   [
+    ".2em",
+    1
+   ],
+   [
+    "-.03em",
+    1
+   ]
+  ]
+ },
+ "space": {
+  "widths": {
+   "--read": "780px",
+   "--wide": "1080px",
+   "--rail": "212px"
+  },
+  "max_width": [
+   [
+    "var(--wide)",
+    22
+   ],
+   [
+    "var(--read)",
+    10
+   ],
+   [
+    "calc(var(--rail) + var(--wide) + 56px)",
+    1
+   ],
+   [
+    "34em",
+    1
+   ],
+   [
+    "100%",
+    1
+   ],
+   [
+    "520px",
+    1
+   ],
+   [
+    "1100px)",
+    1
+   ],
+   [
+    "820px)",
+    1
+   ]
+  ],
+  "margin_top": [
+   [
+    "22px",
+    11
+   ],
+   [
+    "2px",
+    8
+   ],
+   [
+    "20px",
+    7
+   ],
+   [
+    "12px",
+    7
+   ],
+   [
+    "4px",
+    6
+   ],
+   [
+    "8px",
+    6
+   ],
+   [
+    "10px",
+    4
+   ],
+   [
+    "14px",
+    3
+   ],
+   [
+    "6px",
+    3
+   ],
+   [
+    "26px",
+    2
+   ]
+  ],
+  "padding_top": [
+   [
+    "14px",
+    1
+   ],
+   [
+    "88px",
+    1
+   ],
+   [
+    "34px",
+    1
+   ],
+   [
+    "22px",
+    1
+   ],
+   [
+    "20px",
+    1
+   ],
+   [
+    "32px",
+    1
+   ],
+   [
+    "64px",
+    1
+   ]
+  ],
+  "gap": [
+   [
+    "0",
+    7
+   ],
+   [
+    "10px",
+    6
+   ],
+   [
+    "8px",
+    5
+   ],
+   [
+    "6px",
+    4
+   ],
+   [
+    "12px",
+    4
+   ],
+   [
+    "20px",
+    3
+   ],
+   [
+    "0 28px",
+    3
+   ],
+   [
+    "2px",
+    2
+   ],
+   [
+    "14px",
+    2
+   ],
+   [
+    "56px",
+    1
+   ]
+  ],
+  "breakpoints": [
+   "1100",
+   "820",
+   "821"
+  ]
+ },
+ "color": {
+  "tokens": {
+   "--paper": "#ffffff",
+   "--ink": "#0c0c0e",
+   "--ink-2": "#3a3a40",
+   "--mute": "#76767f",
+   "--rule": "#e3e3e8",
+   "--wash": "#f5f5f7",
+   "--red": "#e8380d",
+   "--red-wash": "#fdeee8",
+   "--blue": "#2457f5",
+   "--blue-wash": "#ecf1ff"
+  },
+  "literals_outside_root": 2,
+  "dark_media": false,
+  "data_theme": false,
+  "gradients": 0
+ },
+ "surface": {
+  "border_radius": [
+   [
+    "10px",
+    9
+   ],
+   [
+    "6px",
+    5
+   ],
+   [
+    "8px",
+    5
+   ],
+   [
+    "999px",
+    4
+   ],
+   [
+    "4px",
+    3
+   ],
+   [
+    "3px",
+    2
+   ],
+   [
+    "2px",
+    2
+   ],
+   [
+    "50%",
+    2
+   ]
+  ],
+  "box_shadow": 2,
+  "border_width": [
+   [
+    "1px",
+    44
+   ],
+   [
+    "1.5px",
+    16
+   ],
+   [
+    "2px",
+    2
+   ],
+   [
+    "1.4px",
+    1
+   ],
+   [
+    "1.6px",
+    1
+   ]
+  ],
+  "fixed_height_rules": 9,
+  "overflow_hidden": 5
+ },
+ "structure": {
+  "section": 9,
+  "h1": 1,
+  "h2": 9,
+  "h3": 33,
+  "h4": 31,
+  "p": 78,
+  "table": 11,
+  "svg": 9,
+  "figure": 13,
+  "button": 18,
+  "details": 0,
+  "input": 16,
+  "pre": 2,
+  "dl": 1,
+  "nav": 1,
+  "aside": 0,
+  "canvas": 0,
+  "img": 3
+ },
+ "behavior": {
+  "sticky": 2,
+  "intersection_observer": 8,
+  "aria_pressed": 3,
+  "local_storage": 2,
+  "hash_route": 0,
+  "clipboard": 0,
+  "keyframes": 5,
+  "transition": 12,
+  "reduced_motion": 2,
+  "keyboard": 4,
+  "scroll_snap": 0,
+  "timers": 4
+ },
+ "layout_comment": true
+}
