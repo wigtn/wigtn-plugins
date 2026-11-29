@@ -1,0 +1,388 @@
+<style>
+/* 발표 자료: 1280x720 무대를 창에 맞춰 통째로 늘리고 줄인다. 장표 안의 값은 전부 무대 기준 px다.
+   퍼플의 역할은 "지금 위치"(진행 선, 쪽 번호의 점)와 장마다 강조 한 곳(.key, 도식의 focus)뿐이다. */
+html, body { height: 100%; }
+body { overflow: hidden; }
+.deck { position: fixed; inset: 0; background: var(--surface); overflow: hidden; }
+.stage {
+  /* 문서용 토큰을 발표 크기로 바꾼다. 뒷자리에서도 읽히게 16px 아래로 내리지 않는다 */
+  --size-body: 24px;
+  --size-small: 19px;
+  --size-label: 16px;
+  --size-h3: 26px;
+  --size-h2: 40px;
+  --size-h1: 64px;
+  --lh-body: 1.7;
+  --lh-dense: 1.6;
+  --lh-heading: 1.35;
+  --measure: none;
+  --pad-x: 88px;
+  position: absolute; left: 50%; top: 50%;
+  width: 1280px; height: 720px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: var(--size-body);
+  line-height: var(--lh-body);
+}
+.slide {
+  position: absolute; inset: 0;
+  box-sizing: border-box;
+  display: none;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 32px;
+  padding: 64px var(--pad-x) 76px;
+  overflow: hidden;
+}
+.slide.is-current { display: grid; }
+.slide p, .slide ul, .slide ol { margin: 0; }
+.stage .label { color: var(--text-2); }
+.key { color: var(--accent-text); }
+
+/* 장표의 세 칸: 머리(주장), 몸(근거), 발(출처) */
+.s-head { display: flex; flex-direction: column; gap: 12px; }
+.s-head .sub { color: var(--text-2); font-size: var(--size-body); line-height: var(--lh-dense); }
+.s-body { min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.s-foot { font-size: var(--size-label); line-height: 1.5; color: var(--text-2); padding-right: 140px; }
+
+.points { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+.points li { position: relative; padding-left: 30px; }
+.points li::before { content: ""; position: absolute; left: 2px; top: 0.72em; width: 8px; height: 8px; background: var(--text-2); }
+.points li small { display: block; margin-top: 4px; font-size: var(--size-small); line-height: var(--lh-dense); color: var(--text-2); }
+
+/* 배치 */
+.slide[data-layout="cover"], .slide[data-layout="close"] { grid-template-rows: minmax(0, 1fr) auto; }
+.slide[data-layout="cover"] .s-body, .slide[data-layout="close"] .s-body { justify-content: flex-end; gap: 20px; }
+.slide[data-layout="cover"] .sub, .slide[data-layout="close"] .sub { color: var(--text-2); max-width: 880px; }
+.slide[data-layout="close"] h2 { font-size: 52px; max-width: 980px; }
+.slide[data-layout="section"] { grid-template-rows: minmax(0, 1fr) auto; }
+.slide[data-layout="section"] .s-body { justify-content: center; gap: 8px; }
+.sec-num { font-family: var(--font-display); font-size: 120px; font-weight: 700; line-height: 1; color: var(--line); }
+.slide[data-layout="section"] h2 { font-size: 56px; }
+.slide[data-layout="split"] .s-body { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; align-items: center; }
+.slide[data-layout="split"] .s-body > * { min-width: 0; min-height: 0; }
+.slide[data-layout="number"] .s-body { gap: 12px; }
+.big { font-family: var(--font-display); font-size: 148px; font-weight: 700; line-height: 1.1; letter-spacing: 0; }
+.big small { font-size: 56px; font-weight: 500; margin-left: 16px; }
+.big-cap { font-size: 28px; line-height: var(--lh-dense); max-width: 860px; }
+
+/* 지도(목차): 구간 표지와 마무리에서 다시 쓴다. 지금 단계만 진하게 */
+.map { list-style: none; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; border-top: 1.5px solid var(--text); }
+.map li { padding: 20px 20px 0 0; display: flex; flex-direction: column; gap: 6px; color: var(--text-2); font-size: var(--size-small); line-height: var(--lh-dense); }
+.map li b { font-family: var(--font-mono); font-size: var(--size-label); font-weight: 500; }
+.map li.is-here { color: var(--text); font-weight: 700; }
+.slide[data-layout="map"] .map li { font-size: var(--size-body); padding-top: 28px; }
+
+.stage th, .stage td { padding: 14px 20px; }
+.stage .scroll-x > table { min-width: 0; }
+.stage .callout { padding: 24px 28px; }
+
+/* 도식: 장표에서는 남은 자리를 채운다. 질문과 읽는 순서는 장표의 제목과 발이 맡는다 */
+.stage .diagram { height: 100%; gap: 0; }
+.stage .dg-question, .stage .diagram figcaption { display: none; }
+.stage .dg-canvas { flex: 1; min-height: 0; border: 0; padding: 0; overflow: hidden; }
+.stage .dg-canvas svg { width: 100%; height: 100%; max-width: none !important; min-width: 0 !important; }
+.diagram [data-node] { cursor: pointer; }
+.diagram.has-pick [data-node], .diagram.has-pick [data-from] { opacity: 0.22; transition: opacity 0.15s; }
+.diagram.has-pick .is-picked { opacity: 1; }
+
+/* 단계 공개: 넘길 때마다 하나씩 나타난다. 인쇄할 때와 스크립트가 꺼졌을 때는 모두 보인다 */
+.deck.is-ready [data-step] { opacity: 0; visibility: hidden; transition: opacity 0.2s; }
+.deck.is-ready [data-step].is-shown { opacity: 1; visibility: visible; }
+
+/* 탭: 한 장 안에서 보기를 바꾼다 */
+.tabs { display: flex; gap: 8px; }
+.tabs button { font: inherit; font-size: var(--size-small); line-height: 1.4; padding: 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--text-2); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+.notes { display: none; }
+
+/* 무대 밖의 조작부 */
+.deck-count { position: absolute; right: var(--pad-x); bottom: 30px; display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 16px; line-height: 1; color: var(--text-2); }
+.deck-count::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.deck-progress { position: fixed; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); transition: width 0.2s; z-index: 3; }
+.deck-ctl { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: 16px; display: flex; gap: 6px; z-index: 4; opacity: 0; transition: opacity 0.2s; }
+.deck:hover .deck-ctl, .deck-ctl:focus-within { opacity: 1; }
+@media (hover: none) { .deck-ctl { opacity: 1; } }
+.deck-ctl button, .deck-outline button { font: inherit; cursor: pointer; }
+.deck-ctl button { min-width: 44px; height: 44px; padding: 0 12px; font-size: 15px; line-height: 1; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+.deck-outline { position: fixed; inset: 0 auto 0 0; width: min(420px, 90vw); padding: 24px 16px; background: var(--bg); border-right: 1px solid var(--line); overflow-y: auto; z-index: 5; }
+.deck-outline ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.deck-outline button { display: flex; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; font-size: 15px; line-height: 1.6; border: 0; border-radius: 6px; background: none; color: var(--text-2); }
+.deck-outline button b { font-family: var(--font-mono); font-weight: 400; }
+.deck-outline button[aria-current="true"] { background: var(--surface-2); color: var(--text); font-weight: 700; }
+.deck-notes { position: fixed; left: 0; right: 0; bottom: 3px; max-height: 32vh; overflow-y: auto; padding: 16px 24px; background: var(--bg); border-top: 1px solid var(--line); font-size: 16px; line-height: 1.7; z-index: 4; white-space: pre-line; }
+
+/* 스크립트가 꺼졌을 때: 장표를 위에서 아래로 쌓는다 */
+.deck:not(.is-ready) { position: static; overflow: visible; }
+.deck:not(.is-ready) .stage { position: static; transform: none; height: auto; margin-inline: auto; border: 0; }
+.deck:not(.is-ready) .slide { position: relative; display: grid; height: 720px; border-bottom: 1px solid var(--line); }
+html:has(.deck:not(.is-ready)), html:has(.deck:not(.is-ready)) body { height: auto; overflow: auto; }
+
+/* 인쇄: 장표 한 장이 종이 한 쪽. 브라우저의 인쇄에서 PDF로 저장한다 */
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { height: auto; overflow: visible; }
+  .deck { position: static; overflow: visible; background: none; }
+  .stage { position: static; transform: none; height: auto; border: 0; }
+  .slide { position: relative; display: grid !important; width: 1280px; height: 720px; break-after: page; }
+  .slide:last-of-type { break-after: auto; }
+  .deck.is-ready [data-step] { opacity: 1; visibility: visible; }
+  .deck-progress, .deck-ctl, .deck-outline, .deck-notes, .deck-count { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { .deck * { transition: none !important; } }
+</style>
+<!-- 발표 자료. 장표는 <section class="slide">이고 data-layout으로 배치를 고른다:
+     cover(표지) · map(지도) · section(구간 표지) · 없음(주장 + 근거) · split(글 + 그림) · number(큰 숫자) · close(마무리).
+     제목은 주제가 아니라 주장으로 쓴다. 한 장에 주장 하나. 넘치면 글자를 줄이지 않고 장을 나눈다.
+     data-step을 붙인 요소는 넘길 때마다 적힌 순서대로 하나씩 나타난다. 발표자 메모는 <aside class="notes">. -->
+<div class="deck">
+  <main class="stage">
+
+    <section class="slide" data-layout="cover">
+      <div class="s-body">
+        <span class="label">{{행사나 자리 이름}}</span>
+        <h1>{{발표 제목}}</h1>
+        <p class="sub">{{발표 전체가 모이는 한 문장 주장}}</p>
+      </div>
+      <div class="s-foot">{{발표자 · 소속 · 날짜}}</div>
+    </section>
+
+    <section class="slide" data-layout="map">
+      <header class="s-head">
+        <h2>{{이 발표가 움직이는 순서}}</h2>
+      </header>
+      <div class="s-body">
+        <ol class="map">
+          <li><b>01</b>{{단계 이름. 명사가 아니라 움직임으로}}</li>
+          <li><b>02</b>{{단계 이름}}</li>
+          <li><b>03</b>{{단계 이름}}</li>
+        </ol>
+      </div>
+      <div class="s-foot"></div>
+    </section>
+
+    <section class="slide" data-layout="section">
+      <div class="s-body">
+        <span class="sec-num">01</span>
+        <h2>{{첫 단계 이름}}</h2>
+      </div>
+      <ol class="map">
+        <li class="is-here"><b>01</b>{{단계 이름}}</li>
+        <li><b>02</b>{{단계 이름}}</li>
+        <li><b>03</b>{{단계 이름}}</li>
+      </ol>
+    </section>
+
+    <section class="slide">
+      <header class="s-head">
+        <h2>{{주장형 제목. 이 장이 말하는 것 한 문장}}</h2>
+        <p class="sub">{{부제. 제목을 받치는 조건이나 범위}}</p>
+      </header>
+      <div class="s-body">
+        <ul class="points">
+          <li data-step>{{근거 하나}}<small>{{덧붙이는 설명}}</small></li>
+          <li data-step>{{근거 둘}}</li>
+          <li data-step>{{근거 셋. 넷을 넘기지 않는다}}</li>
+        </ul>
+      </div>
+      <div class="s-foot">{{출처}}</div>
+      <aside class="notes">{{발표자 메모. 화면에는 N을 눌러야 보인다}}</aside>
+    </section>
+
+    <section class="slide" data-layout="split">
+      <header class="s-head">
+        <h2>{{그림이 답하는 질문을 주장으로 바꾼 제목}}</h2>
+      </header>
+      <div class="s-body">
+        <ul class="points">
+          <li>{{그림에서 먼저 볼 곳}}</li>
+          <li data-step>{{그다음 볼 곳}}</li>
+        </ul>
+        <div>{{도식 조각(diagram.mjs의 --out)이나 그림. 노드를 누르면 이어진 선만 남는다}}</div>
+      </div>
+      <div class="s-foot">{{읽는 순서 한 문장}}</div>
+    </section>
+
+    <section class="slide" data-layout="number">
+      <header class="s-head">
+        <h2>{{숫자가 뜻하는 것을 말하는 제목}}</h2>
+      </header>
+      <div class="s-body">
+        <div class="big"><span class="key">{{숫자}}</span><small>{{단위}}</small></div>
+        <p class="big-cap">{{무엇과 견준 숫자인지, 언제 어떻게 얻은 숫자인지}}</p>
+      </div>
+      <div class="s-foot">{{출처. 숫자에는 반드시 붙인다}}</div>
+    </section>
+
+    <section class="slide">
+      <header class="s-head">
+        <h2>{{두 보기를 견주는 제목}}</h2>
+      </header>
+      <div class="s-body" data-tabs>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="a" aria-selected="true">{{보기 하나}}</button>
+          <button role="tab" data-tab="b" aria-selected="false">{{보기 둘}}</button>
+        </div>
+        <div data-panel="a">
+          <table>
+            <thead><tr><th>{{항목}}</th><th>{{값}}</th><th>{{값}}</th></tr></thead>
+            <tbody><tr><td>{{행}}</td><td>{{값}}</td><td>{{값}}</td></tr></tbody>
+          </table>
+        </div>
+        <div data-panel="b" hidden>
+          <p>{{두 번째 보기의 내용}}</p>
+        </div>
+      </div>
+      <div class="s-foot">{{출처}}</div>
+    </section>
+
+    <section class="slide" data-layout="close">
+      <div class="s-body">
+        <h2>{{가져갈 한 문장}}</h2>
+        <p class="sub">{{다음에 할 일이나 연락할 곳}}</p>
+      </div>
+      <ol class="map">
+        <li><b>01</b>{{단계 이름}}</li>
+        <li><b>02</b>{{단계 이름}}</li>
+        <li class="is-here"><b>03</b>{{단계 이름}}</li>
+      </ol>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* 넘김, 단계 공개, 탭, 도식 강조, 목차, 메모. 불러오는 것은 없다.
+   키: → Space 다음 · ← 이전 · Home End · O 목차 · N 메모 · F 전체 화면. 주소 끝의 #3은 3쪽을 연다. */
+(() => {
+  const deck = document.querySelector(".deck");
+  if (!deck) return;
+  const stage = deck.querySelector(".stage");
+  const slides = [...stage.querySelectorAll(".slide")];
+  if (!slides.length) return;
+  const showAll = /[?&]steps=all\b/.test(location.search);
+  const pad = (n) => String(n).padStart(2, "0");
+  const stepsOf = (s) => [...s.querySelectorAll("[data-step]")];
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  let cur = 0, shown = 0;
+
+  const count = el("div", "deck-count"); stage.append(count);
+  const progress = el("div", "deck-progress"); deck.append(progress);
+  const ctl = el("div", "deck-ctl",
+    '<button type="button" data-act="outline" aria-label="목차">목차</button>' +
+    '<button type="button" data-act="prev" aria-label="이전">←</button>' +
+    '<button type="button" data-act="next" aria-label="다음">→</button>');
+  deck.append(ctl);
+  const outline = el("nav", "deck-outline"); outline.hidden = true; outline.setAttribute("aria-label", "목차");
+  const list = el("ol");
+  slides.forEach((s, i) => {
+    const h = s.querySelector("h1, h2");
+    const b = el("button"); b.type = "button"; b.dataset.go = i;
+    b.append(el("b", "", pad(i + 1)), document.createTextNode(s.dataset.title || (h ? h.textContent.trim() : "")));
+    const li = el("li"); li.append(b); list.append(li);
+  });
+  outline.append(list); deck.append(outline);
+  const notes = el("div", "deck-notes"); notes.hidden = true; deck.append(notes);
+  let notesOn = false;
+
+  function fit() {
+    stage.style.setProperty("--s", Math.min(innerWidth / 1280, innerHeight / 720));
+  }
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle("is-current", i === cur));
+    stepsOf(slides[cur]).forEach((e, i) => e.classList.toggle("is-shown", i < shown));
+    count.textContent = pad(cur + 1) + " / " + pad(slides.length);
+    progress.style.width = ((cur + 1) / slides.length) * 100 + "%";
+    list.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", i === cur ? "true" : "false"));
+    const n = slides[cur].querySelector(".notes");
+    notes.textContent = n ? n.textContent.trim() : "";
+    notes.hidden = !(notesOn && notes.textContent);
+    try { history.replaceState(null, "", "#" + (cur + 1)); } catch (e) {}
+  }
+  function go(i, atEnd) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    const n = stepsOf(slides[cur]).length;
+    shown = atEnd || showAll ? n : 0;
+    render();
+  }
+  function next() {
+    if (shown < stepsOf(slides[cur]).length) { shown++; render(); }
+    else if (cur < slides.length - 1) go(cur + 1);
+  }
+  function prev() {
+    if (shown > 0 && !showAll) { shown--; render(); }
+    else if (cur > 0) go(cur - 1, true);
+  }
+  function toggleOutline(force) {
+    outline.hidden = force === undefined ? !outline.hidden : !force;
+    if (!outline.hidden) { const b = list.querySelector('[aria-current="true"]'); if (b) b.focus(); }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const onControl = e.target.closest && e.target.closest("button, a, input, select, textarea, [contenteditable]");
+    const k = e.key;
+    if (k === "Escape") { toggleOutline(false); return; }
+    if (onControl && (k === " " || k === "Enter")) return;
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter") { e.preventDefault(); next(); }
+    else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { e.preventDefault(); prev(); }
+    else if (k === "Home") go(0);
+    else if (k === "End") go(slides.length - 1, true);
+    else if (k === "o" || k === "O") toggleOutline();
+    else if (k === "n" || k === "N") { notesOn = !notesOn; render(); }
+    else if (k === "f" || k === "F") {
+      const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(() => {});
+    }
+  });
+
+  deck.addEventListener("click", (e) => {
+    const act = e.target.closest("[data-act]");
+    if (act) { ({ next, prev, outline: () => toggleOutline() })[act.dataset.act](); return; }
+    const jump = e.target.closest("[data-go]");
+    if (jump) { go(+jump.dataset.go); toggleOutline(false); return; }
+    const tab = e.target.closest("[data-tab]");
+    if (tab) {
+      const box = tab.closest("[data-tabs]");
+      box.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", b === tab ? "true" : "false"));
+      box.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== tab.dataset.tab; });
+      return;
+    }
+    const fig = e.target.closest(".diagram");
+    if (fig) {
+      const node = e.target.closest("[data-node]");
+      const id = node && node.dataset.node;
+      const same = fig.dataset.pick === id;
+      fig.querySelectorAll(".is-picked").forEach((x) => x.classList.remove("is-picked"));
+      if (!id || same) { fig.classList.remove("has-pick"); delete fig.dataset.pick; return; }
+      const keep = new Set([id]);
+      fig.querySelectorAll("[data-from]").forEach((edge) => {
+        if (edge.dataset.from === id || edge.dataset.to === id) {
+          edge.classList.add("is-picked"); keep.add(edge.dataset.from); keep.add(edge.dataset.to);
+        }
+      });
+      fig.querySelectorAll("[data-node]").forEach((n) => n.classList.toggle("is-picked", keep.has(n.dataset.node)));
+      fig.classList.add("has-pick"); fig.dataset.pick = id;
+    }
+  });
+
+  let x0 = null, y0 = null;
+  deck.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  deck.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next : prev)();
+  }, { passive: true });
+
+  addEventListener("resize", fit);
+  addEventListener("hashchange", () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    if (n && n - 1 !== cur) go(n - 1);
+  });
+  deck.classList.add("is-ready");
+  fit();
+  go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
