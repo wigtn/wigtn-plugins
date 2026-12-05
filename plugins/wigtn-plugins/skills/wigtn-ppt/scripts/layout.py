@@ -58,6 +58,7 @@ ZONE = {
     "title": (M, 28.0, CW, 40.0),
     "rule_y": 76.0,
     "lead": (M, 86.0, CW, 24.0),
+    "takeaway": (M, 483.0, CW - 120, 18.0),   # template frame: one ☞ line between body and footer
     "source": (M, 504.0, CW - 110, 18.0),
     "page": (W - M - 100, 503.0, 100.0, 18.0),
 }
@@ -165,9 +166,11 @@ def chrome(ctx: Ctx, s: dict, items: list, title=True):
                           color="muted", align="right", max_lines=1, where="breadcrumb")
         items.append(it)
     badges = [BADGE_TEXT[t] for t in s.get("tags") or [] if t in BADGE_TEXT and t != "own"]
+    if frame(ctx).get("eyebrow") and s.get("eyebrow"):
+        badges = [s["eyebrow"]] + badges
     if badges:
         bx, by, bw, _ = ZONE["badges"]
-        it, _ = text_item(ctx, "meta", "  ·  ".join(badges), bx, by, bw, color="accent", max_lines=1, where="tags")
+        it, _ = text_item(ctx, "meta", "  ·  ".join(badges), bx, by, bw, color="accent", max_lines=1, where="eyebrow")
         items.append(it)
     if title:
         x, y, w, _ = ZONE["title"]
@@ -181,10 +184,27 @@ def chrome(ctx: Ctx, s: dict, items: list, title=True):
     footer(ctx, s, items)
 
 
+def frame(ctx: Ctx) -> dict:
+    """Frame switches from the deck's template (eyebrow, takeaway, status). Empty without a template."""
+    return ctx.theme.get("frame") or {}
+
+
 def footer(ctx: Ctx, s: dict, items: list):
-    if s.get("source"):
+    f = frame(ctx)
+    if f.get("takeaway") and s.get("takeaway"):
+        x, y, w, _ = ZONE["takeaway"]
+        it, _ = text_item(ctx, "label", f"☞  {s['takeaway']}", x, y, w, max_lines=1, color="accent_deep",
+                          where="takeaway")
+        items.append(it)
+    line = s.get("source") or ""
+    if f.get("status") and s.get("status"):
+        line = f"{line}  ·  상태: {s['status']}" if line else f"상태: {s['status']}"
+    if line:
         x, y, w, _ = ZONE["source"]
-        it, _ = text_item(ctx, "source", s["source"], x, y, w, max_lines=2, color="muted", where="source")
+        # With a ☞ line just above, the source line has room for one line only.
+        one = bool(f.get("takeaway") and s.get("takeaway"))
+        it, _ = text_item(ctx, "source", line, x, y, w, max_lines=1 if one else 2, color="muted",
+                          where="source (☞ 결론이 있는 장은 출처·상태 한 줄)" if one else "source")
         if it["box"][3] > 10:  # two lines grow upward so the footer keeps its baseline
             it["box"] = (x, y + 11.7 - it["box"][3], w, it["box"][3])
         items.append(it)

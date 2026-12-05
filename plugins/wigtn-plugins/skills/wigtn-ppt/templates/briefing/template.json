@@ -1,0 +1,21 @@
+{
+  "name": "briefing",
+  "label": "결론 먼저 보고: 의사결정자 대상 브리핑, 검토 보고",
+  "type": "briefing",
+  "theme": "theme.json",
+  "frame": {"eyebrow": true, "takeaway": true, "status": true},
+  "require": ["takeaway"],
+  "layouts": ["statement", "cards", "kpi", "chart", "visual-evidence", "compare", "steps", "table", "image"],
+  "tone": "noun-ending",
+  "figures": "architecture-diagram",
+  "skeleton": [
+    {"role": "cover"},
+    {"role": "conclusion", "layout": "statement", "note": "결론 한 문장과 결정할 것. 제목 없이 이 장만 읽어도 보고가 끝나야 함"},
+    {"role": "evidence", "layout": "chart | kpi | visual-evidence", "note": "갈래마다 1~2장. eyebrow에 갈래 이름"},
+    {"role": "counter", "layout": "compare", "note": "위험과 대응. 불리한 근거를 제안 앞에"},
+    {"role": "ask", "layout": "cards | steps", "note": "정해 줄 것, 일정, 담당"},
+    {"role": "close", "note": "선택. 첫 결론 장과 같은 말로 닫음"}
+  ],
+  "example": "example.json",
+  "rules": "README.md"
+}

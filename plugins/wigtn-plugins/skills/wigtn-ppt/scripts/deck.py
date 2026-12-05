@@ -3,7 +3,8 @@
 
   deck.py check   deck.json [--story]        storyline (+ layout) checks; exit 1 on any error
   deck.py outline deck.json [-o out.md]      the storyline as one table, for review
-  deck.py build   deck.json [-o deck.pptx] [--theme NAME|PATH]
+  deck.py build   deck.json [-o deck.pptx] [--theme NAME|PATH] [--template NAME|PATH]
+  deck.py templates                          list the bundled templates
   deck.py render  deck.pptx [-o DIR]         PDF + one PNG per slide + contact sheets
   deck.py svg2png in.svg out.png [--scale 3]
 
@@ -65,6 +66,51 @@ def load_theme(name_or_path: str) -> dict:
     return theme
 
 
+def load_template(name_or_path: str | None, base: Path | None = None) -> dict | None:
+    """A template folder holding template.json: a bundled name (templates/<name>/), or a path.
+    A relative path is read against the deck's folder first, then the current folder."""
+    if not name_or_path:
+        return None
+    p = Path(name_or_path).expanduser()
+    if p.suffix == ".json":
+        p = p.parent
+    if base is not None and not p.is_absolute() and (base / p / "template.json").is_file():
+        p = base / p
+    if not (p / "template.json").is_file():
+        p = SKILL / "templates" / name_or_path
+    f = p / "template.json"
+    if not f.is_file():
+        names = ", ".join(sorted(x.name for x in (SKILL / "templates").iterdir()
+                                 if (x / "template.json").is_file() and not x.name.startswith("_")))
+        fail(f"템플릿을 찾지 못했습니다: {name_or_path} (내장 템플릿: {names}, 또는 템플릿 폴더 경로). "
+             "예제를 복사해 왔다면 meta.template을 템플릿 폴더 경로로 바꾸세요")
+    try:
+        tpl = json.loads(f.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        fail(f"{f}의 JSON이 깨졌습니다: {exc}")
+    tpl["_dir"] = p
+    return tpl
+
+
+def resolve(deck: dict, args, base: Path | None = None, need_theme: bool = True) -> tuple[dict | None, dict | None]:
+    """Template and theme for this deck. Theme order: --theme, meta.theme, the template's theme, wigtn-light.
+    Storyline-only commands pass need_theme=False so a missing theme file does not stop them."""
+    meta = deck.get("meta") or {}
+    tpl = load_template(getattr(args, "template", None) or meta.get("template"), base)
+    name = getattr(args, "theme", None) or meta.get("theme")
+    if not name and tpl and tpl.get("theme"):
+        t = tpl["theme"]
+        name = str(tpl["_dir"] / t) if t.endswith(".json") else t
+    theme = load_theme(name or "wigtn-light") if need_theme else None
+    if tpl:
+        if theme is not None:
+            theme = dict(theme, frame=tpl.get("frame") or {})
+        deck["_template"] = tpl
+        if not meta.get("type") and tpl.get("type"):
+            deck.setdefault("meta", {})["type"] = tpl["type"]
+    return tpl, theme
+
+
 def report(errors, warnings) -> None:
     for w in warnings:
         print(f"  경고  {w}")
@@ -118,9 +164,9 @@ def cmd_check(args) -> int:
     path = Path(args.deck)
     deck = load_deck(path)
     m = measurer()
+    _tpl, theme = resolve(deck, args, path.resolve().parent, need_theme=not args.story)
     errors, warnings = story.check(deck, m, stage="story" if args.story else "build")
     if not args.story:
-        theme = load_theme(args.theme or (deck.get("meta") or {}).get("theme", "wigtn-light"))
         ctx, _ = lay_out(deck, theme, m, path.parent)
         errors += ctx.errors
         warnings += ctx.warnings
@@ -130,6 +176,7 @@ def cmd_check(args) -> int:
 
 def cmd_outline(args) -> int:
     deck = load_deck(Path(args.deck))
+    resolve(deck, args, Path(args.deck).resolve().parent, need_theme=False)
     story.check(deck, fonts.Measurer(None), stage="story")  # fills inherited stages
     text = story.outline(deck)
     if args.out:
@@ -143,7 +190,7 @@ def cmd_outline(args) -> int:
 def cmd_build(args) -> int:
     path = Path(args.deck).resolve()
     deck = load_deck(path)
-    theme = load_theme(args.theme or (deck.get("meta") or {}).get("theme", "wigtn-light"))
+    _tpl, theme = resolve(deck, args, path.parent)
     m = measurer()
     errors, warnings = story.check(deck, m, stage="build")
     ctx, pages = lay_out(deck, theme, m, path.parent)
@@ -170,7 +217,7 @@ def cmd_build(args) -> int:
         return 1
     writer.save(out)
     report([], warnings)
-    print(f"pptx: {out}  ({len(pages)}장, 테마 {theme.get('name')}, 글꼴 {theme.get('fonts', {}).get('family')})")
+    print(f"pptx: {out}  ({len(pages)}장, 템플릿 {(deck.get('_template') or {}).get('name', '없음')}, 테마 {theme.get('name')}, 글꼴 {theme.get('fonts', {}).get('family')})")
     return 0
 
 
@@ -300,6 +347,16 @@ def svg_to_png(svg: Path, out: Path, scale: float = 3) -> Path | None:
     return None
 
 
+def cmd_templates(args) -> int:
+    for d in sorted((SKILL / "templates").iterdir()):
+        f = d / "template.json"
+        if not f.is_file() or d.name.startswith("_"):
+            continue
+        t = json.loads(f.read_text(encoding="utf-8"))
+        print(f"{d.name:12} {t.get('label', '')}")
+    return 0
+
+
 def cmd_svg2png(args) -> int:
     out = svg_to_png(Path(args.svg), Path(args.png), args.scale)
     if not out:
@@ -315,16 +372,21 @@ def main() -> int:
     p.add_argument("deck")
     p.add_argument("--story", action="store_true", help="이야기 검사만 (layout 없이)")
     p.add_argument("--theme")
+    p.add_argument("--template")
     p.set_defaults(fn=cmd_check)
     p = sub.add_parser("outline")
     p.add_argument("deck")
     p.add_argument("-o", "--out")
+    p.add_argument("--template")
     p.set_defaults(fn=cmd_outline)
     p = sub.add_parser("build")
     p.add_argument("deck")
     p.add_argument("-o", "--out")
     p.add_argument("--theme")
+    p.add_argument("--template")
     p.set_defaults(fn=cmd_build)
+    p = sub.add_parser("templates")
+    p.set_defaults(fn=cmd_templates)
     p = sub.add_parser("render")
     p.add_argument("pptx")
     p.add_argument("-o", "--out")
