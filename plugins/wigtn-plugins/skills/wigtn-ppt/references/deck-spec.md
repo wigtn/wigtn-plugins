@@ -25,7 +25,8 @@
 | `audience` | 권장 | 청중 |
 | `minutes` | 권장 | 발표 시간(분). 장 수 검사에 쓴다 |
 | `subtitle` · `speaker` · `affiliation` · `event` · `date` | | 표지에 들어가는 글자 |
-| `theme` | | `wigtn-light`(기본) · `wigtn-dark` · `neutral` · 테마 JSON 경로 |
+| `theme` | | `wigtn-light`(기본) · `wigtn-dark` · `neutral` · 테마 JSON 경로. 템플릿을 쓰면 템플릿의 테마가 기본 |
+| `template` | | `talk` · `briefing` · 템플릿 폴더 경로(deck.json 기준 상대 경로 가능). [templates.md](templates.md) |
 
 ### map.stages (talk·share 3–5개, case 4–6개)
 
@@ -50,6 +51,9 @@ case는 단계마다 `kind`가 필요하다: `before` · `research` · `apply` �
 | `plant` · `payoff` | 앞에서 꺼낸 것의 이름 · 뒤에서 다시 쓰는 장에 같은 이름 |
 | `defines` | 이 장에서 정의하는 용어(`terms`의 `term`) |
 | `notes` | 발표자 노트 |
+| `eyebrow` | 제목 위 머리말(갈래 이름). 템플릿 `frame.eyebrow`일 때만 그린다 |
+| `takeaway` | 장 아래 ☞ 한 줄 결론. 템플릿 `frame.takeaway`일 때만 그린다. 템플릿 `require`에 있으면 내용 장마다 필수 |
+| `status` | 확인 정도(측정 완료, 추정, 결정 대기). 템플릿 `frame.status`면 출처 줄 끝에 붙는다 |
 
 글자 안에서는 `**굵게**`, `==강조색==`만 쓴다.
 

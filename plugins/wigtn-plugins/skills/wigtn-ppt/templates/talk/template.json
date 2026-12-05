@@ -1,0 +1,13 @@
+{
+  "name": "talk",
+  "label": "주장·근거 발표: 컨퍼런스, 사례 발표, 사내 공유 (기본)",
+  "type": "talk",
+  "theme": "wigtn-light",
+  "frame": {"eyebrow": false, "takeaway": false, "status": false},
+  "require": [],
+  "layouts": [],
+  "tone": null,
+  "figures": "architecture-diagram",
+  "example": "../../examples/talk.json",
+  "rules": "README.md"
+}
