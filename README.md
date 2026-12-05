@@ -4,10 +4,10 @@
 
 <img src="assets/readme/banner.jpg" width="100%" alt="WIGTN Plugins: one plugin, 11 agents, from idea to a verified commit. /prd, /screen-spec, parallel /implement, /auto-commit">
 
-![Version](https://img.shields.io/badge/v0.1.33-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.34-Unified_Plugin-FF6B6B?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
-![Skills](https://img.shields.io/badge/11-Skills-00D4AA?style=for-the-badge)
+![Skills](https://img.shields.io/badge/12-Skills-00D4AA?style=for-the-badge)
 ![Styles](https://img.shields.io/badge/20-Design_Styles-F59E0B?style=for-the-badge)
 
 [![GitHub Stars](https://img.shields.io/github/stars/wigtn/wigtn-plugins?style=flat-square)](https://github.com/wigtn/wigtn-plugins/stargazers)
@@ -233,7 +233,7 @@ For WIGTN members. The plugin collects nothing outside `github.com/wigtn/` repos
 </details>
 
 <details>
-<summary><b>Skills (11)</b> — click to expand</summary>
+<summary><b>Skills (12)</b> — click to expand</summary>
 
 | Skill | What it provides |
 |-------|-----------------|
@@ -243,11 +243,12 @@ For WIGTN members. The plugin collects nothing outside `github.com/wigtn/` repos
 | `demo-video` | Builds a product or system demo video with Remotion. Fixes the length limit and resolution first, keeps one script as the single source for captions and optional TTS audio, checks every claim and number against code or result files before recording, drops real screen recordings into capture slots (an empty slot renders a placeholder), reviews still frames against a checklist before the full render, and measures the output with ffprobe. Two profiles: `paper-demo` for system demonstration papers and `showcase` |
 | `knowledge-wiki` | Settings, policy, diagnosis, and manual runs for the team knowledge wiki. The hooks collect and recall automatically; this skill is for checking and adjusting them |
 | `paper-scout` | Fetches recent arXiv papers, adds Hugging Face Daily Papers upvotes as a popularity signal, and skips ones already shown, and picks the ones that match your interest profile (`~/.config/wigtn/paper-scout/profile.md`, falling back to `references/profile.md`), summarized in Korean. On request it reads one paper's TeX source and figures in depth. Semantic Scholar and OpenReview are not wired in |
+| `paper-workflow-figure` | Builds the architecture / workflow figure of a research paper ("Figure 1") as vector TikZ generated from a Python script, with illustrated items, a colour preview, a grayscale proof at print width and a design review loop. Requires `pdflatex` with TikZ and poppler (`pdftoppm`); without them it stops and says so instead of falling back to a raster image |
 | `screen-spec` | Generates 5 UI artifacts from PRD — IA, User Flow, Screen Spec, clickable Wireframe HTML, Dev Handoff. Lo-fi wireframe (grayscale + semantic colors); style decisions deferred to `/implement`. Invoked by `/screen-spec` |
 | `team-memory-protocol` | SHARED_CONTEXT management for cross-agent coordination during parallel builds |
 | `wigtn-artifact` | Builds document-style pages as claude.ai artifacts and polishes them at the same URL, one layer at a time (structure → spacing and copy → color → details). Asks for the format first (one-page brief, long guide, data-led overview, status board), then assembles a light-only starting file with generous line height, letter spacing and paragraph gaps, Pretendard body type and WIGTN color tokens. Diagrams come from a JSON spec laid out by ELK and fail on overlaps, detours and unmarked cycles |
 | `wigtn-html` | Builds a talk as one self-contained `.html` file that you present from the browser, in place of a .pptx. 16:9 slides on a fixed 1280×720 stage that scales to the window, keyboard and swipe navigation, step-by-step reveals, tabs, diagrams whose nodes highlight their connections on click, evidence panels with captured web pages, bar comparisons and big-number rows, an outline panel, speaker notes, and browser print to a one-slide-per-page PDF. Story rules come from `wigtn-ppt`, type and color tokens from `wigtn-artifact`. Pretendard is subset to the glyphs in use and inlined with the images, so the file opens offline and survives being mailed. Can also export a scrolling document as a single file |
-| `wigtn-ppt` | Builds a talk or briefing as an editable .pptx, story first: a one-sentence thesis and a stage map (the agenda), then each slide's claim title, lead, evidence, hero number and source. A checker blocks topic-only titles, numbers without a source, a proposal with no counter-argument before it, text that overflows, and Korean spacing errors before anything is built. 16 layouts on a fixed grid (title 28pt, lead 16pt, readable text 14pt or more); native charts, SVG pictures PowerPoint can convert to shapes, speaker notes; LibreOffice render for review. WIGTN Light/Dark and neutral themes, or a theme file. HTML output is still available |
+| `wigtn-ppt` | Builds a talk or briefing as an editable .pptx, story first: a one-sentence thesis and a stage map (the agenda), then each slide's claim title, lead, evidence, hero number and source. A checker blocks topic-only titles, numbers without a source, a proposal with no counter-argument before it, text that overflows, and Korean spacing errors before anything is built. 16 layouts on a fixed grid (title 28pt, lead 16pt, readable text 14pt or more); native charts, SVG pictures PowerPoint can convert to shapes, speaker notes; LibreOffice render for review. WIGTN Light/Dark and neutral themes, or a theme file. HTML output is still available. Structure and flow figures default to `paper-workflow-figure` (pdflatex is checked and installed first), with `architecture-diagram` or in-deck shapes as options |
 
 </details>
 

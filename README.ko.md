@@ -6,10 +6,10 @@
 
 **하나의 플러그인. 11개 에이전트. 아이디어에서 검증된 커밋까지.**
 
-![Version](https://img.shields.io/badge/v0.1.33-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.34-Unified_Plugin-FF6B6B?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
-![Skills](https://img.shields.io/badge/11-Skills-00D4AA?style=for-the-badge)
+![Skills](https://img.shields.io/badge/12-Skills-00D4AA?style=for-the-badge)
 ![Styles](https://img.shields.io/badge/20-Design_Styles-F59E0B?style=for-the-badge)
 
 [![GitHub Stars](https://img.shields.io/github/stars/wigtn/wigtn-plugins?style=flat-square)](https://github.com/wigtn/wigtn-plugins/stargazers)
@@ -235,7 +235,7 @@ WIGTN 팀원용 기능입니다. 직접 위키를 설정하지 않는 한 `githu
 </details>
 
 <details>
-<summary><b>스킬 (11개)</b> — 클릭하여 펼치기</summary>
+<summary><b>스킬 (12개)</b> — 클릭하여 펼치기</summary>
 
 | 스킬 | 제공하는 것 |
 |------|-----------|
@@ -245,11 +245,12 @@ WIGTN 팀원용 기능입니다. 직접 위키를 설정하지 않는 한 `githu
 | `demo-video` | 제품·시스템 데모 영상을 Remotion으로 만듭니다. 길이 제한과 해상도를 먼저 정하고 대본 한 벌로 자막과 (선택) TTS 음성을 함께 만듭니다. 대본의 주장과 숫자는 코드·결과 파일과 대조한 뒤 녹화합니다. 실제 화면 녹화는 capture slot에 넣습니다(빈 slot은 placeholder). 스틸 프레임을 체크리스트로 검토한 뒤 전체를 렌더하고 ffprobe로 결과를 잽니다. 논문 시연용 `paper-demo`와 소개용 `showcase` 프로필 |
 | `knowledge-wiki` | 팀 지식 위키의 설정·정책 확인·진단·수동 축적. 수집과 회상은 훅이 자동으로 하고, 이 스킬은 확인과 조정에 씁니다 |
 | `paper-scout` | 최근 arXiv 논문을 가져와 Hugging Face Daily Papers 업보트를 인기 신호로 붙이고, 이미 보여 준 논문은 빼고, 관심 프로필(`~/.config/wigtn/paper-scout/profile.md`, 없으면 `references/profile.md`)과 맞는 논문만 골라 한국어로 정리합니다. 요청하면 한 편의 TeX 소스와 그림까지 읽고 분석합니다. Semantic Scholar·OpenReview는 아직 연동하지 않았습니다 |
+| `paper-workflow-figure` | 논문의 아키텍처·워크플로우 그림(Figure 1)을 Python 스크립트에서 생성한 TikZ 벡터 그림으로 만듭니다. 그림 요소, 컬러 미리보기, 인쇄 폭 흑백 교정본, 디자인 검토 루프가 들어 있습니다. TikZ가 되는 `pdflatex`와 poppler(`pdftoppm`)가 필요하며, 없으면 래스터 그림으로 대신하지 않고 없다고 알립니다 |
 | `screen-spec` | PRD로부터 5종 UI 산출물 생성 — IA, User Flow, 화면별 명세, 클릭 가능한 Wireframe HTML, Dev Handoff. 흑백 + 의미색 lo-fi 와이어프레임(스타일은 `/implement`에서 결정). `/screen-spec`에서 호출 |
 | `team-memory-protocol` | 병렬 빌드 중 에이전트 간 공유 컨텍스트(SHARED_CONTEXT) 관리 |
 | `wigtn-artifact` | 문서형 페이지를 claude.ai 아티팩트로 만들고 같은 주소에서 한 층씩 다듬습니다(구조 → 간격과 글 → 색 → 세부). 형식(한 장 요약, 긴 안내서, 수치 소개서, 현황판)을 먼저 묻고, 행간·자간·문단 간격을 넉넉하게 잡은 light 전용 시작 파일을 Pretendard 본문 글꼴과 WIGTN 색 토큰으로 조립합니다. 도식은 JSON 입력을 ELK로 배치하고 겹침·돌아가는 선·표시 없는 순환이 있으면 멈춥니다 |
 | `wigtn-html` | 발표 자료를 브라우저에서 넘기는 `.html` 파일 한 개로 만듭니다. pptx 자리에 쓰는 파일입니다. 창 크기에 맞춰 커지고 작아지는 1280×720 무대의 16:9 장표, 키보드·밀기 넘김, 단계 공개, 탭, 노드를 누르면 이어진 선만 남는 도식, 찍어 온 웹 화면을 넣는 근거 칸, 막대 비교, 큰 숫자 줄, 목차, 발표자 메모가 들어 있고 브라우저 인쇄로 장표 한 장이 한 쪽인 PDF가 나옵니다. 이야기 규칙은 `wigtn-ppt`, 글자와 색 토큰은 `wigtn-artifact`의 것을 씁니다. Pretendard를 쓰인 글자만 남겨 그림과 함께 파일 안에 넣으므로 네트워크 없이 열리고 메일로 보내도 깨지지 않습니다. 스크롤하는 문서를 파일 한 개로 내보낼 수도 있습니다 |
-| `wigtn-ppt` | 발표·브리핑 자료를 이야기부터 설계해 편집 가능한 .pptx로 생성. 한 문장 주장과 단계 지도(목차)를 먼저 세우고 장마다 주장형 제목·부제·근거·큰 숫자·출처를 정함. 주제형 제목, 출처 없는 숫자, 반론 없는 제안, 넘치는 글자, 한글 띄어쓰기 오류는 빌드 전에 검사기가 막음. 고정 격자 위 16가지 레이아웃(제목 28pt, 부제 16pt, 읽는 글자 14pt 이상), 기본 차트, PowerPoint에서 도형으로 풀 수 있는 SVG, 발표자 노트, LibreOffice 렌더 확인. WIGTN Light/Dark·중립 테마 또는 테마 파일. HTML 출력도 유지 |
+| `wigtn-ppt` | 발표·브리핑 자료를 이야기부터 설계해 편집 가능한 .pptx로 생성. 한 문장 주장과 단계 지도(목차)를 먼저 세우고 장마다 주장형 제목·부제·근거·큰 숫자·출처를 정함. 주제형 제목, 출처 없는 숫자, 반론 없는 제안, 넘치는 글자, 한글 띄어쓰기 오류는 빌드 전에 검사기가 막음. 고정 격자 위 16가지 레이아웃(제목 28pt, 부제 16pt, 읽는 글자 14pt 이상), 기본 차트, PowerPoint에서 도형으로 풀 수 있는 SVG, 발표자 노트, LibreOffice 렌더 확인. WIGTN Light/Dark·중립 테마 또는 테마 파일. HTML 출력도 유지. 구조·흐름 그림은 기본으로 `paper-workflow-figure`(pdflatex를 먼저 확인·설치)를 쓰고 `architecture-diagram`이나 덱 안 도형도 선택 가능. |
 
 </details>
 

@@ -35,6 +35,7 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 | [references/layout.md](references/layout.md) | 2단계. 격자, 헤더·꼬리 좌표, 글자 크기표, 레이아웃 16종, 색, 차트·그림 규칙 |
 | [references/deck-spec.md](references/deck-spec.md) | 1·2단계. deck.json 필드 |
 | [references/brand.md](references/brand.md) | WIGTN 테마를 쓸 때. 로고·퍼플 점 규칙 |
+| [references/figures.md](references/figures.md) | 2단계. 구조·흐름 그림 도구 확인·설치, 그리는 순서, 덱에 넣는 법 |
 | [references/design-guide.md](references/design-guide.md) | HTML로 낼 때만 |
 
 ## 실행
@@ -64,6 +65,7 @@ $DECK render  talk/deck.pptx           # → talk/deck-render/ 에 PDF, slide-NN
 2. **청중**: 누가 듣는가, 무엇을 이미 아는가
 3. **테마**: `wigtn-light`(밝은 발표장, 문서로 돌려 볼 때) / `wigtn-dark`(무대) / `neutral`(남의 행사, 브랜드 없이) / 테마 파일 경로
 4. **재료**: 직접 잰 결과·데이터·그림이 있는지, 꼭 넣을 숫자와 출처
+5. **구조·흐름 그림 도구**: `paper-workflow-figure`(기본, 논문 Figure 1 수준 벡터 그림, pdflatex 필요) / `architecture-diagram`(손그림 느낌) / 덱 안 도형으로 직접. 구조·흐름 그림이 없는 덱이면 묻지 않는다
 
 표지 정보(발표자·소속·행사·날짜)도 함께 받는다. 한 문장 주장은 묻기보다 재료를 읽고 먼저 제안해서 확인받는다.
 
@@ -85,7 +87,7 @@ $DECK render  talk/deck.pptx           # → talk/deck-render/ 에 PDF, slide-NN
 2. 장마다 `layout`을 고른다(layout.md 4절의 역할별 추천). 같은 layout이 네 장 넘게 이어지지 않게 섞는다.
 3. 그림을 준비한다.
    - 수치: `visual.kind: "chart"`에 데이터를 그대로 넣는다. 강조할 막대 하나만 `highlight`.
-   - 구조·흐름: `architecture-diagram` 스킬로 PNG를 만들어 `kind: "diagram"`으로 넣는다.
+   - 구조·흐름: 0단계에서 고른 도구로 PNG를 만들어 `kind: "diagram"`으로 넣는다. 도구 확인·설치와 순서는 [references/figures.md](references/figures.md). 기본인 `paper-workflow-figure`는 `scripts/ensure_tex.sh`가 통과해야 시작한다.
    - 비유 그림·아이콘: SVG를 직접 그려 `assets/`에 둔다. 색은 `{{accent}}`처럼 테마 이름으로 쓴다. viewBox는 칸 비율에 맞춘다(근거 장 왼쪽 칸은 508×330). 숫자는 넣지 않는다.
    - 아직 없는 그림: `kind: "placeholder"`로 자리만 잡고 배치를 먼저 본다.
 4. `$DECK check deck.json`이 오류 0이 될 때까지 고친다. 오류는 장 번호와 필드를 가리킨다.
@@ -151,9 +153,9 @@ $DECK render  talk/deck.pptx           # → talk/deck-render/ 에 PDF, slide-NN
 ```
 wigtn-ppt/
 ├── SKILL.md
-├── references/  storyline.md · layout.md · deck-spec.md · brand.md · design-guide.md(HTML)
+├── references/  storyline.md · layout.md · deck-spec.md · brand.md · figures.md · design-guide.md(HTML)
 ├── scripts/     deck.sh(실행) · deck.py(CLI) · story.py(이야기 검사) · layout.py(격자·레이아웃)
-│                writer.py(pptx 작성) · fonts.py(글꼴·글자 폭)
+│                writer.py(pptx 작성) · fonts.py(글꼴·글자 폭) · ensure_tex.sh(pdflatex·poppler 확인·설치)
 ├── themes/      wigtn-light.json · wigtn-dark.json · neutral.json
 ├── examples/    talk.json · briefing.json · assets/search-flow.svg
 └── assets/logo/ README.md (PNG는 팀 로컬)
@@ -161,7 +163,7 @@ wigtn-ppt/
 
 ## 체크리스트
 
-- [ ] 0단계: 유형·시간·청중·테마·재료를 한 번에 확인
+- [ ] 0단계: 유형·시간·청중·테마·재료·그림 도구를 한 번에 확인
 - [ ] 1단계: `check --story` 오류 0, `outline` 표를 사용자와 확인
 - [ ] 2단계: layout·그림 채움, `check` 오류 0
 - [ ] 3단계: build → render → sheet PNG를 눈으로 확인 → 고쳐서 다시

@@ -126,7 +126,7 @@ Pretendard 두 굵기(Regular, Bold)만 쓴다. 한 장에 크기는 세 단계 
 ## 7. 그림 규칙
 
 - **숫자는 차트로만.** 손으로 그린 그림이나 비유 그림에 숫자를 넣지 않는다.
-- **구조·흐름**: `architecture-diagram` 스킬로 PNG를 만들어 `{"kind": "diagram", "path": …}`로 넣는다.
+- **구조·흐름**: 0단계에서 고른 도구(기본 `paper-workflow-figure`, 또는 `architecture-diagram`)로 PNG를 만들어 `{"kind": "diagram", "path": …}`로 넣는다. 순서는 `figures.md`.
 - **비유 그림·아이콘**: SVG를 직접 그린다.
   - `visual-evidence` 왼쪽 칸이면 `viewBox="0 0 508 330"`처럼 칸 비율에 맞춘다.
   - 색은 `{{accent}}`, `{{text}}`, `{{surface}}`처럼 테마 이름으로 쓴다. 빌드할 때 테마 색으로 바뀌어서 같은 그림이 Light·Dark·중립에서 모두 맞는다.
