@@ -32,10 +32,10 @@ bash ${CLAUDE_PLUGIN_ROOT}/skills/paper-workflow-figure/scripts/ensure_tex.sh --
 
 ### 2. 그림 만들기
 
-paper-workflow-figure 스킬의 SKILL.md와 `references/design-rules.md`를 읽고 그 순서를 따른다. gen 스크립트(`examples/release_gate.py`를 복사해 고친 것)를 작업 폴더 `talk/figures/`에 둔다. 복사한 스크립트의 `sys.path` 줄은 `${CLAUDE_PLUGIN_ROOT}/skills/paper-workflow-figure/scripts`를 가리키게 고친다. 그대로 두면 `figkit`을 찾지 못한다.
+paper-workflow-figure 스킬의 SKILL.md와 `references/design-rules.md`를 읽고 그 순서를 따른다. gen 스크립트(`examples/release_gate.py`를 복사해 고친 것)를 작업 폴더 `talk/figures/`에 둔다. 복사한 스크립트의 `sys.path` 줄은 `${CLAUDE_PLUGIN_ROOT}/skills/paper-workflow-figure/scripts`를 가리키게 고친다. 그대로 두면 `figkit`을 찾지 못한다. 마지막 줄 `f.build("release_gate", ...)`의 이름도 `f.build("flow", ...)`로 바꾼다. 출력 파일 이름은 이 인자에서 나오고, 아래 변환 명령이 `flow.pdf`를 읽는다.
 
 ```bash
-python3 talk/figures/flow.py talk/figures/out
+python3 talk/figures/flow.py talk/figures/out   # → talk/figures/out/flow.pdf
 ```
 
 ### 3. 덱에 넣기

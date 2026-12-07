@@ -186,7 +186,8 @@ def chrome(ctx: Ctx, s: dict, items: list, title=True):
 
 def frame(ctx: Ctx) -> dict:
     """Frame switches from the deck's template (eyebrow, takeaway, status). Empty without a template."""
-    return ctx.theme.get("frame") or {}
+    f = ctx.theme.get("_frame")
+    return f if isinstance(f, dict) else {}
 
 
 def footer(ctx: Ctx, s: dict, items: list):

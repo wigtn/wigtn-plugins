@@ -62,6 +62,10 @@ def load_theme(name_or_path: str) -> dict:
     missing = need - set(theme.get("colors", {}))
     if missing:
         fail(f"테마 {p.name}에 색이 빠졌습니다: {', '.join(sorted(missing))}")
+    # Optional colors fall back to a required one, so check and build read the same palette.
+    theme["colors"].setdefault("accent_deep", theme["colors"]["accent"])
+    # A theme file's own "frame" key is ignored: the slide frame comes only from a template (resolve).
+    theme.pop("frame", None)
     theme["_path"] = p
     return theme
 
@@ -104,7 +108,7 @@ def resolve(deck: dict, args, base: Path | None = None, need_theme: bool = True)
     theme = load_theme(name or "wigtn-light") if need_theme else None
     if tpl:
         if theme is not None:
-            theme = dict(theme, frame=tpl.get("frame") or {})
+            theme = dict(theme, _frame=tpl.get("frame") or {})
         deck["_template"] = tpl
         if not meta.get("type") and tpl.get("type"):
             deck.setdefault("meta", {})["type"] = tpl["type"]

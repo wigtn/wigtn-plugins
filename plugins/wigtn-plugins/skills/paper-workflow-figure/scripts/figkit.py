@@ -19,6 +19,12 @@ import os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PREAMBLE = os.path.join(HERE, "..", "assets", "preamble.tex")
+
+# macOS BasicTeX / MacTeX install into /Library/TeX/texbin, which may be missing from PATH.
+# ensure_tex.sh adds it the same way, so a passing check means the build finds the same tools.
+TEXBIN = "/Library/TeX/texbin"
+if os.path.isdir(TEXBIN) and TEXBIN not in os.environ.get("PATH", "").split(os.pathsep):
+    os.environ["PATH"] = TEXBIN + os.pathsep + os.environ.get("PATH", "")
 SMALLEST_FONT_PT = 6.0      # tick, rail label and step number; every other label is 7pt or larger
 MIN_PRINT_PT = 5.5          # below this, labels stop being readable in a two-column paper
 

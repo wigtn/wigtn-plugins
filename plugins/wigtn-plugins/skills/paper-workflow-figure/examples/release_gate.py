@@ -75,9 +75,16 @@ f.tick(ZERO + 0.08, 2.04, r"$b \rightarrow$", "anchor=west")
 f.label(9.45, 1.68, r"$\bullet$ gap $d_k$ \quad \textcolor{bandF}{\rule[-1pt]{9pt}{6pt}} tolerance $\pm\tau_k$")
 
 # 4 release step: three outcomes in the grammar of stage 3; the example takes the 'hit' one
+MINI_BAND, MINI_MAX = 0.24, 0.45                    # mini_gauge(): band half-width and track edge (cm)
+def mini(g, sd, kind):
+    """The stage-3 gap in thumbnail units: the band edge maps to the band edge, so side and
+    inside/outside match the full gauge."""
+    d = g / (2.4 * sd) * MINI_BAND
+    return (max(-MINI_MAX, min(MINI_MAX, d)), kind)
+SEEN = [mini(g, sd, k) for g, (_, _, sd), k in zip(gaps, BENCH, decided)]   # the run this figure shows
 OUTCOME = [("no change", "add runs / stop",   [(0.09, "U"), (-0.07, "U"), (0.15, "U")], "other", "loop"),
            ("clear win", "ship $b$",          [(0.40, "B"), (0.09, "U"), (0.37, "B")], "other", "check"),
-           ("mixed",     "owner review",      [(0.40, "B"), (0.07, "U"), (-0.38, "A")], "hit",  "person")]
+           ("mixed",     "owner review",      SEEN,                                     "hit",  "person")]
 f.path([(12.08, 3.1), (12.08, 3.8)], "spinealt")
 f.path([(11.94, 3.1), (12.08, 3.1), (12.08, 2.4)], "spinehit")
 for (name, nxt, dots, style, ic), y in zip(OUTCOME, ROW):
