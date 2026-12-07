@@ -1,0 +1,117 @@
+<script>
+/* 연구 보고서 tab: 고른 tab의 패널만 보이고 왼쪽 목차를 그 패널의 h3[id]로 다시 만든다.
+   절 링크를 누르면 그 절이 든 tab으로 바꾼 뒤 이동한다. 클릭, 방향키, Space 모두 주소의 #를
+   바꿔서 새로 고쳐도 같은 tab과 절이 열린다. 주소창에서 #만 바꿔도(hashchange) 따라가고,
+   #를 지우면 첫 tab으로 간다. tab 막대의 실제 높이를 --tab-bar에 넣어 목차 위치와 절 이동
+   여백이 줄바꿈된 막대에 가리지 않게 한다. 스크립트가 꺼져 있으면 모든 패널이 차례로 보이고
+   링크는 그대로 동작한다. data-tabs가 붙은 tab 막대에만 동작한다 */
+(function () {
+  var bar = document.querySelector('[data-tabs]');
+  if (!bar) return;
+  document.documentElement.classList.add('js');
+  var shell = bar.closest('.rs') || document.documentElement;
+  var panels = [].slice.call(document.querySelectorAll('.rs-panel'));
+  var tabs = [].slice.call(bar.querySelectorAll('[role="tab"]'));
+  var toc = document.querySelector('[data-toc]');
+  var tocTitle = document.querySelector('[data-toc-title]');
+  var current = null, heads = [];
+  var landing = null;  /* 처음 연 #와 그때의 스크롤 위치. 사용자가 움직이면 비운다 */
+
+  function measure() {
+    shell.style.setProperty('--tab-bar', bar.getBoundingClientRect().height + 'px');
+  }
+  function buildToc(panel) {
+    if (!toc) return;
+    toc.innerHTML = '';
+    if (tocTitle) tocTitle.textContent = panel.getAttribute('data-title') + ' 목차';
+    heads = [].slice.call(panel.querySelectorAll('h3[id]'));
+    heads.forEach(function (h) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = '#' + h.id; a.textContent = h.textContent;
+      li.appendChild(a); toc.appendChild(li);
+    });
+    spy();
+  }
+  function activate(panel) {
+    if (panel === current) return;
+    panels.forEach(function (p) { p.classList.toggle('active', p === panel); });
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('aria-controls') === panel.id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    current = panel;
+    buildToc(panel);
+  }
+  function route(id, scroll) {
+    var el = id && document.getElementById(id);
+    var panel = el ? (el.classList.contains('rs-panel') ? el : el.closest('.rs-panel')) : null;
+    activate(panel || panels[0]);
+    if (!scroll) return;
+    measure();
+    if (el && el !== panel) { el.scrollIntoView({ block: 'start' }); return; }
+    var top = shell.querySelector('.rs-head');
+    var y = top ? top.getBoundingClientRect().bottom + window.pageYOffset : 0;
+    if (window.pageYOffset > y) window.scrollTo(0, y);
+  }
+  /* 클릭과 방향키가 같이 쓰는 이동: tab을 바꾸고 주소의 #도 바꾼다 */
+  function go(id) {
+    landing = null;
+    route(id, true);
+    try { history.replaceState(null, '', '#' + id); } catch (_) {}
+  }
+  function spy() {
+    if (!toc) return;
+    var k = 0, limit = bar.getBoundingClientRect().bottom + 48;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < limit) k = i; });
+    [].slice.call(toc.querySelectorAll('a')).forEach(function (a, i) {
+      if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    if (!id || !document.getElementById(id)) return;
+    e.preventDefault();
+    go(id);
+  });
+  bar.addEventListener('keydown', function (e) {
+    var i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    if (e.key === ' ' || e.key === 'Spacebar') {  /* Space: 스크롤 대신 이 tab을 고른다 */
+      e.preventDefault();
+      go(tabs[i].getAttribute('aria-controls'));
+      return;
+    }
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    next.focus();
+    go(next.getAttribute('aria-controls'));
+  });
+  /* 처음 열 때와 같은 규칙: #가 비었거나 없는 id면 첫 tab(Overview)으로 간다 */
+  window.addEventListener('hashchange', function () {
+    landing = null;
+    route((location.hash || '').slice(1), true);
+  });
+  window.addEventListener('scroll', spy, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(bar);
+  else window.addEventListener('resize', measure);
+  measure();
+  var start = (location.hash || '').slice(1);
+  route(start, !!start);
+  /* 글꼴이 늦게 들어와 막대 높이가 바뀌면 처음 연 절로 한 번 더 맞춘다.
+     그사이 다른 tab을 골랐거나 스크롤했거나 #가 바뀌었으면 건드리지 않는다 */
+  if (start) landing = { id: start, y: window.pageYOffset };
+  if (landing && document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      if (!landing || (location.hash || '').slice(1) !== landing.id) return;
+      if (Math.abs(window.pageYOffset - landing.y) > 2) return;
+      measure();
+      route(landing.id, true);
+      landing = null;
+    });
+  }
+})();
+</script>
