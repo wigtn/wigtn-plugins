@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """형식을 골라 작업 파일을 만들고 Pretendard 글꼴을 받아 둔다.
 
-    python3 scripts/start.py <brief|guide|data|status> <작업 폴더> [--no-font] [--standalone]
+    python3 scripts/start.py <brief|guide|data|status|research> <작업 폴더> [--no-font] [--standalone]
 
 <작업 폴더>/index.html 에 공통 토큰(assets/base.html)과 형식별 뼈대(assets/formats/)를 이어 붙인다.
+목차 스크립트는 뼈대가 쓰는 것만 붙인다: data-nav면 assets/nav.html, data-tabs면 assets/tabs.html.
 글꼴은 <작업 폴더>/fonts/PretendardVariable.woff2 로 받는다. 한 번 받은 파일은
 ~/.cache/wigtn-artifact/ 에 남겨 다음부터 다시 받지 않는다.
 작업 폴더는 Artifact 도구가 읽을 수 있는 곳(작업 디렉터리나 임시 폴더 아래)이어야 한다.
@@ -19,7 +20,13 @@ import sys
 import urllib.request
 
 SKILL = pathlib.Path(__file__).resolve().parent.parent
-FORMATS = {"brief": "한 장 요약", "guide": "긴 안내서", "data": "수치 소개서", "status": "현황판"}
+FORMATS = {
+    "brief": "한 장 요약",
+    "guide": "긴 안내서",
+    "data": "수치 소개서",
+    "status": "현황판",
+    "research": "연구 보고서",
+}
 
 FONT_NAME = "PretendardVariable.woff2"
 FONT_SHA256 = "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4"
@@ -90,8 +97,9 @@ def main():
     head = (SKILL / "assets" / "base.html").read_text(encoding="utf-8")
     head = head.replace("{{형식 이름}}", FORMATS[a.format])
     body = (SKILL / "assets" / "formats" / f"{a.format}.html").read_text(encoding="utf-8")
-    if "data-nav" in body:
-        body = body.rstrip() + "\n\n" + (SKILL / "assets" / "nav.html").read_text(encoding="utf-8")
+    for marker, script in (("data-nav", "nav.html"), ("data-tabs", "tabs.html")):
+        if marker in body:
+            body = body.rstrip() + "\n\n" + (SKILL / "assets" / script).read_text(encoding="utf-8")
     if a.standalone:
         html = standalone(head, body)
     else:

@@ -256,7 +256,7 @@ python3 scripts/pack.py <작업 폴더>/index.html --out <내보낼 경로>.html
 요청이면 `wigtn-artifact`의 뼈대를 온전한 문서로 조립한다.
 
 ```bash
-python3 ../wigtn-artifact/scripts/start.py <brief|guide|data|status> <작업 폴더> --standalone
+python3 ../wigtn-artifact/scripts/start.py <brief|guide|data|status|research> <작업 폴더> --standalone
 ```
 
 형식을 묻는 방법, 채우는 방법, 깎는 순서는 `A/SKILL.md`와 같다. 그 문서에서 "게시"라고 적힌

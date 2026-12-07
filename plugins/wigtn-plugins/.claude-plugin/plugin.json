@@ -1,6 +1,6 @@
 {
   "name": "wigtn-plugins",
-  "version": "0.1.33",
+  "version": "0.1.34",
   "description": "AI-native Vibe Coding — From idea to Deploy, Zero friction. 11 agents, 5 commands, 11 skills, team-based parallel build, 20 design styles, screen-spec generator (IA / User Flow / Wireframe HTML), presentation builder (storyline checks → editable pptx, WIGTN themes), team knowledge wiki (auto-collect + recall for WIGTN repos), document-style pages as claude.ai artifacts and browser-presented talks as single-file HTML (WIGTN type scale and tokens, ELK-laid diagrams).",
   "agents": [
     "./agents/ai-agent.md",
