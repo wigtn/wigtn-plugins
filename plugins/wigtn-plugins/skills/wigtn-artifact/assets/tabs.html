@@ -1,7 +1,7 @@
 <script>
 /* 연구 보고서 tab: 고른 tab의 패널만 보이고 왼쪽 목차를 그 패널의 h3[id]로 다시 만든다.
-   절 링크를 누르면 그 절이 든 tab으로 바꾼 뒤 이동한다. 클릭과 방향키 모두 주소의 #를 바꿔서
-   새로 고쳐도 같은 tab과 절이 열린다. tab 막대의 실제 높이를 --tab-bar에 넣어 목차 위치와
+   절 링크를 누르면 그 절이 든 tab으로 바꾼 뒤 이동한다. 클릭, 방향키, Space 모두 주소의 #를
+   바꿔서 새로 고쳐도 같은 tab과 절이 열린다. 주소창에서 #만 바꿔도(hashchange) 따라간다. tab 막대의 실제 높이를 --tab-bar에 넣어 목차 위치와
    절 이동 여백이 줄바꿈된 막대에 가리지 않게 한다. 스크립트가 꺼져 있으면 모든 패널이
    차례로 보이고 링크는 그대로 동작한다. data-tabs가 붙은 tab 막대에만 동작한다 */
 (function () {
@@ -14,6 +14,7 @@
   var toc = document.querySelector('[data-toc]');
   var tocTitle = document.querySelector('[data-toc-title]');
   var current = null, heads = [];
+  var landing = null;  /* 처음 연 #와 그때의 스크롤 위치. 사용자가 움직이면 비운다 */
 
   function measure() {
     shell.style.setProperty('--tab-bar', bar.getBoundingClientRect().height + 'px');
@@ -54,6 +55,7 @@
   }
   /* 클릭과 방향키가 같이 쓰는 이동: tab을 바꾸고 주소의 #도 바꾼다 */
   function go(id) {
+    landing = null;
     route(id, true);
     try { history.replaceState(null, '', '#' + id); } catch (_) {}
   }
@@ -74,13 +76,24 @@
     go(id);
   });
   bar.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     var i = tabs.indexOf(document.activeElement);
     if (i < 0) return;
+    if (e.key === ' ' || e.key === 'Spacebar') {  /* Space: 스크롤 대신 이 tab을 고른다 */
+      e.preventDefault();
+      go(tabs[i].getAttribute('aria-controls'));
+      return;
+    }
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
     var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
     next.focus();
     go(next.getAttribute('aria-controls'));
+  });
+  window.addEventListener('hashchange', function () {
+    var id = (location.hash || '').slice(1);
+    if (!id || !document.getElementById(id)) return;
+    landing = null;
+    route(id, true);
   });
   window.addEventListener('scroll', spy, { passive: true });
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(bar);
@@ -88,9 +101,17 @@
   measure();
   var start = (location.hash || '').slice(1);
   route(start, !!start);
-  /* 글꼴이 늦게 들어와 막대 높이가 바뀌면 처음 연 절로 한 번 더 맞춘다 */
-  if (start && document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { measure(); route(start, true); });
+  /* 글꼴이 늦게 들어와 막대 높이가 바뀌면 처음 연 절로 한 번 더 맞춘다.
+     그사이 다른 tab을 골랐거나 스크롤했거나 #가 바뀌었으면 건드리지 않는다 */
+  if (start) landing = { id: start, y: window.pageYOffset };
+  if (landing && document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      if (!landing || (location.hash || '').slice(1) !== landing.id) return;
+      if (Math.abs(window.pageYOffset - landing.y) > 2) return;
+      measure();
+      route(landing.id, true);
+      landing = null;
+    });
   }
 })();
 </script>
