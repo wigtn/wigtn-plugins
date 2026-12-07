@@ -1,0 +1,225 @@
+<!-- 연구 보고서: 제목 아래 tab(Overview + 연구마다 하나), tab마다 다른 왼쪽 목차.
+     tab은 같은 너비로 나누고 스크롤바를 두지 않는다. 한 tab 안의 블록(상태 표, Story 상자, figure 틀,
+     표, 카드)은 모두 본문 칸 전체 너비를 쓴다. 퍼플의 역할은 현재 위치(선택한 tab, 지금 읽는 절).
+     내용 규칙은 references/research.md -->
+<style>
+.rs { --tab-h: 3.25rem; --col: 56rem; max-width: calc(var(--rail) + var(--rail-gap) + var(--col)); margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.rs-head { padding-block: clamp(3rem, 8vw, 5rem) 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
+.rs-head .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0; font-size: var(--size-small); line-height: var(--lh-dense); color: var(--text-2); }
+.rs-head .meta b { color: var(--text); font-weight: 700; }
+.rs-head p { margin: 0; max-width: var(--measure); }
+
+/* tab: 칸 수와 상관없이 같은 너비. 넘치면 이름이 줄바꿈되고 가로 스크롤은 생기지 않는다 */
+.rs-tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--bg); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--line); }
+.rs-tabs a { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: var(--tab-h); padding: 0.5rem; text-align: center; font-size: var(--size-small); line-height: var(--lh-heading); font-weight: 500; color: var(--text-2); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; overflow-wrap: anywhere; }
+.rs-tabs a:hover { color: var(--text); background: var(--surface); }
+.rs-tabs a[aria-selected="true"] { color: var(--text); font-weight: 700; border-bottom-color: var(--accent); }
+
+.rs-body { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: var(--rail-gap); align-items: start; padding-block: 2.5rem 6rem; }
+.rs-toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--tab-h) + 1.5rem); max-height: calc(100vh - var(--tab-h) - 3rem); overflow-y: auto; }
+.rs-toc .rs-toc-title { margin: 0 0 0.5rem; padding: 0 0.625rem; font-size: var(--size-label); line-height: var(--lh-dense); letter-spacing: var(--ls-label); color: var(--text-2); }
+.rs-toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.125rem; }
+.rs-toc a { display: block; padding: 0.375rem 0.625rem; border-radius: 6px; color: var(--text-2); text-decoration: none; font-size: var(--size-small); line-height: var(--lh-dense); }
+.rs-toc a[aria-current="true"] { background: var(--surface-2); color: var(--text); font-weight: 700; }
+
+/* 패널: 안의 블록은 모두 같은 너비. 요소마다 다른 max-width를 두지 않는다 */
+.rs-panel { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.rs-panel > *, .rs-panel p, .rs-panel ul, .rs-panel ol, .rs-panel dl { margin: 0; max-width: none; }
+.rs-panel ul { padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.js .rs-panel { display: none; }
+.js .rs-panel.active { display: flex; }
+.rs-panel h3[id] { margin-top: 1.5rem; padding-bottom: 0.625rem; border-bottom: 1.5px solid var(--text); scroll-margin-top: calc(var(--tab-h) + 1.5rem); }
+.rs-panel h3[id] + .scroll-x > table { border-top: 0; }  /* 절 제목 선 바로 아래 표는 선을 겹치지 않는다 */
+.rs-panel h4 { margin: 0; font-size: var(--size-body); line-height: var(--lh-heading); }
+.rs-lede { color: var(--text-2); }
+.rs-note { font-size: var(--size-small); line-height: var(--lh-dense); color: var(--text-2); }
+
+/* 상태 표(투고·단계·다음) */
+.rs-status { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.375rem 1.25rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: var(--size-small); line-height: var(--lh-dense); }
+.rs-status dt { color: var(--text-2); white-space: nowrap; }
+.rs-status dd { margin: 0; }
+
+/* Story: Loophole → Approach → Finding. 라벨 칸과 글 칸 */
+.rs-story { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.rs-story li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.rs-story .beat { font-family: var(--font-mono); font-size: var(--size-label); line-height: var(--lh-body); letter-spacing: 0; color: var(--text-2); }
+.rs-story li > div { display: flex; flex-direction: column; gap: 0.5rem; }
+.rs-story p { margin: 0; }
+
+/* Unique Insight: 주장 한 줄(굵게) + 근거 수치 */
+.rs-insight { padding-left: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.rs-insight li::marker { font-family: var(--font-mono); color: var(--text-2); }
+.rs-insight .claim { font-weight: 700; }
+
+/* Figure: 틀 안에는 이미지만, 제목과 설명은 틀 밖의 별도 블록 */
+.rs-fig { margin: 0.5rem 0 1.5rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.rs-fig .frame { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; min-width: 0; }
+.rs-fig .frame img { display: block; width: 100%; height: auto; margin-inline: auto; }
+.rs-fig .cap { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; font-size: var(--size-small); line-height: var(--lh-dense); }
+.rs-fig .cap p { margin: 0; }
+/* 원고에서 한 단(single column)에 들어가는 figure는 설명을 오른쪽에 나란히 둔다 */
+.rs-fig.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.rs-appendix summary { cursor: pointer; font-weight: 700; padding-block: 0.25rem; }
+
+/* Overview 카드: 연구 이름을 누르면 그 tab으로 간다 */
+.rs-cards { display: flex; flex-direction: column; gap: 1rem; }
+.rs-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.rs-card h3 { font-size: var(--size-h3); }
+.rs-card h3 a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); }
+.rs-card .stage { font-size: var(--size-small); line-height: var(--lh-dense); color: var(--text-2); }
+
+.rs-bsl { display: flex; flex-direction: column; gap: 0.75rem; }
+.rs-bsl h4 { font-family: var(--font-mono); font-size: var(--size-label); letter-spacing: 0; color: var(--text-2); }
+
+@media (max-width: 980px) {
+  .rs-fig.split { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .rs-body { display: block; padding-top: 1.5rem; }
+  .rs-toc { position: static; max-height: none; margin-bottom: 1.5rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 8px; }
+  .rs-toc ol { flex-direction: row; flex-wrap: wrap; }
+  .rs-story li { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+}
+</style>
+
+<div class="rs">
+  <header class="rs-head">
+    <span class="label">{{구분}}</span>
+    <h1>{{제목. 예: ○○ 연구보고서_YYYY-MM-DD}}</h1>
+    <p class="meta"><span>기준일 <b>{{YYYY-MM-DD}}</b></span><span>대상 <b>{{연구 A · 연구 B}}</b></span></p>
+    <p class="rs-note">{{figure와 수치의 출처 한 문장. 예: figure는 각 원고 소스에서 추출했고 수치는 병합된 결과 파일과 원고 기준이다}}</p>
+  </header>
+
+  <div class="rs-tabs" role="tablist" aria-label="연구" data-tabs>
+    <a role="tab" href="#overview" aria-controls="overview" aria-selected="true">Overview</a>
+    <a role="tab" href="#study-a" aria-controls="study-a" aria-selected="false">{{연구 A}}</a>
+    <a role="tab" href="#study-b" aria-controls="study-b" aria-selected="false">{{연구 B}}</a>
+  </div>
+
+  <div class="rs-body">
+    <nav class="rs-toc" aria-label="목차">
+      <p class="rs-toc-title" data-toc-title>목차</p>
+      <ol data-toc>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#study-a">{{연구 A}}</a></li>
+        <li><a href="#study-b">{{연구 B}}</a></li>
+      </ol>
+    </nav>
+
+    <main>
+      <!-- Overview: 연구마다 카드 하나(이름 → tab, 한 줄 정의, Unique insight, 단계), 그 아래 Timeline -->
+      <section id="overview" class="rs-panel" data-title="Overview">
+        <h3 id="overview-summary">Summary</h3>
+        <div class="rs-cards">
+          <article class="rs-card">
+            <h3><a href="#study-a">{{연구 A}}</a></h3>
+            <p class="stage">{{투고처 · 마감 또는 결과 발표일 · 현재 단계}}</p>
+            <p>{{한 줄 정의: 무엇을 하는 연구인가}}</p>
+            <p><b>Unique insight</b> {{가장 중요한 발견 한두 문장과 수치. 분석 종류(registered, post hoc, exploratory) 표시}}</p>
+          </article>
+          <article class="rs-card">
+            <h3><a href="#study-b">{{연구 B}}</a></h3>
+            <p class="stage">{{투고처 · 단계}}</p>
+            <p>{{한 줄 정의}}</p>
+            <p><b>Unique insight</b> {{발견과 수치}}</p>
+          </article>
+        </div>
+        <h3 id="overview-timeline">Timeline</h3>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>날짜</th><th>연구</th><th>항목</th></tr></thead>
+            <tbody><tr><td>{{YYYY-MM-DD}}</td><td>{{연구}}</td><td>{{투고, freeze, 결과 발표 같은 연구 일정}}</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 연구 tab 하나. 연구마다 이 section을 복사하고 id 앞부분(study-a)을 바꾼다 -->
+      <section id="study-a" class="rs-panel" data-title="{{연구 A}}">
+        <h2>{{연구 A}}</h2>
+        <p class="rs-lede">{{한 줄 정의. 원고 용어를 쓰되 한 문장에 영어 명사를 몰아 넣지 않는다}}</p>
+        <dl class="rs-status">
+          <dt>투고</dt><dd>{{학회·트랙, 마감 또는 투고일}}</dd>
+          <dt>단계</dt><dd>{{지금 단계}}</dd>
+          <dt>다음</dt><dd>{{다음 연구 일정}}</dd>
+        </dl>
+
+        <h3 id="study-a-story">Story</h3>
+        <ol class="rs-story">
+          <li><span class="beat">Loophole</span><div><p>{{기존 방식이 놓치는 것. 원고 introduction에서 근거를 가져온다}}</p></div></li>
+          <li><span class="beat">Approach</span><div><p>{{이 연구가 한 일과 판정 방법}}</p></div></li>
+          <li><span class="beat">Finding</span><div><p>{{무엇을 알아냈는가. 수치와 분석 종류}}</p></div></li>
+        </ol>
+
+        <h3 id="study-a-rq">Research Questions</h3>
+        <ul>
+          <li><b>RQ1</b> {{질문과 판정 기준}}</li>
+          <li><b>RQ2</b> {{질문과 판정 기준}}</li>
+        </ul>
+
+        <h3 id="study-a-figures">Paper Figures</h3>
+        <p>{{원고 figure 몇 개를 원고 번호 순서로 싣는지 한 문장}}</p>
+        <!-- 원고에서 두 단에 걸치는 figure: 설명은 아래 -->
+        <figure class="rs-fig">
+          <div class="frame"><img src="figs/study-a/{{fig1}}.png" alt="{{figure 내용}}" loading="lazy"></div>
+          <div class="cap">
+            <h4>Figure 1. {{제목}}</h4>
+            <p>{{무엇을 보여 주는지, 읽는 순서, 핵심 수치}}</p>
+          </div>
+        </figure>
+        <!-- 원고에서 한 단에 들어가는 figure: 설명을 오른쪽에 나란히 -->
+        <figure class="rs-fig split">
+          <div class="frame"><img src="figs/study-a/{{fig2}}.png" alt="{{figure 내용}}" loading="lazy"></div>
+          <div class="cap">
+            <h4>Figure 2. {{제목}}</h4>
+            <p>{{설명}}</p>
+          </div>
+        </figure>
+        <details class="rs-appendix">
+          <summary>Appendix figure {{n}}개</summary>
+          <figure class="rs-fig split">
+            <div class="frame"><img src="figs/study-a/{{figA1}}.png" alt="{{figure 내용}}" loading="lazy"></div>
+            <div class="cap"><h4>Figure {{n}}. {{제목}}</h4><p>{{설명}}</p></div>
+          </figure>
+        </details>
+        <p class="rs-note">Figure 출처: {{원고 소스 저장소와 병합된 커밋}}</p>
+
+        <h3 id="study-a-tech">Technical Depth</h3>
+        <ul>
+          <li><b>{{구성 요소나 기법}}</b>: {{어떻게 동작하는지, 왜 그렇게 설계했는지}}</li>
+          <li><b>Data</b>: {{데이터셋, 표본 수, split}}</li>
+          <li><b>Inference</b>: {{판정 규칙, 구간 계산 단위, registered와 post hoc 구분}}</li>
+        </ul>
+
+        <h3 id="study-a-results">Results</h3>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>{{조건}}</th><th>{{지표}}</th><th>{{판정}}</th></tr></thead>
+            <tbody><tr><td>{{값}}</td><td>{{값}}</td><td><span class="chip ok">{{판정}}</span></td></tr></tbody>
+          </table>
+        </div>
+        <ul>
+          <li><b>{{RQ}}</b>: {{결과 수치, 구간, 분석 종류}}</li>
+        </ul>
+        <p class="rs-note">근거: {{결과 파일 경로, 원고 절}}</p>
+
+        <h3 id="study-a-insight">Unique Insight</h3>
+        <ol class="rs-insight">
+          <li><p class="claim">{{주장 한 줄. 원고의 주장 범위 안에서}}</p><p>{{그 주장을 받치는 수치와 조건}}</p></li>
+        </ol>
+
+        <h3 id="study-a-bsl">Bottlenecks · Scalability</h3>
+        <div class="rs-bsl">
+          <h4>Bottlenecks</h4>
+          <ul><li>{{결과나 방법을 묶는 병목}}</li></ul>
+          <h4>Scalability</h4>
+          <ul><li>{{규모·비용·다른 조건으로 넓힐 때의 근거와 미확인 범위}}</li></ul>
+          <h4>Limitations</h4>
+          <ul><li>{{원고가 밝힌 한계, post hoc 분석, 검정력}}</li></ul>
+        </div>
+      </section>
+
+      <section id="study-b" class="rs-panel" data-title="{{연구 B}}">
+        <h2>{{연구 B}}</h2>
+        <p class="rs-lede">{{연구 A와 같은 순서로 채운다}}</p>
+      </section>
+    </main>
+  </div>
+</div>

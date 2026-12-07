@@ -1,0 +1,76 @@
+<script>
+/* 연구 보고서 tab: 고른 tab의 패널만 보이고 왼쪽 목차를 그 패널의 h3[id]로 다시 만든다.
+   절 링크를 누르면 그 절이 든 tab으로 바꾼 뒤 이동한다. 스크립트가 꺼져 있으면 모든 패널이
+   차례로 보이고 링크는 그대로 동작한다. data-tabs가 붙은 tab 막대에만 동작한다 */
+(function () {
+  var bar = document.querySelector('[data-tabs]');
+  if (!bar) return;
+  document.documentElement.classList.add('js');
+  var panels = [].slice.call(document.querySelectorAll('.rs-panel'));
+  var tabs = [].slice.call(bar.querySelectorAll('[role="tab"]'));
+  var toc = document.querySelector('[data-toc]');
+  var tocTitle = document.querySelector('[data-toc-title]');
+  var current = null, heads = [];
+
+  function buildToc(panel) {
+    if (!toc) return;
+    toc.innerHTML = '';
+    if (tocTitle) tocTitle.textContent = panel.getAttribute('data-title') + ' 목차';
+    heads = [].slice.call(panel.querySelectorAll('h3[id]'));
+    heads.forEach(function (h) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = '#' + h.id; a.textContent = h.textContent;
+      li.appendChild(a); toc.appendChild(li);
+    });
+    spy();
+  }
+  function activate(panel) {
+    if (panel === current) return;
+    panels.forEach(function (p) { p.classList.toggle('active', p === panel); });
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('aria-controls') === panel.id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    current = panel;
+    buildToc(panel);
+  }
+  function route(id, scroll) {
+    var el = id && document.getElementById(id);
+    var panel = el ? (el.classList.contains('rs-panel') ? el : el.closest('.rs-panel')) : null;
+    activate(panel || panels[0]);
+    if (!scroll) return;
+    if (el && el !== panel) { el.scrollIntoView({ block: 'start' }); return; }
+    var top = bar.parentNode.querySelector('.rs-head');
+    var y = top ? top.getBoundingClientRect().bottom + window.pageYOffset : 0;
+    if (window.pageYOffset > y) window.scrollTo(0, y);
+  }
+  function spy() {
+    if (!toc) return;
+    var k = 0, limit = bar.getBoundingClientRect().bottom + 48;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < limit) k = i; });
+    [].slice.call(toc.querySelectorAll('a')).forEach(function (a, i) {
+      if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    if (!id || !document.getElementById(id)) return;
+    e.preventDefault();
+    route(id, true);
+    try { history.replaceState(null, '', '#' + id); } catch (_) {}
+  });
+  bar.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    next.focus();
+    route(next.getAttribute('aria-controls'), true);
+  });
+  window.addEventListener('scroll', spy, { passive: true });
+  route((location.hash || '').slice(1), !!location.hash);
+})();
+</script>
