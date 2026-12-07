@@ -1,9 +1,10 @@
 <script>
 /* 연구 보고서 tab: 고른 tab의 패널만 보이고 왼쪽 목차를 그 패널의 h3[id]로 다시 만든다.
    절 링크를 누르면 그 절이 든 tab으로 바꾼 뒤 이동한다. 클릭, 방향키, Space 모두 주소의 #를
-   바꿔서 새로 고쳐도 같은 tab과 절이 열린다. 주소창에서 #만 바꿔도(hashchange) 따라간다. tab 막대의 실제 높이를 --tab-bar에 넣어 목차 위치와
-   절 이동 여백이 줄바꿈된 막대에 가리지 않게 한다. 스크립트가 꺼져 있으면 모든 패널이
-   차례로 보이고 링크는 그대로 동작한다. data-tabs가 붙은 tab 막대에만 동작한다 */
+   바꿔서 새로 고쳐도 같은 tab과 절이 열린다. 주소창에서 #만 바꿔도(hashchange) 따라가고,
+   #를 지우면 첫 tab으로 간다. tab 막대의 실제 높이를 --tab-bar에 넣어 목차 위치와 절 이동
+   여백이 줄바꿈된 막대에 가리지 않게 한다. 스크립트가 꺼져 있으면 모든 패널이 차례로 보이고
+   링크는 그대로 동작한다. data-tabs가 붙은 tab 막대에만 동작한다 */
 (function () {
   var bar = document.querySelector('[data-tabs]');
   if (!bar) return;
@@ -89,11 +90,10 @@
     next.focus();
     go(next.getAttribute('aria-controls'));
   });
+  /* 처음 열 때와 같은 규칙: #가 비었거나 없는 id면 첫 tab(Overview)으로 간다 */
   window.addEventListener('hashchange', function () {
-    var id = (location.hash || '').slice(1);
-    if (!id || !document.getElementById(id)) return;
     landing = null;
-    route(id, true);
+    route((location.hash || '').slice(1), true);
   });
   window.addEventListener('scroll', spy, { passive: true });
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(bar);
