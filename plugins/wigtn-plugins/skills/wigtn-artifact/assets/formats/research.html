@@ -1,7 +1,7 @@
 <!-- 연구 보고서: 제목 아래 tab(Overview + 연구마다 하나), tab마다 다른 왼쪽 목차.
      tab은 같은 너비로 나누고 스크롤바를 두지 않는다. 한 tab 안의 블록(상태 표, Story 상자, figure 틀,
      표, 카드)은 모두 본문 칸 전체 너비를 쓴다. 퍼플의 역할은 현재 위치(선택한 tab, 지금 읽는 절).
-     내용 규칙은 references/research.md -->
+     목차 맨 위에 로고, Overview 카드 오른쪽에 진행률 막대. 내용 규칙은 references/research.md -->
 <style>
 /* --tab-bar: tab 막대의 실제 높이. 이름이 줄바꿈되면 커진다. assets/tabs.html이 재서 넣는다 */
 .rs { --tab-h: 3.25rem; --tab-bar: var(--tab-h); --col: 56rem; max-width: calc(var(--rail) + var(--rail-gap) + var(--col)); margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -22,6 +22,7 @@
 .rs-toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.125rem; }
 .rs-toc a { display: block; padding: 0.375rem 0.625rem; border-radius: 6px; color: var(--text-2); text-decoration: none; font-size: var(--size-small); line-height: var(--lh-dense); }
 .rs-toc a[aria-current="true"] { background: var(--surface-2); color: var(--text); font-weight: 700; }
+.rs-toc .rs-logo { margin: 0 0 1.75rem 0.625rem; padding: 0; border-radius: 0; color: var(--text); }  /* 목차 글자와 왼쪽 끝을 맞춘다. 둘레 여백은 로고 높이의 절반 이상 */
 
 /* 패널: 안의 블록은 모두 같은 너비. 요소마다 다른 max-width를 두지 않는다 */
 .rs-panel { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
@@ -62,12 +63,31 @@
 .rs-fig.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .rs-appendix summary { cursor: pointer; font-weight: 700; padding-block: 0.25rem; }
 
-/* Overview 카드: 연구 이름을 누르면 그 tab으로 간다 */
+/* Overview 카드: 왼쪽은 연구 소개(이름을 누르면 그 tab으로 간다), 오른쪽은 진행률 */
 .rs-cards { display: flex; flex-direction: column; gap: 1rem; }
-.rs-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.rs-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 2rem; align-items: center; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.rs-card .card-main { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.rs-card .card-main p { margin: 0; }
 .rs-card h3 { font-size: var(--size-h3); }
 .rs-card h3 a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); }
 .rs-card .stage { font-size: var(--size-small); line-height: var(--lh-dense); color: var(--text-2); }
+.rs-card .key { font-size: var(--size-small); line-height: var(--lh-dense); }
+
+/* 진행률: --phases(단계 비중) 하나로 막대 눈금과 단계 이름 칸을 함께 나눈다. 칸은 minmax(0, Nfr)로 적어
+   글자 길이·여백·눈금 선이 칸 폭을 바꾸지 않게 한다. 막대는 잉크색, 퍼플은 쓰지 않는다 */
+.prog { min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.prog .top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; font-size: var(--size-label); line-height: var(--lh-dense); color: var(--text-2); }
+.prog .now { color: var(--text); font-weight: 700; }
+.prog .pct { font-family: var(--font-mono); font-size: 1.625rem; font-weight: 500; line-height: var(--lh-heading); letter-spacing: 0; color: var(--text); }
+.prog .bar { position: relative; height: 0.625rem; background: var(--line); border-radius: 999px; overflow: hidden; }
+.prog .fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--text); }
+.prog .segs { position: absolute; inset: 0; display: grid; grid-template-columns: var(--phases); }
+.prog .segs i + i { border-left: 2px solid var(--surface); }  /* 단계 경계 눈금. 카드 바탕색으로 막대를 끊는다 */
+.prog .phases { display: grid; grid-template-columns: var(--phases); font-size: var(--size-label); line-height: var(--lh-dense); color: var(--text-2); text-align: center; }
+.prog .phases span { padding: 0 2px; min-width: 0; overflow-wrap: anywhere; }
+.prog .phases .done { color: var(--text); }
+.prog .phases .cur { color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; }
+.prog .basis { margin: 0; font-size: var(--size-label); line-height: var(--lh-dense); color: var(--text-2); }
 
 .rs-bsl { display: flex; flex-direction: column; gap: 0.75rem; }
 .rs-bsl h4 { font-family: var(--font-mono); font-size: var(--size-label); letter-spacing: 0; color: var(--text-2); }
@@ -78,6 +98,10 @@
   .rs-toc { position: static; max-height: none; margin-bottom: 1.5rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 8px; }
   .rs-toc ol { flex-direction: row; flex-wrap: wrap; }
   .rs-story li { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+  .rs-toc .rs-logo { width: 6.5rem; margin-bottom: 1rem; }
+}
+@media (max-width: 860px) {
+  .rs-card { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 
@@ -97,6 +121,7 @@
 
   <div class="rs-body">
     <nav class="rs-toc" aria-label="목차">
+      <a class="logo rs-logo" href="#overview">{{로고}}</a>
       <p class="rs-toc-title" data-toc-title>목차</p>
       <ol data-toc>
         <li><a href="#overview">Overview</a></li>
@@ -106,21 +131,45 @@
     </nav>
 
     <main>
-      <!-- Overview: 연구마다 카드 하나(이름 → tab, 한 줄 정의, Unique insight, 단계), 그 아래 Timeline -->
+      <!-- Overview: 연구마다 카드 하나(이름 → tab, 한 줄 정의, Unique insight, 진행률), 그 아래 Timeline -->
       <section id="overview" class="rs-panel" role="tabpanel" aria-labelledby="tab-overview" data-title="Overview">
         <h3 id="overview-summary">Summary</h3>
         <div class="rs-cards">
           <article class="rs-card">
-            <h3><a href="#study-a">{{연구 A}}</a></h3>
-            <p class="stage">{{투고처 · 마감 또는 결과 발표일 · 현재 단계}}</p>
-            <p>{{한 줄 정의: 무엇을 하는 연구인가}}</p>
-            <p><b>Unique insight</b> {{가장 중요한 발견 한두 문장과 수치. 분석 종류(registered, post hoc, exploratory) 표시}}</p>
+            <div class="card-main">
+              <h3><a href="#study-a">{{연구 A}}</a></h3>
+              <p class="stage">{{투고처 · 마감 또는 결과 발표일}}</p>
+              <p>{{한 줄 정의: 무엇을 하는 연구인가}}</p>
+              <p class="key"><b>Unique insight</b> {{가장 중요한 발견 한두 문장과 수치. 분석 종류(registered, post hoc, exploratory) 표시}}</p>
+            </div>
+            <!-- 진행률: 단계 비중의 합은 100. 퍼센트는 끝난 단계 비중의 합 + 지금 단계에서 끝낸 몫.
+                 단계 수를 바꾸면 segs의 i 개수와 phases의 span 개수를 함께 맞춘다 -->
+            <div class="prog" style="--phases: {{단계 비중. 칸마다 minmax(0, Nfr). 예: minmax(0, 15fr) minmax(0, 25fr) minmax(0, 20fr) minmax(0, 30fr) minmax(0, 10fr)}}">
+              <div class="top"><span>현재 <span class="now">{{지금 단계}}</span></span><span class="pct">{{진행률}}%</span></div>
+              <div class="bar" role="progressbar" aria-label="{{연구 A}} 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{진행률}}">
+                <div class="fill" style="width: {{진행률}}%"></div>
+                <div class="segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="phases"><span class="done">{{설계·등록}}</span><span class="done">{{수집}}</span><span class="done">{{분석}}</span><span class="cur">{{원고}}</span><span>{{제출}}</span></div>
+              <p class="basis">{{진행률을 정한 근거 한 줄. 예: 결과 분석 완료, 본문 8쪽으로 원고 압축 중}}</p>
+            </div>
           </article>
           <article class="rs-card">
-            <h3><a href="#study-b">{{연구 B}}</a></h3>
-            <p class="stage">{{투고처 · 단계}}</p>
-            <p>{{한 줄 정의}}</p>
-            <p><b>Unique insight</b> {{발견과 수치}}</p>
+            <div class="card-main">
+              <h3><a href="#study-b">{{연구 B}}</a></h3>
+              <p class="stage">{{투고처 · 마감}}</p>
+              <p>{{한 줄 정의}}</p>
+              <p class="key"><b>Unique insight</b> {{발견과 수치}}</p>
+            </div>
+            <div class="prog" style="--phases: {{단계 비중. 칸마다 minmax(0, Nfr)}}">
+              <div class="top"><span>현재 <span class="now">{{지금 단계}}</span></span><span class="pct">{{진행률}}%</span></div>
+              <div class="bar" role="progressbar" aria-label="{{연구 B}} 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{진행률}}">
+                <div class="fill" style="width: {{진행률}}%"></div>
+                <div class="segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="phases"><span class="done">{{단계}}</span><span class="done">{{단계}}</span><span class="cur">{{단계}}</span><span>{{단계}}</span><span>{{단계}}</span></div>
+              <p class="basis">{{진행률을 정한 근거 한 줄}}</p>
+            </div>
           </article>
         </div>
         <h3 id="overview-timeline">Timeline</h3>

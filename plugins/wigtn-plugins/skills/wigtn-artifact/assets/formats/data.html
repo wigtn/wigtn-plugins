@@ -1,4 +1,4 @@
-<!-- 수치 소개서: 왼쪽 1단 목차(핵심 요약 + 장) 아래에 접어 둔 자료 목록. 퍼플의 역할은 현재 위치 -->
+<!-- 수치 소개서: 왼쪽 1단 목차(핵심 요약 + 장) 아래에 접어 둔 자료 목록, 목차 맨 위에 로고. 퍼플의 역할은 현재 위치 -->
 <style>
 .claim { max-width: var(--measure); margin: 0; font-size: 1.3125rem; font-weight: 700; line-height: 1.7; }
 .exhibit { margin: 0; display: flex; flex-direction: column; gap: 1rem; scroll-margin-top: 5rem; }
@@ -12,6 +12,7 @@
 </style>
 <div class="shell">
   <nav class="rail" data-nav aria-label="목차">
+    <div class="logo rail-logo">{{로고}}</div>
     <div class="rail-bar"><i data-progress></i></div>
     <ol>
       <li><a href="#summary"><span class="n">00</span>핵심 요약</a></li>
@@ -29,6 +30,7 @@
 
   <main class="page">
     <header class="lead">
+      <div class="logo lead-logo">{{로고}}</div>
       <div class="prose">
         <span class="label">{{구분}}</span>
         <h1>{{제목}}</h1>
