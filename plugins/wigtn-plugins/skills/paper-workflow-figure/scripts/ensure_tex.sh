@@ -10,8 +10,17 @@ INSTALL=0
 [ "${1:-}" = "--install" ] && INSTALL=1
 
 # macOS BasicTeX / MacTeX는 /Library/TeX/texbin에 깔린다. PATH에 없을 수 있다.
-[ -d /Library/TeX/texbin ] && PATH="/Library/TeX/texbin:$PATH"
-export PATH
+# figkit.py와 같은 규칙: PATH에 없을 때만 맨 앞에 넣고, 이미 있으면 순서를 건드리지 않는다.
+# 그래야 검사와 그림 생성이 같은 pdflatex를 쓴다.
+add_texbin() {
+  [ -d /Library/TeX/texbin ] || return 0
+  case ":$PATH:" in
+    *":/Library/TeX/texbin:"*) ;;
+    *) PATH="/Library/TeX/texbin:$PATH" ;;
+  esac
+  export PATH
+}
+add_texbin
 
 PKGS=(standalone.cls xkeyval.sty tikz.sty times.sty mathptmx.sty helvet.sty rsfs10.tfm phvr8t.tfm ptmr8t.tfm psyr.tfm)
 TLMGR_PKGS=(standalone xkeyval pgf psnfss helvetic times rsfs symbol)
@@ -82,7 +91,7 @@ while IFS= read -r cmd; do
   fi
   echo "+ $cmd"
   bash -c "$cmd" </dev/null || echo "  실패: $cmd"
-  [ -d /Library/TeX/texbin ] && PATH="/Library/TeX/texbin:$PATH"
+  add_texbin
 done < <(commands)
 
 check

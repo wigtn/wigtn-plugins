@@ -64,8 +64,9 @@ def load_theme(name_or_path: str) -> dict:
         fail(f"테마 {p.name}에 색이 빠졌습니다: {', '.join(sorted(missing))}")
     # Optional colors fall back to a required one, so check and build read the same palette.
     theme["colors"].setdefault("accent_deep", theme["colors"]["accent"])
-    # A theme file's own "frame" key is ignored: the slide frame comes only from a template (resolve).
+    # A theme file's own "frame" or "_frame" key is ignored: the slide frame comes only from a template (resolve).
     theme.pop("frame", None)
+    theme.pop("_frame", None)
     theme["_path"] = p
     return theme
 

@@ -21,7 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PREAMBLE = os.path.join(HERE, "..", "assets", "preamble.tex")
 
 # macOS BasicTeX / MacTeX install into /Library/TeX/texbin, which may be missing from PATH.
-# ensure_tex.sh adds it the same way, so a passing check means the build finds the same tools.
+# Same rule as ensure_tex.sh (add_texbin): prepend only when absent, never reorder an existing entry,
+# so a passing check means the build runs the same pdflatex.
 TEXBIN = "/Library/TeX/texbin"
 if os.path.isdir(TEXBIN) and TEXBIN not in os.environ.get("PATH", "").split(os.pathsep):
     os.environ["PATH"] = TEXBIN + os.pathsep + os.environ.get("PATH", "")
