@@ -13,9 +13,9 @@
 로고 파일은 팀 전용이라 공개 저장소에 없다. --logo, 환경 변수 WIGTN_LOGO,
 ../wigtn-ppt/assets/logo/WIGTN_LOGO_NAVY.png, 소스 저장소의 docs/images/WIGTN_LOGO_NAVY.png 순서로
 찾는다. 찾으면 투명한 여백을 잘라 폭 480px로 줄여 <작업 폴더>/brand/wigtn-logo.png 에 둔다.
-찾지 못하면 wigtn-ppt/references/brand.md의 CSS 워드마크를 넣는다. brand/wigtn-logo.png가 이미 있으면
-덮어쓰지 않는다. --logo나 WIGTN_LOGO로 준 파일을 온전한 PNG로 만들 수 없으면 멈춘다. 자동으로 찾은
-파일이면 워드마크로 넘어간다.
+찾지 못하면 wigtn-ppt/references/brand.md의 CSS 워드마크를 넣는다. 로고는 ImageMagick(magick)으로 다듬고
+magick이 경고 없이 끝까지 읽은 PNG만 넣는다. brand/wigtn-logo.png가 이미 있으면 덮어쓰지 않는다. 온전하면
+그대로 쓴다. --logo나 WIGTN_LOGO로 준 파일을 쓸 수 없으면 멈춘다. 자동으로 찾은 파일이면 워드마크로 넘어간다.
 
 --standalone 은 브라우저로 바로 여는 온전한 HTML 문서를 만든다(wigtn-html 스킬). 게시용 조각에는
 없는 <!doctype>, <head>, <body>와 기본 리셋이 들어간다. 이 파일은 아티팩트로 게시하지 않는다.
@@ -28,8 +28,8 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
-import zlib
 
 SKILL = pathlib.Path(__file__).resolve().parent.parent
 FORMATS = {
@@ -50,7 +50,6 @@ FONT_URLS = [
 LOGO_NAME = "WIGTN_LOGO_NAVY.png"  # 밝은 바탕용 풀 워드마크. 테마가 light 하나라 이것만 쓴다
 LOGO_OUT = "brand/wigtn-logo.png"
 LOGO_WIDTH = 480
-PNG_SIG = b"\x89PNG\r\n\x1a\n"
 LOGO_IMG = '<img src="brand/wigtn-logo.png" alt="WIGTN">'
 WORDMARK = ('<span class="wigtn-wordmark" role="img" aria-label="WIGTN">WIGT<span class="wigtn-n">n</span>'
             '<span class="wigtn-dot"></span></span>')
@@ -114,109 +113,72 @@ def find_logo(given):
     return next(((p, False) for p in found if p.is_file()), (None, False))
 
 
-def png_ok(path):
-    """표준 라이브러리만으로 온전한 PNG인지 본다: 서명, 첫 chunk IHDR, chunk마다 CRC, IDAT 압축 해제, 끝의 IEND."""
-    try:
-        data = pathlib.Path(path).read_bytes()
-    except OSError:
+def valid_png(path, magick):
+    """ImageMagick이 경고 없이 끝까지 읽은 PNG만 온전하다고 본다. magick이 없으면 판단하지 않고 False다.
+    Pillow는 쓰지 않는다. 서명·CRC가 맞고 픽셀 행만 모자란 PNG를 오류 없이 읽어 버린다."""
+    if not magick:
         return False
-    if not data.startswith(PNG_SIG):
-        return False
-    pos, idat = len(PNG_SIG), []
-    while pos + 12 <= len(data):
-        size = int.from_bytes(data[pos:pos + 4], "big")
-        kind = data[pos + 4:pos + 8]
-        body = data[pos + 8:pos + 8 + size]
-        crc = data[pos + 8 + size:pos + 12 + size]
-        if len(body) != size or len(crc) != 4 or zlib.crc32(kind + body) != int.from_bytes(crc, "big"):
-            return False
-        if pos == len(PNG_SIG) and (kind != b"IHDR" or size != 13 or not int.from_bytes(body[:4], "big")
-                                    or not int.from_bytes(body[4:8], "big")):
-            return False
-        if kind == b"IDAT":
-            idat.append(body)
-        if kind == b"IEND":
-            try:
-                zlib.decompress(b"".join(idat))
-            except zlib.error:
-                return False
-            return bool(idat)
-        pos += 12 + size
-    return False
+    done = subprocess.run([magick, "identify", "-regard-warnings", "-format", "%m\n", str(path)], capture_output=True)
+    return done.returncode == 0 and done.stdout.decode(errors="replace").split() == ["PNG"]
 
 
-def place_logo(src, dest):
-    """여백을 잘라 폭 LOGO_WIDTH로 줄인 PNG를 dest에 쓴다. Pillow를 쓰고 없으면 magick을 쓴다. 둘 다 없으면
-    온전한 PNG일 때만 그대로 복사한다. 결과는 "trimmed", "copied", 쓸 수 없으면 None이고 그때 dest는 만들지 않는다."""
+def place_logo(src, dest, magick):
+    """첫 프레임의 여백을 잘라 폭 LOGO_WIDTH로 줄인 PNG를 dest에 쓴다. 성공하면 True.
+    임시 파일은 실행마다 고유한 이름으로 만든다. 실패하면 이 실행이 만든 파일과 폴더만 지운다."""
+    made_dir = not dest.parent.exists()
     dest.parent.mkdir(parents=True, exist_ok=True)
-    part = dest.with_name(dest.name + ".part")
-    status = None
+    fd, name = tempfile.mkstemp(dir=dest.parent, prefix=".wigtn-logo-", suffix=".part")
+    os.close(fd)
+    part = pathlib.Path(name)
     try:
-        try:
-            from PIL import Image
-        except ImportError:
-            Image = None
-        magick = shutil.which("magick")
-        if Image is not None:
-            try:
-                with Image.open(src) as im:
-                    im = im.convert("RGBA")  # 여기서 그림을 끝까지 읽는다. 손상된 파일은 여기서 실패한다
-                    box = im.getchannel("A").getbbox()
-                    if box:
-                        im = im.crop(box)
-                    if im.width > LOGO_WIDTH:
-                        im = im.resize((LOGO_WIDTH, round(im.height * LOGO_WIDTH / im.width)), Image.LANCZOS)
-                    im.save(part, format="PNG", optimize=True)
-                status = "trimmed"
-            except Exception as e:
-                print(f"  Pillow가 로고를 읽지 못함: {e}", file=sys.stderr)
-        elif magick:
-            done = subprocess.run([magick, str(src), "-trim", "+repage", "-resize", f"{LOGO_WIDTH}x>", f"PNG:{part}"],
-                                  capture_output=True)
-            if done.returncode == 0:
-                status = "trimmed"
-            else:
-                print(f"  magick이 로고를 읽지 못함: {done.stderr.decode(errors='replace').strip()[:200]}", file=sys.stderr)
-        elif png_ok(src):
-            shutil.copyfile(src, part)
-            status = "copied"
-        if status and png_ok(part):
-            os.replace(part, dest)
-            return status
-        return None
+        done = subprocess.run([magick, "-regard-warnings", f"{src}[0]", "-trim", "+repage",
+                               "-resize", f"{LOGO_WIDTH}x>", f"PNG:{part}"], capture_output=True)
+        if done.returncode != 0:
+            print(f"  magick이 로고를 읽지 못함: {done.stderr.decode(errors='replace').strip()[:200]}", file=sys.stderr)
+            return False
+        if not valid_png(part, magick):
+            return False
+        os.replace(part, dest)
+        os.chmod(dest, 0o644)  # mkstemp은 0600으로 만든다
+        return True
     finally:
         part.unlink(missing_ok=True)
-        try:
-            dest.parent.rmdir()  # 비어 있을 때만 지워진다
-        except OSError:
-            pass
+        if made_dir and not dest.exists():
+            try:
+                dest.parent.rmdir()
+            except OSError:
+                pass
 
 
 def use_logo(a, out):
     """{{로고}} 자리에 넣을 HTML과 게시할 로고 파일(없으면 None)."""
     dest = out / LOGO_OUT
-    src, explicit = find_logo(a.logo)
+    magick = shutil.which("magick")
     if dest.exists():
-        if explicit:
+        # 이미 있는 로고가 먼저다. 덮어쓰지 않는다
+        if a.logo:
             sys.exit(f"이미 있다: {dest}. 덮어쓰지 않는다. 다른 폴더를 주거나 그 파일을 지운 뒤 다시 실행한다.")
-        if png_ok(dest):
+        if valid_png(dest, magick):
             print(f"로고: 이미 있는 {dest}를 그대로 쓴다. 덮어쓰지 않았다.")
             return LOGO_IMG, dest
-        print(f"로고: {dest}가 이미 있지만 온전한 PNG가 아니다. 덮어쓰지 않고 워드마크(WIGTn.)를 넣었다.", file=sys.stderr)
+        why = "magick이 없어 확인하지 못했다" if not magick else "온전한 PNG가 아니다"
+        print(f"로고: {dest}가 이미 있지만 {why}. 덮어쓰지 않고 워드마크(WIGTn.)를 넣었다.", file=sys.stderr)
         return WORDMARK, None
+    src, explicit = find_logo(a.logo)
     if src is None:
         print("로고 파일을 찾지 못해 워드마크(WIGTn.)를 넣었다. 로고는 --logo나 WIGTN_LOGO로 줄 수 있다.")
         return WORDMARK, None
-    status = place_logo(src, dest)
-    if status is None:
-        if explicit:
-            sys.exit(f"로고를 PNG로 만들 수 없다: {src}. 온전한 PNG를 주거나 Pillow나 magick을 설치한다.")
-        print(f"로고 파일을 쓸 수 없어 워드마크(WIGTn.)를 넣었다: {src}", file=sys.stderr)
-        return WORDMARK, None
-    print(f"로고: {dest}")
-    if status == "copied":
-        print("  Pillow와 magick이 없어 여백을 자르지 않고 복사했다. 여백 없는 로고 파일로 바꿔 넣는다.", file=sys.stderr)
-    return LOGO_IMG, dest
+    if not magick:
+        problem = "ImageMagick(magick)이 없어 로고를 넣지 못한다"
+    elif not place_logo(src, dest, magick):
+        problem = "로고를 PNG로 읽거나 다듬지 못했다"
+    else:
+        print(f"로고: {dest}")
+        return LOGO_IMG, dest
+    if explicit:
+        sys.exit(f"{problem}: {src}. 온전한 그림 파일을 주거나 ImageMagick을 설치한다.")
+    print(f"{problem}. 워드마크(WIGTn.)를 넣었다: {src}", file=sys.stderr)
+    return WORDMARK, None
 
 
 def main():

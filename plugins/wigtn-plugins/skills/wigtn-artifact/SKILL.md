@@ -96,15 +96,15 @@ WIGTN의 시그니처는 워드마크 `wigtn.` 끝의 퍼플 마침표 하나다
 
 - 로고 파일은 팀 전용이라 공개 저장소에 없다. `scripts/start.py`가 `--logo`로 준 경로, 환경 변수
   `WIGTN_LOGO`, `../wigtn-ppt/assets/logo/WIGTN_LOGO_NAVY.png`, 소스 저장소의
-  `docs/images/WIGTN_LOGO_NAVY.png` 순서로 찾는다. 찾으면 투명한 여백을 잘라 폭 480px로 줄인 뒤
+  `docs/images/WIGTN_LOGO_NAVY.png` 순서로 찾는다. 찾으면 ImageMagick(`magick`)으로 투명한 여백을 잘라 폭 480px로 줄인 뒤
   `brand/wigtn-logo.png`에 두고 게시할 `files` 줄에도 넣는다.
 - 찾지 못하면 `../wigtn-ppt/references/brand.md`의 CSS 워드마크(`WIGTn.`)를 넣는다. 오류 없이
   넘어가므로 게시한 뒤 로고가 그림으로 나왔는지 본다.
+- 로고는 `magick`이 경고 없이 끝까지 읽은 PNG만 넣는다. Pillow는 픽셀 행이 모자란 PNG도 오류 없이
+  읽기 때문에 판정에 쓰지 않는다. `magick`이 없으면 로고 파일을 넣지 않는다.
 - 작업 폴더에 `brand/wigtn-logo.png`가 이미 있으면 덮어쓰지 않는다. 온전한 PNG면 그대로 쓴다.
-  아니면 워드마크를 넣는다. 이때 `--logo`를 주면 멈춘다.
-- `--logo`나 `WIGTN_LOGO`로 준 파일을 온전한 PNG로 만들 수 없으면 멈춘다. 자동으로 찾은 파일이면
-  워드마크로 넘어간다. Pillow와 magick이 모두 없으면 PNG 구조(서명, chunk CRC, 압축)를 확인한
-  파일만 여백을 자르지 않고 복사한다.
+  아니면 워드마크를 넣는다. 이때 `--logo`를 주면 멈춘다. `WIGTN_LOGO`만 있으면 이미 있는 로고를 먼저 쓴다.
+- `--logo`나 `WIGTN_LOGO`로 준 파일을 쓸 수 없으면 멈춘다. 자동으로 찾은 파일이면 워드마크로 넘어간다.
 - 원본 비율을 지키고 색, 그림자, 회전을 더하지 않는다. 로고 안에 퍼플 점이 있으니 옆에 점을
   또 찍지 않는다.
 
