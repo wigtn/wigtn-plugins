@@ -73,7 +73,8 @@
 .rs-card .stage { font-size: var(--size-small); line-height: var(--lh-dense); color: var(--text-2); }
 .rs-card .key { font-size: var(--size-small); line-height: var(--lh-dense); }
 
-/* 진행률: --phases(단계 비중) 하나로 막대 눈금과 단계 이름 칸을 함께 나눈다. 막대는 잉크색, 퍼플은 쓰지 않는다 */
+/* 진행률: --phases(단계 비중) 하나로 막대 눈금과 단계 이름 칸을 함께 나눈다. 칸은 minmax(0, Nfr)로 적어
+   글자 길이·여백·눈금 선이 칸 폭을 바꾸지 않게 한다. 막대는 잉크색, 퍼플은 쓰지 않는다 */
 .prog { min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .prog .top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; font-size: var(--size-label); line-height: var(--lh-dense); color: var(--text-2); }
 .prog .now { color: var(--text); font-weight: 700; }
@@ -143,7 +144,7 @@
             </div>
             <!-- 진행률: 단계 비중의 합은 100. 퍼센트는 끝난 단계 비중의 합 + 지금 단계에서 끝낸 몫.
                  단계 수를 바꾸면 segs의 i 개수와 phases의 span 개수를 함께 맞춘다 -->
-            <div class="prog" style="--phases: {{단계 비중. 예: 15fr 25fr 20fr 30fr 10fr}}">
+            <div class="prog" style="--phases: {{단계 비중. 칸마다 minmax(0, Nfr). 예: minmax(0, 15fr) minmax(0, 25fr) minmax(0, 20fr) minmax(0, 30fr) minmax(0, 10fr)}}">
               <div class="top"><span>현재 <span class="now">{{지금 단계}}</span></span><span class="pct">{{진행률}}%</span></div>
               <div class="bar" role="progressbar" aria-label="{{연구 A}} 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{진행률}}">
                 <div class="fill" style="width: {{진행률}}%"></div>
@@ -160,7 +161,7 @@
               <p>{{한 줄 정의}}</p>
               <p class="key"><b>Unique insight</b> {{발견과 수치}}</p>
             </div>
-            <div class="prog" style="--phases: {{단계 비중}}">
+            <div class="prog" style="--phases: {{단계 비중. 칸마다 minmax(0, Nfr)}}">
               <div class="top"><span>현재 <span class="now">{{지금 단계}}</span></span><span class="pct">{{진행률}}%</span></div>
               <div class="bar" role="progressbar" aria-label="{{연구 B}} 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{진행률}}">
                 <div class="fill" style="width: {{진행률}}%"></div>
