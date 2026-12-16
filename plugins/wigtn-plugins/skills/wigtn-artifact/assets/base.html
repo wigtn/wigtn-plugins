@@ -25,6 +25,7 @@
   --accent: #9B51E0;        /* 점·굵은 선·면 */
   --accent-text: #6B2EAA;   /* 글자 크기의 퍼플(링크·라벨). 대비 확보용 */
   --accent-wash: #F4F2F8;   /* 강조 블록 바탕 */
+  --point: #7B3FD1;         /* 긴 안내서의 포인트 글자(.pt). 흰 바탕 대비 6.1:1. 바탕을 바꾸면 값도 바꾼다 */
   /* 상태색: 포인트 컬러와 따로 둔다. 진한 값은 글자·선, 옅은 값은 면 */
   --ok: #1F7A4D;   --ok-wash: #E8F4EE;
   --warn: #8A5A00; --warn-wash: #FBF1DC;
@@ -125,6 +126,18 @@ h3 { font-size: var(--size-h3); font-weight: 500; }
 a { color: var(--accent-text); text-underline-offset: 0.25em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .dot { display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--accent); }
+/* 포인트 글자: 긴 안내서에서 장마다 한두 곳만. 연구 보고서에는 쓰지 않는다 */
+.pt { color: var(--point); font-weight: 700; }
+
+/* 로고: 왼쪽 목차 맨 위. scripts/start.py가 팀 로고 파일을 brand/에 둔다. 없으면 워드마크를 넣는다.
+   원본 비율 그대로 쓰고 색·그림자를 더하지 않는다. 퍼플 점은 로고에 이미 있다 */
+.logo { display: block; width: 7.5rem; color: var(--text); text-decoration: none; }
+.logo img { display: block; width: 100%; height: auto; }
+.wigtn-wordmark { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; line-height: var(--lh-heading); letter-spacing: 0; white-space: nowrap; }
+.wigtn-n { font-size: 1.44em; }  /* n을 대문자 높이까지 키운다(Space Grotesk 대문자/소문자 높이 비) */
+.wigtn-dot { display: inline-block; width: 0.16em; height: 0.16em; margin-left: 0.13em; border-radius: 50%; background: var(--accent); vertical-align: -0.04em; }
+.rail-logo { padding: 0 0.625rem 0.75rem; }
+.lead-logo { display: none; }  /* 좁은 화면에서 목차가 띠가 되면 로고는 머리로 옮긴다 */
 
 /* 넓은 블록: 자기 안에서만 가로로 넘친다 */
 .scroll-x { overflow-x: auto; }
@@ -213,6 +226,7 @@ pre { margin: 0; padding: 1.25rem 1.5rem; background: var(--surface); border: 1p
   .rail > div { display: flex; }
   .rail ol { flex-direction: row; }
   .rail a { white-space: nowrap; }
-  .rail-bar, .rail-group, .rail details { display: none; }
+  .rail-bar, .rail-group, .rail details, .rail .rail-logo { display: none; }  /* .rail > div보다 우선해야 한다 */
+  .lead-logo { display: block; width: 6.5rem; }
 }
 </style>

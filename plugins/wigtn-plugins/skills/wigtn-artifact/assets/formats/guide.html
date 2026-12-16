@@ -1,6 +1,8 @@
-<!-- 긴 안내서: 왼쪽 2단 목차(묶음 이름 + 번호 붙은 장)와 읽은 정도 막대. 퍼플의 역할은 현재 위치 -->
+<!-- 긴 안내서: 왼쪽 2단 목차(묶음 이름 + 번호 붙은 장)와 읽은 정도 막대, 목차 맨 위에 로고.
+     퍼플의 역할은 현재 위치. 본문에는 장마다 한두 곳만 포인트 글자(<b class="pt">)를 둔다 -->
 <div class="shell">
   <nav class="rail" data-nav aria-label="목차">
+    <div class="logo rail-logo">{{로고}}</div>
     <div class="rail-bar"><i data-progress></i></div>
     <div>
       <div class="rail-group">{{묶음 이름 1}}</div>
@@ -17,6 +19,7 @@
 
   <main class="page">
     <header class="lead">
+      <div class="logo lead-logo">{{로고}}</div>
       <div class="prose">
         <span class="label">{{구분}}</span>
         <h1>{{제목}}</h1>
@@ -34,7 +37,7 @@
       <div class="ch-head"><span class="ch-num">01</span><h2>{{장 제목}}</h2></div>
       <p class="ch-intro">{{이 장이 답하는 것 한두 문장}}</p>
       <div class="prose">
-        <p>{{본문}}</p>
+        <p>{{본문. 꼭 기억할 한 구절은 <b class="pt">이렇게</b> 칠한다}}</p>
         <h3>{{절 제목}}</h3>
         <p>{{본문}}</p>
       </div>
