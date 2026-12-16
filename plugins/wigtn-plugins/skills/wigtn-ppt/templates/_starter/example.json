@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "template": ".",
+    "type": "briefing",
+    "title": "덱 제목",
+    "subtitle": "부제",
+    "thesis": "덱 전체가 모이는 한 문장 주장",
+    "audience": "누가 듣는가",
+    "minutes": 5,
+    "speaker": "발표자 이름",
+    "affiliation": "소속",
+    "date": "20XX.XX"
+  },
+  "slides": [
+    {"id": "cover", "role": "cover"},
+    {
+      "id": "bluf", "role": "conclusion", "layout": "statement",
+      "text": "결론 한 문장을 ==강조==와 함께 씁니다",
+      "sub": "결정할 것이나 다음 할 일을 한 줄로 씁니다"
+    },
+    {
+      "id": "point", "role": "evidence", "layout": "cards",
+      "eyebrow": "갈래 이름",
+      "answers": "앞 장에서 생긴 질문",
+      "title": "주장형 제목은 명사형으로 끝",
+      "lead": "부제는 보고체 문장으로 씁니다",
+      "items": [
+        {"num": "1", "head": "근거 하나", "text": "짧은 설명"},
+        {"num": "2", "head": "근거 둘", "text": "짧은 설명"}
+      ],
+      "takeaway": "이 장에서 가져갈 한 줄"
+    },
+    {
+      "id": "ask", "role": "ask", "layout": "cards",
+      "eyebrow": "다음 할 일",
+      "answers": "그래서 무엇을 하나?",
+      "title": "정해 주셔야 할 것",
+      "lead": "정해지면 무엇이 언제 시작되는지 씁니다",
+      "items": [
+        {"num": "결정 1", "head": "정할 것", "text": "선택지와 권고"},
+        {"num": "결정 2", "head": "정할 것", "text": "선택지와 권고"}
+      ],
+      "takeaway": "결정 뒤 바로 시작할 일"
+    }
+  ]
+}

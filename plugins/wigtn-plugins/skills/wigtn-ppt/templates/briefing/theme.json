@@ -1,0 +1,21 @@
+{
+  "name": "briefing",
+  "label": "브리핑: 잉크 네이비 글자, 파랑 강조 하나, 흰 바탕",
+  "colors": {
+    "bg": "#FFFFFF",
+    "surface": "#F4F6FA",
+    "surface2": "#EAEFF7",
+    "text": "#141A2A",
+    "text2": "#4A5468",
+    "muted": "#8A93A6",
+    "line": "#DDE2EB",
+    "accent": "#2F5BD8",
+    "accent_deep": "#1D3E9E",
+    "risk": "#D2452F",
+    "chart_base": "#C7CEDA",
+    "on_accent": "#FFFFFF"
+  },
+  "fonts": {"family": "Pretendard"},
+  "logo": null,
+  "signature": null
+}

@@ -1,0 +1,19 @@
+{
+  "name": "my-template",
+  "label": "한 줄 설명: 어떤 자리, 어떤 청중에게 쓰는 덱인가",
+  "type": "briefing",
+  "theme": "theme.json",
+  "frame": {"eyebrow": true, "takeaway": true, "status": false},
+  "require": ["takeaway"],
+  "layouts": ["statement", "cards", "chart", "compare", "steps"],
+  "tone": "noun-ending",
+  "figures": "architecture-diagram",
+  "skeleton": [
+    {"role": "cover"},
+    {"role": "conclusion", "layout": "statement", "note": "이 장의 역할"},
+    {"role": "evidence", "layout": "chart", "note": "이 장의 역할"},
+    {"role": "ask", "layout": "cards", "note": "이 장의 역할"}
+  ],
+  "example": "example.json",
+  "rules": "README.md"
+}

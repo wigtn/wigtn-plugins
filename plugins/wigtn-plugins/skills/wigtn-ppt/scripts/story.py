@@ -41,6 +41,10 @@ SPACING = [
     (re.compile(r"  +"), "연속 공백"),
 ]
 NUMBER = re.compile(r"\d")
+# A short line that ends like a sentence ("~했다.", "~이다") instead of a noun phrase.
+SENTENCE_END = re.compile(r"(?:[았었였했됐겠갔왔졌]다|[이한된있없진]다|니다|해요|어요|아요)\.?$")
+TEMPLATE_FIELD = {"takeaway": "장 아래 ☞ 한 줄 결론", "eyebrow": "제목 위 작은 머리말", "status": "출처 줄 끝의 상태 단서",
+                  "source": "출처", "lead": "부제"}
 
 
 def slide_texts(s: dict) -> list[tuple[str, str]]:
@@ -271,6 +275,29 @@ def check(deck: dict, measure, stage: str = "build") -> tuple[list[str], list[st
                 if m:
                     e(i, f"{path}: {why} — …{txt[max(0, m.start() - 8): m.end() + 8]}…")
 
+    # Template: fields its frame requires, layouts it allows, the tone of short lines.
+    tpl = deck.get("_template") or {}
+    if tpl:
+        name = tpl.get("name", "template")
+        require = tpl.get("require") or []
+        allowed = set(tpl.get("layouts") or [])
+        for i, s in enumerate(slides):
+            if s.get("role") in STRUCTURAL or s.get("role") in ("cover", "conclusion"):
+                continue
+            for fld in require:
+                if not s.get(fld):
+                    e(i, f"템플릿 {name}: {fld}가 없습니다 ({TEMPLATE_FIELD.get(fld, fld)})")
+            if allowed and s.get("layout") and s["layout"] not in allowed:
+                w(i, f"템플릿 {name}: layout {s['layout']!r}는 이 템플릿이 권하는 배치가 아닙니다 ({', '.join(sorted(allowed))})")
+        if tpl.get("tone") == "noun-ending":
+            for i, s in enumerate(slides):
+                heads = [("items[].head", k.get("head")) for k in s.get("items") or [] if isinstance(k, dict)]
+                heads += [("columns[].head", c.get("head")) for c in s.get("columns") or [] if isinstance(c, dict)]
+                for fld, raw in [(f, s.get(f)) for f in ("title", "takeaway", "eyebrow")] + heads:
+                    v = plain(str(raw or "")).strip()
+                    if v and SENTENCE_END.search(v):
+                        w(i, f"템플릿 {name}: {fld}는 명사형으로 끝냅니다(개조식) — …{v[-12:]}")
+
     # Rhythm: the same layout more than three slides in a row flattens the talk.
     run, prev = 0, None
     for i, s in enumerate(slides):
@@ -305,7 +332,9 @@ def outline(deck: dict) -> str:
     ]
     if stages:
         lines.append(f"- 지도: {' → '.join(stages.values())}")
-    lines += ["", "| 장 | 구간 | 역할 | 이어받는 질문 | 제목 | 부제 | 근거·숫자 | 출처 |", "|---|---|---|---|---|---|---|---|"]
+    tk = bool(((deck.get("_template") or {}).get("frame") or {}).get("takeaway"))
+    head = "| 장 | 구간 | 역할 | 이어받는 질문 | 제목 | 부제 | 근거·숫자 |" + (" ☞ 결론 |" if tk else "") + " 출처 |"
+    lines += ["", head, "|---" * (9 if tk else 8) + "|"]
     current = ""
     for i, s in enumerate(deck.get("slides") or []):
         if s.get("role") == "section":
@@ -328,5 +357,6 @@ def outline(deck: dict) -> str:
             mark.append("회수:" + ",".join(s["payoff"]))
         role = s.get("role", "") + (f" ({'; '.join(mark)})" if mark else "")
         lines.append(f"| {i + 1} | {cell(current)} | {cell(role)} | {cell(s.get('answers'))} | {cell(s.get('title'))} | "
-                     f"{cell(s.get('lead'))} | {cell(' · '.join(ev))} | {cell(s.get('source'))[:40]} |")
+                     f"{cell(s.get('lead'))} | {cell(' · '.join(ev))} |" + (f" {cell(s.get('takeaway'))} |" if tk else "")
+                     + f" {cell(s.get('source'))[:40]} |")
     return "\n".join(lines)

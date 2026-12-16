@@ -6,10 +6,12 @@ description: >-
   고정된 16가지 레이아웃으로 배치한다. 검사기가 주제형 제목, 출처 없는 숫자, 반론 없는 제안, 넘치는 글자,
   한글 띄어쓰기 오류를 빌드 전에 막는다. 글자는 실제 텍스트, 차트는 기본 차트, 그림은 SVG까지 들어가
   PowerPoint에서 그대로 고칠 수 있다. 테마는 WIGTN Light/Dark가 기본이고 중립·외부 테마로 바꿀 수 있다.
+  덱 한 종류의 문법(장 틀·테마·뼈대·권장 배치·말투)을 템플릿으로 묶어 다시 쓴다. 내장 talk·briefing 템플릿이
+  있고, 레퍼런스 덱을 주면 그 문법을 뽑아 새 템플릿을 만든다.
   Triggers on: 'ppt 만들어줘', '발표자료', '발표 자료 만들어줘', '슬라이드 만들어줘', '브리핑 자료',
   '보고 자료', '컨퍼런스 발표', '사례 발표', '발표 준비', 'pptx', 'wigtn ppt', 'wigtn 발표자료', '위그튼 ppt',
   '회사 발표자료', 'presentation', 'slide deck'.
-allowed-tools: Read, Write, Edit, Bash, Glob, Grep
+allowed-tools: Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion, Skill
 ---
 
 # WIGTN PPT
@@ -35,6 +37,8 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 | [references/layout.md](references/layout.md) | 2단계. 격자, 헤더·꼬리 좌표, 글자 크기표, 레이아웃 16종, 색, 차트·그림 규칙 |
 | [references/deck-spec.md](references/deck-spec.md) | 1·2단계. deck.json 필드 |
 | [references/brand.md](references/brand.md) | WIGTN 테마를 쓸 때. 로고·퍼플 점 규칙 |
+| [references/templates.md](references/templates.md) | 0단계에서 템플릿을 고를 때, 레퍼런스 덱으로 새 템플릿을 만들 때 |
+| [references/figures.md](references/figures.md) | 2단계. 구조·흐름 그림 도구 확인·설치, 그리는 순서, 덱에 넣는 법 |
 | [references/design-guide.md](references/design-guide.md) | HTML로 낼 때만 |
 
 ## 실행
@@ -46,6 +50,7 @@ $DECK outline talk/deck.json           # 장별 표: 구간·역할·이어받�
 $DECK check   talk/deck.json           # 이야기 + 배치(넘침·겹침·글자 크기) 검사
 $DECK build   talk/deck.json -o talk/deck.pptx
 $DECK render  talk/deck.pptx           # → talk/deck-render/ 에 PDF, slide-NN.png, sheet-N.png
+$DECK templates                        # 내장 템플릿 목록 (check·build에 --template NAME|PATH)
 ```
 
 - `deck.sh`는 `uv`가 있으면 python-pptx·fonttools를 버전 고정으로 불러 쓴다. `uv`가 없으면 이미 설치된 python3를 쓴다.
@@ -60,17 +65,19 @@ $DECK render  talk/deck.pptx           # → talk/deck-render/ 에 PDF, slide-NN
 
 한 번에 묶어서 묻는다. 대화나 자료에서 이미 알 수 있는 것은 묻지 않는다.
 
-1. **유형과 시간**: 컨퍼런스 발표(`talk`) / 사례 발표, 프로덕션 경험(`case`) / 사내 공유(`share`) / 보고·브리핑(`briefing`), 몇 분
-2. **청중**: 누가 듣는가, 무엇을 이미 아는가
-3. **테마**: `wigtn-light`(밝은 발표장, 문서로 돌려 볼 때) / `wigtn-dark`(무대) / `neutral`(남의 행사, 브랜드 없이) / 테마 파일 경로
-4. **재료**: 직접 잰 결과·데이터·그림이 있는지, 꼭 넣을 숫자와 출처
+1. **템플릿**: `talk`(기본, 주장·근거 발표) / `briefing`(결론 먼저 보고: 머리말·주장 제목·☞ 결론·출처와 상태) / 템플릿 폴더 경로 / 레퍼런스 덱으로 새로 만들기. 사용자가 레퍼런스를 주면 [references/templates.md](references/templates.md) 순서로 템플릿부터 만든다
+2. **유형과 시간**: 컨퍼런스 발표(`talk`) / 사례 발표, 프로덕션 경험(`case`) / 사내 공유(`share`) / 보고·브리핑(`briefing`), 몇 분
+3. **청중**: 누가 듣는가, 무엇을 이미 아는가
+4. **테마**: 템플릿의 테마(기본) / `wigtn-light`(밝은 발표장, 문서로 돌려 볼 때) / `wigtn-dark`(무대) / `neutral`(남의 행사, 브랜드 없이) / 테마 파일 경로
+5. **재료**: 직접 잰 결과·데이터·그림이 있는지, 꼭 넣을 숫자와 출처
+6. **구조·흐름 그림 도구**: `architecture-diagram`(기본) / `paper-workflow-figure`(논문 Figure 1을 덱에 다시 쓸 때, pdflatex 필요) / 덱 안 도형으로 직접. 구조·흐름 그림이 없는 덱이면 묻지 않는다
 
 표지 정보(발표자·소속·행사·날짜)도 함께 받는다. 한 문장 주장은 묻기보다 재료를 읽고 먼저 제안해서 확인받는다.
 
 ### 1단계: 이야기 (deck.json의 뼈대)
 
-1. `references/storyline.md`를 읽는다.
-2. `meta`, `map.stages`, `terms`, 그리고 장마다 `role`·`title`·`lead`·`answers`·`source`·`tags`·`plant`/`payoff`·`notes`만 쓴다. layout과 그림은 아직 쓰지 않는다.
+1. `references/storyline.md`를 읽는다. 템플릿을 골랐으면 그 폴더의 `README.md`(규칙)와 `template.json`의 `skeleton`을 읽고, `example.json`을 복사해 시작한다. 내장 템플릿이면 `meta.template`을 그대로 두고, 경로 템플릿이면 `meta.template`을 그 템플릿 폴더 경로로 바꾼다.
+2. `meta`, `map.stages`, `terms`, 그리고 장마다 `role`·`title`·`lead`·`answers`·`source`·`tags`·`plant`/`payoff`·`notes`, 그리고 템플릿의 `require` 필드(briefing은 `takeaway`)와 `eyebrow`만 쓴다. layout과 그림은 아직 쓰지 않는다.
 3. `$DECK check deck.json --story`가 오류 0이 될 때까지 고친다.
 4. `$DECK outline deck.json` 표를 사용자에게 보여 주며 한 번 확인받는다. 같이 볼 것:
    - 제목 열만 읽으면 이야기가 되는가
@@ -85,7 +92,7 @@ $DECK render  talk/deck.pptx           # → talk/deck-render/ 에 PDF, slide-NN
 2. 장마다 `layout`을 고른다(layout.md 4절의 역할별 추천). 같은 layout이 네 장 넘게 이어지지 않게 섞는다.
 3. 그림을 준비한다.
    - 수치: `visual.kind: "chart"`에 데이터를 그대로 넣는다. 강조할 막대 하나만 `highlight`.
-   - 구조·흐름: `architecture-diagram` 스킬로 PNG를 만들어 `kind: "diagram"`으로 넣는다.
+   - 구조·흐름: 0단계에서 고른 도구로 PNG를 만들어 `kind: "diagram"`으로 넣는다. 도구 확인·설치와 순서는 [references/figures.md](references/figures.md). `paper-workflow-figure`를 고르면 그 스킬의 `scripts/ensure_tex.sh`가 통과해야 시작한다.
    - 비유 그림·아이콘: SVG를 직접 그려 `assets/`에 둔다. 색은 `{{accent}}`처럼 테마 이름으로 쓴다. viewBox는 칸 비율에 맞춘다(근거 장 왼쪽 칸은 508×330). 숫자는 넣지 않는다.
    - 아직 없는 그림: `kind: "placeholder"`로 자리만 잡고 배치를 먼저 본다.
 4. `$DECK check deck.json`이 오류 0이 될 때까지 고친다. 오류는 장 번호와 필드를 가리킨다.
@@ -151,9 +158,10 @@ $DECK render  talk/deck.pptx           # → talk/deck-render/ 에 PDF, slide-NN
 ```
 wigtn-ppt/
 ├── SKILL.md
-├── references/  storyline.md · layout.md · deck-spec.md · brand.md · design-guide.md(HTML)
+├── references/  storyline.md · layout.md · deck-spec.md · brand.md · templates.md · figures.md · design-guide.md(HTML)
 ├── scripts/     deck.sh(실행) · deck.py(CLI) · story.py(이야기 검사) · layout.py(격자·레이아웃)
 │                writer.py(pptx 작성) · fonts.py(글꼴·글자 폭)
+├── templates/   talk/ · briefing/ (template.json · README.md · example.json · theme.json) · _starter/(새 템플릿 시작 파일)
 ├── themes/      wigtn-light.json · wigtn-dark.json · neutral.json
 ├── examples/    talk.json · briefing.json · assets/search-flow.svg
 └── assets/logo/ README.md (PNG는 팀 로컬)
@@ -161,7 +169,7 @@ wigtn-ppt/
 
 ## 체크리스트
 
-- [ ] 0단계: 유형·시간·청중·테마·재료를 한 번에 확인
+- [ ] 0단계: 템플릿·유형·시간·청중·테마·재료·그림 도구를 한 번에 확인
 - [ ] 1단계: `check --story` 오류 0, `outline` 표를 사용자와 확인
 - [ ] 2단계: layout·그림 채움, `check` 오류 0
 - [ ] 3단계: build → render → sheet PNG를 눈으로 확인 → 고쳐서 다시
