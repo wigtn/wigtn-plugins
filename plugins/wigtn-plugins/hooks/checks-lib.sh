@@ -7,6 +7,21 @@
 # 감지 조건은 항상 두 개다 — (1) 설정 파일이 있고 (2) 러너 바이너리가 PATH에 있다.
 # (2)가 없으면 감지하지 않는다. 툴이 설치되지 않은 환경에서 커밋을 막지 않기 위함이다.
 
+# wigtn_exclude_dir
+# .wigtn/ 이 커밋에 섞이지 않게 info/exclude 에 한 번만 적는다 (tracked .gitignore 는 건드리지 않는다).
+# worktree 에서도 맞는 경로를 git 에게 묻는다. 실패해도 게이트를 막지 않는다.
+wigtn_exclude_dir() {
+  local f
+  f=$(git rev-parse --git-path info/exclude 2>/dev/null)
+  [ -n "$f" ] || return 0
+  grep -qxF '.wigtn/' "$f" 2>/dev/null && return 0
+  mkdir -p "$(dirname "$f")"
+  # 마지막 줄에 개행이 없으면 먼저 줄을 끝낸다. 그대로 덧붙이면 기존 패턴과 한 줄이 된다
+  if [ -s "$f" ] && [ -n "$(tail -c 1 "$f")" ]; then echo >> "$f"; fi
+  echo '.wigtn/' >> "$f"
+  return 0
+}
+
 # wigtn_detect_checks <repo_root>
 # 실행 가능한 검사 명령을 한 줄에 하나씩 stdout으로 출력한다. 없으면 아무것도 출력하지 않는다.
 wigtn_detect_checks() {

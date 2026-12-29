@@ -68,7 +68,7 @@ FR 의존성과 우선순위로 정하고 `docs/todo_plan/PLAN_{feature-name}.md
 - [ ] {결정 보류 항목 1}
 - [ ] {결정 보류 항목 2}
 
-**규칙**: `/implement`가 Step 6에서 사용자에게 함께 확인받는다.
+**규칙**: `/implement`가 Step 6에서 승인받기 전에 모두 묻고, 결정이나 보류를 이 목록에 적는다. 남은 질문이 없으면 "없음"이라고 쓴다.
 
 ## 8. Acceptance Mapping for /implement
 

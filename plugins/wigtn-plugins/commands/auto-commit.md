@@ -128,7 +128,7 @@ FAIL이거나 WARN이 남았으면 쓰지 않는다. 게이트를 피하려고 �
 # 롤업이 PASS로 확정된 경우에만 실행한다. 아티팩트는 git repo 루트(toplevel)에 둔다
 # — hook이 하위 디렉토리에서 커밋해도 동일 위치를 조회하도록(cwd 결합 방지).
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo .)
-EXCLUDE=$(git rev-parse --git-path info/exclude); grep -qxF '.wigtn/' "$EXCLUDE" 2>/dev/null || echo '.wigtn/' >> "$EXCLUDE"  # 커밋 혼입 방지. worktree 에서도 맞는 경로다
+bash -c '. "$1"; wigtn_exclude_dir' _ "${CLAUDE_PLUGIN_ROOT}/hooks/checks-lib.sh"  # .wigtn/ 커밋 혼입 방지
 mkdir -p "$ROOT/.wigtn"
 echo "PASS $(git rev-parse --short HEAD 2>/dev/null || echo INITIAL) $(git rev-parse --abbrev-ref HEAD 2>/dev/null)" > "$ROOT/.wigtn/gate-pass"  # mtime = PASS 시각. hook이 30분 신선도로 검증
 

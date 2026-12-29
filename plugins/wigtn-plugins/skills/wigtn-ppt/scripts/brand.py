@@ -64,56 +64,54 @@ def find(name: str, extra=()):
 
 
 # ── PNG 읽기·쓰기 ────────────────────────────────────────────────────────
-def _decode(data: bytes):
-    """8비트 RGB/RGBA PNG → (폭, 높이, 채널 수, 행 목록). 픽셀 행이 모자라면 BadPng."""
+# 색 형식 → (표본 수, 쓸 수 있는 비트 깊이)
+_KINDS = {0: (1, (1, 2, 4, 8, 16)), 2: (3, (8, 16)), 3: (1, (1, 2, 4, 8)), 4: (2, (8, 16)), 6: (4, (8, 16))}
+_ADAM7 = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
+
+
+def _chunks(data: bytes):
+    """CRC까지 맞는 청크를 IEND까지 모은다. (IHDR, PLTE, tRNS, 이어 붙인 IDAT)"""
     if not data.startswith(PNG_SIG):
         raise BadPng("PNG가 아니다")
-    pos, idat, head, ended = 8, [], None, False
+    pos, idat, found = 8, [], {}
     while pos + 12 <= len(data):
         size, kind = struct.unpack(">I4s", data[pos:pos + 8])
         body = data[pos + 8:pos + 8 + size]
         crc = data[pos + 8 + size:pos + 12 + size]
         if len(body) != size or len(crc) != 4 or struct.unpack(">I", crc)[0] != zlib.crc32(kind + body):
             raise BadPng("파일이 잘렸거나 손상됐다")
-        if kind == b"IHDR":
-            head = struct.unpack(">IIBBBBB", body)
-        elif kind == b"IDAT":
+        if kind == b"IEND":
+            if len(found.get(b"IHDR", b"")) != 13:
+                break
+            return found[b"IHDR"], found.get(b"PLTE"), found.get(b"tRNS"), b"".join(idat)
+        if kind == b"IDAT":
             idat.append(body)
-        elif kind == b"IEND":
-            ended = True
-            break
+        elif kind in (b"IHDR", b"PLTE", b"tRNS"):
+            found[kind] = body
         pos += 12 + size
-    if not head or not ended:
-        raise BadPng("파일이 잘렸다")
-    width, height, depth, color, _, _, interlace = head
-    channels = {2: 3, 6: 4}.get(color)
-    if depth != 8 or channels is None or interlace:
-        raise BadPng("8비트 RGB/RGBA, 비월 없는 PNG만 쓴다")
-    try:
-        raw = zlib.decompress(b"".join(idat))
-    except zlib.error as exc:
-        raise BadPng("픽셀 데이터가 손상됐다") from exc
-    stride = width * channels
-    if len(raw) != (stride + 1) * height:
-        raise BadPng("픽셀 행이 모자란다")
+    raise BadPng("파일이 잘렸다")
+
+
+def _unfilter(raw: bytes, pos: int, stride: int, height: int, step: int):
+    """필터를 푼 행 목록과 다음 위치. step은 왼쪽 픽셀까지의 바이트 수."""
     rows, prev = [], bytearray(stride)
-    for y in range(height):
-        start = y * (stride + 1)
-        mode, row = raw[start], bytearray(raw[start + 1:start + 1 + stride])
+    for _ in range(height):
+        mode, row = raw[pos], bytearray(raw[pos + 1:pos + 1 + stride])
+        pos += stride + 1
         if mode == 1:
-            for i in range(channels, stride):
-                row[i] = (row[i] + row[i - channels]) & 255
+            for i in range(step, stride):
+                row[i] = (row[i] + row[i - step]) & 255
         elif mode == 2:
             for i in range(stride):
                 row[i] = (row[i] + prev[i]) & 255
         elif mode == 3:
             for i in range(stride):
-                left = row[i - channels] if i >= channels else 0
+                left = row[i - step] if i >= step else 0
                 row[i] = (row[i] + ((left + prev[i]) >> 1)) & 255
         elif mode == 4:
             for i in range(stride):
-                a = row[i - channels] if i >= channels else 0
-                b, c = prev[i], prev[i - channels] if i >= channels else 0
+                a = row[i - step] if i >= step else 0
+                b, c = prev[i], prev[i - step] if i >= step else 0
                 p = a + b - c
                 pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
                 row[i] = (row[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
@@ -121,6 +119,89 @@ def _decode(data: bytes):
             raise BadPng("알 수 없는 필터")
         rows.append(row)
         prev = row
+    return rows, pos
+
+
+def _to_pixels(color: int, depth: int, plte, trns):
+    """(출력 채널 수, 행 하나를 8비트 RGB/RGBA로 바꾸는 함수)"""
+    if color in (2, 6) and depth == 8 and trns is None:
+        return (3 if color == 2 else 4), lambda row, width: row
+
+    def samples(row, count):
+        if depth == 8:
+            return row[:count]
+        if depth == 16:
+            return struct.unpack(f">{count}H", row[:count * 2])
+        mask, per = (1 << depth) - 1, 8 // depth
+        return [(row[i // per] >> (8 - depth * (i % per + 1))) & mask for i in range(count)]
+
+    if color == 3:
+        if not plte or len(plte) % 3:
+            raise BadPng("색상표가 없거나 손상됐다")
+        alpha = trns or b""
+        table = [plte[i * 3:i * 3 + 3] + (bytes((alpha[i] if i < len(alpha) else 255,)) if trns else b"")
+                 for i in range(len(plte) // 3)]
+
+        def indexed(row, width):
+            try:
+                return bytearray(b"".join([table[v] for v in samples(row, width)]))
+            except IndexError:
+                raise BadPng("색상표에 없는 색을 쓴다") from None
+        return (4 if trns else 3), indexed
+
+    count = _KINDS[color][0]
+    top = (1 << depth) - 1
+    key = None
+    if trns is not None and color in (0, 2):
+        if len(trns) != count * 2:
+            raise BadPng("투명색 정보가 손상됐다")
+        key = struct.unpack(f">{count}H", trns)
+    has_alpha = color in (4, 6) or key is not None
+    channels = 4 if has_alpha else 3
+
+    def direct(row, width):
+        vals = samples(row, width * count)
+        small = vals if depth == 8 else bytes(v >> 8 for v in vals) if depth == 16 else bytes(v * 255 // top for v in vals)
+        out = bytearray(width * channels)
+        for c in range(3):
+            out[c::channels] = small[(c if color in (2, 6) else 0)::count]
+        if color in (4, 6):
+            out[3::4] = small[count - 1::count]
+        elif key is not None:
+            out[3::4] = bytes(0 if tuple(vals[i:i + count]) == key else 255 for i in range(0, width * count, count))
+        return out
+    return channels, direct
+
+
+def _decode(data: bytes):
+    """PNG → (폭, 높이, 채널 수 3|4, 8비트 행 목록). 색상표·회색·16비트·비월 PNG도 읽는다. 온전하지 않으면 BadPng."""
+    head, plte, trns, idat = _chunks(data)
+    width, height, depth, color, _, _, interlace = struct.unpack(">IIBBBBB", head)
+    if not width or not height or color not in _KINDS or depth not in _KINDS[color][1] or interlace > 1:
+        raise BadPng("PNG 머리글이 규격에 맞지 않는다")
+    channels, convert = _to_pixels(color, depth, plte, trns)
+    bits = _KINDS[color][0] * depth
+    passes = []
+    for x0, y0, dx, dy in _ADAM7 if interlace else ((0, 0, 1, 1),):
+        w, h = (width - x0 + dx - 1) // dx, (height - y0 + dy - 1) // dy
+        if w > 0 and h > 0:
+            passes.append((x0, y0, dx, dy, w, h, (w * bits + 7) // 8))
+    try:
+        raw = zlib.decompress(idat)
+    except zlib.error as exc:
+        raise BadPng("픽셀 데이터가 손상됐다") from exc
+    if len(raw) != sum((stride + 1) * h for *_, h, stride in passes):
+        raise BadPng("픽셀 행의 길이가 맞지 않는다")
+    rows, pos = [bytearray(width * channels) for _ in range(height)] if interlace else [], 0
+    for x0, y0, dx, dy, w, h, stride in passes:
+        part, pos = _unfilter(raw, pos, stride, h, max(1, bits // 8))
+        if not interlace:
+            rows = [convert(row, w) for row in part]
+            break
+        for n, row in enumerate(part):
+            pixels, out = convert(row, w), rows[y0 + n * dy]
+            for c in range(channels):
+                out[x0 * channels + c::dx * channels] = pixels[c::channels]
     return width, height, channels, rows
 
 

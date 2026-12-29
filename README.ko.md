@@ -100,7 +100,7 @@ WIGTN 팀원용 기능입니다. 직접 위키를 설정하지 않는 한 `githu
 | 세션 시작 | 팀원들의 새 글을 받고, 지난 세션에 못 보낸 커밋을 push |
 
 - 글마다 고정 범례(AI, MLOps, Back-End, Front-End, DevOps, DataBase, Design-Pattern, SRE, Algorithm, Math, Research)에서 분야 하나와 태그 몇 개가 붙습니다. 위키는 이것으로 `INDEX.md`와 분야·project·태그 페이지를 만들고, `openwiki visualize`로 그래프를 볼 수 있습니다.
-- 참여하려면 위키 저장소 쓰기 권한과 GitHub git 인증이 필요합니다. `~/.wigtn/knowledge-wiki.yml`의 `exclude`와 `enabled: false`가 항상 우선합니다.
+- 참여하려면 위키 저장소 쓰기 권한과 GitHub git 인증이 필요합니다. 설정 파일의 `exclude`와 `enabled: false`가 항상 우선합니다. 설정 파일을 찾는 순서는 `knowledge-wiki` 스킬에 있습니다.
 - 정책: [`contracts/INGEST-POLICY.md`](plugins/wigtn-plugins/contracts/INGEST-POLICY.md). 설정·진단: [`skills/knowledge-wiki/SKILL.md`](plugins/wigtn-plugins/skills/knowledge-wiki/SKILL.md).
 
 ---

@@ -100,7 +100,7 @@ WIGTN Plugins 是一个 Claude Code 插件，由 7 个专业智能体负责需�
 | 会话开始 | 拉取团队成员的新笔记，并推送上次会话未能推送的提交 |
 
 - 每篇笔记从固定图例（AI, MLOps, Back-End, Front-End, DevOps, DataBase, Design-Pattern, SRE, Algorithm, Math, Research）中选一个领域，并带几个标签。Wiki 据此生成 `INDEX.md` 以及领域、项目、标签页面，可用 `openwiki visualize` 以图的形式查看。
-- 参与需要 Wiki 仓库的写权限和 GitHub 的 git 凭据。`~/.wigtn/knowledge-wiki.yml` 中的 `exclude` 和 `enabled: false` 始终优先。
+- 参与需要 Wiki 仓库的写权限和 GitHub 的 git 凭据。设置文件中的 `exclude` 和 `enabled: false` 始终优先。设置文件的查找顺序见 `knowledge-wiki` 技能。
 - 策略：[`contracts/INGEST-POLICY.md`](plugins/wigtn-plugins/contracts/INGEST-POLICY.md)。配置与诊断：[`skills/knowledge-wiki/SKILL.md`](plugins/wigtn-plugins/skills/knowledge-wiki/SKILL.md)。
 
 ---

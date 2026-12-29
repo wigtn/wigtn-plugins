@@ -98,7 +98,7 @@ For WIGTN members. The plugin collects nothing outside `github.com/wigtn/` repos
 | Session start | Pulls teammates' notes and pushes anything a previous session could not push |
 
 - Each note gets one field from a fixed legend (AI, MLOps, Back-End, Front-End, DevOps, DataBase, Design-Pattern, SRE, Algorithm, Math, Research) and a few tags. The wiki builds `INDEX.md` and field, project, and tag pages from them, and can be viewed as a graph with `openwiki visualize`.
-- To take part you need write access to the wiki repo and git credentials for GitHub. `exclude` and `enabled: false` in `~/.wigtn/knowledge-wiki.yml` always win.
+- To take part you need write access to the wiki repo and git credentials for GitHub. `exclude` and `enabled: false` in the settings file always win. The `knowledge-wiki` skill lists where that file is looked up.
 - Policy: [`contracts/INGEST-POLICY.md`](plugins/wigtn-plugins/contracts/INGEST-POLICY.md). Setup and diagnosis: [`skills/knowledge-wiki/SKILL.md`](plugins/wigtn-plugins/skills/knowledge-wiki/SKILL.md).
 
 ---

@@ -30,12 +30,7 @@ if [ -z "$CHECKS" ]; then
 fi
 
 mkdir -p "$ROOT/.wigtn"
-# hook 이 먼저 만들 수도 있으므로 여기서 커밋 혼입을 막는다 (tracked .gitignore 는 건드리지 않는다)
-EXCLUDE=$(git rev-parse --git-path info/exclude 2>/dev/null)
-if [ -n "$EXCLUDE" ]; then
-  mkdir -p "$(dirname "$EXCLUDE")"
-  grep -qxF '.wigtn/' "$EXCLUDE" 2>/dev/null || echo '.wigtn/' >> "$EXCLUDE"
-fi
+wigtn_exclude_dir  # hook 이 먼저 만들 수도 있으므로 여기서도 커밋 혼입을 막는다
 {
   echo '#!/usr/bin/env bash'
   echo '# WIGTN 객관 게이트 (자동 생성). 커밋 직전 hook이 직접 실행하고, non-zero면 차단한다.'

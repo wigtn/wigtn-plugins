@@ -313,8 +313,23 @@ def check_agents_runnable() -> None:
             errors.append(f"{rel(f)}: '{m.group(0)}' 는 사용자 프로젝트에서 풀리지 않는다. ${{CLAUDE_PLUGIN_ROOT}}/ 를 붙인다")
 
 
+# ── 9. 화면정의서의 미결 질문이 승인 전에 처리되는가 ────────────────────
+# 핸드오프 문서는 /implement Step 6 이 묻는다고 안내했는데 Step 6 에는 그 요건이 없었다.
+def check_open_questions_handled() -> None:
+    global checked
+    checked += 2
+    handoff = (PLUGIN / "skills/screen-spec/templates/05-DEV-HANDOFF.md").read_text(encoding="utf-8")
+    if not re.search(r"^## 7\. Open Questions", handoff, re.M):
+        errors.append("05-DEV-HANDOFF.md: /implement Step 6 이 읽는 '## 7. Open Questions' 절이 없다")
+    body = (PLUGIN / "commands/implement.md").read_text(encoding="utf-8")
+    step6 = re.search(r"^### Step 6:.*?(?=^### )", body, re.M | re.S)
+    if not step6 or "`05-DEV-HANDOFF.md` §7" not in step6.group(0):
+        errors.append("implement.md Step 6: 승인 전에 `05-DEV-HANDOFF.md` §7 의 미결 질문을 묻는 요건이 없다")
+
+
 def main() -> int:
     for fn in (
+        check_open_questions_handled,
         check_agents_runnable,
         check_referenced_paths,
         check_agent_references,

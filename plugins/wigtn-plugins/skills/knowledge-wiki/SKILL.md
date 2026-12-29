@@ -22,11 +22,22 @@ Karpathy KB 패턴 — 매번 찾는 게 아니라 위키 자체가 자란다.
 ```
 
 **그 외 repo 에서는 아무것도 하지 않습니다.** 설정 파일도 위키 폴더도 만들지 않고 LLM 도
-부르지 않습니다. 개인 위키를 쓰려면 `~/.wigtn/knowledge-wiki.yml` 에 `wiki`·`include` 를 적습니다
+부르지 않습니다. 개인 위키를 쓰려면 아래에서 찾은 설정 파일에 `wiki`·`include` 를 적습니다
 (아래 "범위 조정"). `remote` 가 없으면 push 하지 않습니다.
 
-설정 파일은 `~/.config/wigtn/knowledge-wiki.yml`, `~/.wigtn/knowledge-wiki.yml` 순서로 찾아 처음 나온 것 하나만 쓴다.
-아래에서 `~/.wigtn/knowledge-wiki.yml`이라고 적은 곳은 실제로 쓰는 쪽을 뜻한다.
+설정 파일은 아래 순서로 찾아 처음 읽히는 것 하나만 쓴다. 뒤에 있는 파일은 고쳐도 반영되지 않는다.
+
+1. 환경 변수 `WIGTN_WIKI_CONFIG`가 가리키는 파일
+2. `$XDG_CONFIG_HOME/wigtn/knowledge-wiki.yml` (`XDG_CONFIG_HOME`이 있을 때)
+3. `~/.config/wigtn/knowledge-wiki.yml`
+4. `~/.wigtn/knowledge-wiki.yml`
+
+설정을 고치기 전에 지금 쓰는 파일을 확인한다. 아무것도 없으면 3번에 새로 만든다. 단 1번이나 2번 변수가 있으면 그 경로에 만든다.
+
+```bash
+python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import config; print(config.load()[1] or f"설정 파일 없음. 만들 곳: {config.config_candidates()[0]}")' \
+  "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge_wiki"
+```
 
 ### WIGTN repo 는 설정 없이 팀 위키로
 
@@ -137,8 +148,8 @@ repo에는 팀 지식이 들어가지 않는다. 팀원 전원의 `per-user/`와
 축적이 안 될 때 확인 순서:
 
 ```bash
-# 1. 전역 설정이 있나 / include 에 이 경로가 들어있나
-cat ~/.config/wigtn/knowledge-wiki.yml 2>/dev/null || cat ~/.wigtn/knowledge-wiki.yml
+# 1. 위의 확인 명령이 알려 준 설정 파일에서 include 에 이 경로가 들어 있나
+cat <지금 쓰는 설정 파일>
 
 # 2. 게이트 통과 여부 — 위키 repo의 로그
 tail -20 <wiki>/.knowledge-wiki.log
@@ -148,7 +159,7 @@ tail -20 <wiki>/.knowledge-wiki.log
 
 | 로그 | 뜻 | 조치 |
 |---|---|---|
-| (로그 자체가 없음) | G0에서 종료 — include 밖/exclude/자기오염 | `~/.wigtn/knowledge-wiki.yml` 확인 |
+| (로그 자체가 없음) | G0에서 종료 — include 밖/exclude/자기오염 | 지금 쓰는 설정 파일 확인 |
 | `G1 폐기: D1 API 키` | 세션에 시크릿이 있었다 | 정상 동작. 조치 불필요 |
 | `G2 폐기: 기록 가치 없음` | 단순 작업 세션 | 정상 동작 |
 | `G3 폐기: 위반 탐지 D3` | 고객 식별 정보 등이 남아 있었다 | 정상 동작 |
@@ -173,7 +184,7 @@ echo '{"cwd":"'$PWD'","transcript_path":"<transcript.jsonl>"}' \
 ## 끄는 법
 
 - 특정 repo만: `exclude` 에 경로 추가 (또는 그 repo에 `enabled: false` 마커)
-- 전체 일시 중지: `~/.wigtn/knowledge-wiki.yml` 에 `enabled: false`
+- 전체 일시 중지: 지금 쓰는 설정 파일에 `enabled: false`
 - push만 중지: `remote` 줄 삭제 (로컬 축적은 유지). WIGTN repo 는 이 줄과 무관하게 팀 위키로 가므로 빼려면 `exclude`
 - 회상만 끄기: 플러그인 hooks.json 의 UserPromptSubmit 항목 제거 (축적은 유지)
 - 전체 비활성: 플러그인 hooks.json 의 Stop 훅에서 해당 항목 제거

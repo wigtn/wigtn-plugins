@@ -72,7 +72,7 @@ plugins/wigtn-plugins/
 | SessionStart (async) | `knowledge_wiki/recall.py --sync` | 위키 pull, 밀린 커밋 push, 위키가 없으면 clone |
 
 - 팀 repo 판정은 폴더가 아니라 remote(origin/upstream)가 `github.com/wigtn/` 인지로 한다. 팀 위키를 못 받으면 다른 위키로 넘기지 않고 거부한다.
-- 전역 `exclude`·`enabled: false`(`~/.wigtn/knowledge-wiki.yml`)는 팀 라우팅보다 강하다. push 보류 글은 커밋하지 않는다.
+- 전역 `exclude`·`enabled: false`(설정 파일을 찾는 순서는 `config.py`)는 팀 라우팅보다 강하다. push 보류 글은 커밋하지 않는다.
 - 위키 쪽(`wigtn/wigtn-team-wiki`)은 GitHub Action이 `INDEX.md`와 `catalog/`(분야·project·태그 허브)를 만든다. 그래프는 `openwiki visualize`.
 - 정책 정본: `plugins/wigtn-plugins/contracts/INGEST-POLICY.md`. 경계는 `.github/scripts/test_knowledge_wiki.py` 가 지킨다.
 

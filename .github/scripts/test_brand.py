@@ -49,6 +49,39 @@ def canvas(w, h, box, mode=0):
     return brand.PNG_SIG + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
 
 
+def variant(kind):
+    """60x15 로고를 80x40 캔버스에 놓은 PNG를 색상표·16비트·비월 형식으로 만든다. 반투명 픽셀도 하나 둔다."""
+    def alpha(x, y):
+        return 0 if not (10 <= x < 70 and 12 <= y < 27) else 128 if (x, y) == (10, 12) else 255
+    chunk = lambda k, b: struct.pack(">I", len(b)) + k + b + struct.pack(">I", zlib.crc32(k + b))
+    w, h, extra, passes = 80, 40, b"", [(0, 0, 1, 1)]
+    if kind == "색상표":  # 4비트, 색 0은 투명, 1은 불투명, 2는 반투명
+        depth, color = 4, 3
+        extra = chunk(b"PLTE", bytes((0, 0, 0, 30, 30, 40, 30, 30, 40))) + chunk(b"tRNS", bytes((0, 255, 128)))
+        index = {0: 0, 255: 1, 128: 2}
+        def line(xs, y):
+            v = [index[alpha(x, y)] for x in xs]
+            v += [0] * (len(v) % 2)
+            return bytes(v[i] << 4 | v[i + 1] for i in range(0, len(v), 2))
+    else:
+        depth, color = (16, 6) if kind == "16비트" else (8, 6)
+        def line(xs, y):
+            out = b""
+            for x in xs:
+                a = alpha(x, y)
+                px = (30, 30, 40, a) if a else (0, 0, 0, 0)
+                out += b"".join(bytes((v, v)) for v in px) if depth == 16 else bytes(px)
+            return out
+        if kind == "비월":
+            passes = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)]
+    raw = b"".join(b"\0" + line(range(x0, w, dx), y) for x0, y0, dx, dy in passes for y in range(y0, h, dy))
+    head = struct.pack(">IIBBBBB", w, h, depth, color, 0, 0, int(kind == "비월"))
+    return brand.PNG_SIG + chunk(b"IHDR", head) + extra + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+VARIANTS = ("색상표", "16비트", "비월")
+
+
 def bad(data):
     try:
         brand.trim(data)
@@ -72,6 +105,11 @@ ok(bad(logo[:-30]), "잘린 파일을 거부한다")
 ok(bad(logo[:60] + b"\xff" + logo[61:]), "손상된 파일을 거부한다")
 ok(bad(b"<svg/>"), "PNG가 아닌 파일을 거부한다")
 ok(bad(canvas(8, 8, (0, 0, 0, 0))), "전부 투명한 그림을 거부한다")
+for kind in VARIANTS:
+    w, h, ch, rows = brand._decode(brand.trim(variant(kind)))
+    ok((w, h, ch) == (60, 15, 4) and bytes(rows[0][:8]) == bytes((30, 30, 40, 128, 30, 30, 40, 255))
+       and all(r[3::4] == b"\xff" * 60 for r in rows[1:]), f"{kind} PNG의 색과 투명도를 읽고 여백을 자른다")
+    ok(bad(variant(kind)[:-30]), f"잘린 {kind} PNG를 거부한다")
 
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
@@ -100,6 +138,20 @@ with tempfile.TemporaryDirectory() as tmp:
             got = run([*cmd, out, "--no-font"], {"WIGTN_BRAND_DIR": str(tmp / "none")})
             ok("wigtn-dot" in (out / "index.html").read_text(encoding="utf-8").split("</style>")[-1] and "install" in got.stderr,
                f"{name}: 없으면 워드마크를 넣고 설치 명령을 알린다")
+    for n, kind in enumerate(VARIANTS):
+        given, auto = tmp / f"given-{n}.png", tmp / f"auto-{n}"
+        auto.mkdir()
+        for path in (given, auto / "WIGTN_LOGO_NAVY.png"):
+            path.write_bytes(variant(kind))
+        for name, cmd in (("문서", [start, "guide"]), ("HTML 발표", [deck])):
+            for how, extra in (("직접 준", {"WIGTN_LOGO": str(given), "WIGTN_BRAND_DIR": str(tmp / "none")}),
+                               ("자동으로 찾은", {"WIGTN_BRAND_DIR": str(auto)})):
+                out = tmp / f"v{n}-{len(name)}-{len(how)}"
+                got = run([*cmd, out, "--no-font"], extra)
+                logo_file = out / "brand" / "wigtn-logo.png"
+                ok(got.returncode == 0 and logo_file.is_file() and brand._decode(logo_file.read_bytes())[:2] == (60, 15)
+                   and 'src="brand/wigtn-logo.png"' in (out / "index.html").read_text(encoding="utf-8"),
+                   f"{name}: {how} {kind} 로고를 넣는다")
     broken = tmp / "broken.png"
     broken.write_bytes(logo[:-30])
     ok(run([start, "guide", tmp / "x", "--no-font", "--logo", broken], env).returncode != 0, "직접 준 로고가 깨졌으면 멈춘다")
