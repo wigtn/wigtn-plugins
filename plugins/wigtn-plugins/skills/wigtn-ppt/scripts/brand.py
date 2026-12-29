@@ -166,7 +166,8 @@ def _to_pixels(color: int, depth: int, plte, trns):
         for c in range(3):
             out[c::channels] = small[(c if color in (2, 6) else 0)::count]
         if color in (4, 6):
-            out[3::4] = small[count - 1::count]
+            # 16비트 알파는 8비트로 줄이면 0이 되는 옅은 값이 있다. 투명으로 잘리지 않게 1로 남긴다
+            out[3::4] = bytes(a or (1 if v else 0) for a, v in zip(small[count - 1::count], vals[count - 1::count]))
         elif key is not None:
             out[3::4] = bytes(0 if tuple(vals[i:i + count]) == key else 255 for i in range(0, width * count, count))
         return out

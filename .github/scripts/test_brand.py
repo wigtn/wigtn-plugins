@@ -49,7 +49,28 @@ def canvas(w, h, box, mode=0):
     return brand.PNG_SIG + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
 
 
+def faint(edge_only):
+    """16비트 알파가 8비트로 줄이면 0이 되는 로고. edge_only면 바깥 1px 테두리만 옅다."""
+    chunk = lambda k, b: struct.pack(">I", len(b)) + k + b + struct.pack(">I", zlib.crc32(k + b))
+    raw = b""
+    for y in range(40):
+        raw += b"\0"
+        for x in range(80):
+            inside = 10 <= x < 70 and 12 <= y < 27
+            edge = inside and (x in (10, 69) or y in (12, 26))
+            a = 0 if not inside else 200 if edge or not edge_only else 65535
+            raw += struct.pack(">4H", *((7710, 7710, 10280) if a else (0, 0, 0)), a)
+    head = struct.pack(">IIBBBBB", 80, 40, 16, 6, 0, 0, 0)
+    return brand.PNG_SIG + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
 def variant(kind):
+    if kind.startswith("옅은"):
+        return faint(kind == "옅은 가장자리")
+    return _variant(kind)
+
+
+def _variant(kind):
     """60x15 로고를 80x40 캔버스에 놓은 PNG를 색상표·16비트·비월 형식으로 만든다. 반투명 픽셀도 하나 둔다."""
     def alpha(x, y):
         return 0 if not (10 <= x < 70 and 12 <= y < 27) else 128 if (x, y) == (10, 12) else 255
@@ -80,6 +101,7 @@ def variant(kind):
 
 
 VARIANTS = ("색상표", "16비트", "비월")
+FAINT = ("옅은 가장자리", "옅은 전체")
 
 
 def bad(data):
@@ -110,6 +132,9 @@ for kind in VARIANTS:
     ok((w, h, ch) == (60, 15, 4) and bytes(rows[0][:8]) == bytes((30, 30, 40, 128, 30, 30, 40, 255))
        and all(r[3::4] == b"\xff" * 60 for r in rows[1:]), f"{kind} PNG의 색과 투명도를 읽고 여백을 자른다")
     ok(bad(variant(kind)[:-30]), f"잘린 {kind} PNG를 거부한다")
+for kind in FAINT:
+    w, h, _, rows = brand._decode(brand.trim(variant(kind)))
+    ok((w, h) == (60, 15) and all(rows[0][3::4]), f"16비트 {kind}: 원본 알파로 여백을 판정한다")
 
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
@@ -138,7 +163,7 @@ with tempfile.TemporaryDirectory() as tmp:
             got = run([*cmd, out, "--no-font"], {"WIGTN_BRAND_DIR": str(tmp / "none")})
             ok("wigtn-dot" in (out / "index.html").read_text(encoding="utf-8").split("</style>")[-1] and "install" in got.stderr,
                f"{name}: 없으면 워드마크를 넣고 설치 명령을 알린다")
-    for n, kind in enumerate(VARIANTS):
+    for n, kind in enumerate(VARIANTS + FAINT):
         given, auto = tmp / f"given-{n}.png", tmp / f"auto-{n}"
         auto.mkdir()
         for path in (given, auto / "WIGTN_LOGO_NAVY.png"):

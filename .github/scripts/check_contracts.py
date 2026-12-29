@@ -317,7 +317,7 @@ def check_agents_runnable() -> None:
 # 핸드오프 문서는 /implement Step 6 이 묻는다고 안내했는데 Step 6 에는 그 요건이 없었다.
 def check_open_questions_handled() -> None:
     global checked
-    checked += 2
+    checked += 3
     handoff = (PLUGIN / "skills/screen-spec/templates/05-DEV-HANDOFF.md").read_text(encoding="utf-8")
     if not re.search(r"^## 7\. Open Questions", handoff, re.M):
         errors.append("05-DEV-HANDOFF.md: /implement Step 6 이 읽는 '## 7. Open Questions' 절이 없다")
@@ -325,6 +325,12 @@ def check_open_questions_handled() -> None:
     step6 = re.search(r"^### Step 6:.*?(?=^### )", body, re.M | re.S)
     if not step6 or "`05-DEV-HANDOFF.md` §7" not in step6.group(0):
         errors.append("implement.md Step 6: 승인 전에 `05-DEV-HANDOFF.md` §7 의 미결 질문을 묻는 요건이 없다")
+        return
+    text = step6.group(0)
+    ask, approve = text.find("**1) 미결 질문**"), text.find("**2) 승인**")
+    # 질문이 승인보다 먼저 나오고, 물을 것이 없을 때 바로 승인으로 가는 길이 적혀 있어야 한다
+    if not 0 <= ask < approve or "진행(권장)" in text[:approve] or "바로 2)로" not in text[ask:approve]:
+        errors.append("implement.md Step 6: 미결 질문(있을 때만) → 승인 순서가 아니다")
 
 
 def main() -> int:
