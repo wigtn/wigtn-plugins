@@ -10,12 +10,10 @@
 작업 폴더는 Artifact 도구가 읽을 수 있는 곳(작업 디렉터리나 임시 폴더 아래)이어야 한다.
 
 왼쪽 목차가 있는 형식(guide, data, research)은 목차 맨 위 {{로고}} 자리에 WIGTN 로고를 넣는다.
-로고 파일은 팀 전용이라 공개 저장소에 없다. --logo, 환경 변수 WIGTN_LOGO,
-../wigtn-ppt/assets/logo/WIGTN_LOGO_NAVY.png, 소스 저장소의 docs/images/WIGTN_LOGO_NAVY.png 순서로
-찾는다. 찾으면 투명한 여백을 잘라 폭 480px로 줄여 <작업 폴더>/brand/wigtn-logo.png 에 둔다.
-찾지 못하면 wigtn-ppt/references/brand.md의 CSS 워드마크를 넣는다. 로고는 ImageMagick(magick)으로 다듬고
-magick이 경고 없이 끝까지 읽은 PNG만 넣는다. brand/wigtn-logo.png가 이미 있으면 덮어쓰지 않는다. 온전하면
-그대로 쓴다. --logo나 WIGTN_LOGO로 준 파일을 쓸 수 없으면 멈춘다. 자동으로 찾은 파일이면 워드마크로 넘어간다.
+로고 파일은 팀 전용이라 공개 저장소에 없다. --logo, 환경 변수 WIGTN_LOGO, 그리고
+../wigtn-ppt/scripts/brand.py가 찾는 곳(~/.config/wigtn/brand 먼저) 순서로 찾는다. 투명한 여백을
+잘라 <작업 폴더>/brand/wigtn-logo.png 에 둔다. 찾지 못하면 CSS 워드마크를 넣고 설치 명령을 알린다.
+brand/wigtn-logo.png가 이미 있으면 덮어쓰지 않는다. --logo나 WIGTN_LOGO로 준 파일을 쓸 수 없으면 멈춘다.
 
 --standalone 은 브라우저로 바로 여는 온전한 HTML 문서를 만든다(wigtn-html 스킬). 게시용 조각에는
 없는 <!doctype>, <head>, <body>와 기본 리셋이 들어간다. 이 파일은 아티팩트로 게시하지 않는다.
@@ -26,12 +24,12 @@ import pathlib
 import json
 import os
 import shutil
-import subprocess
 import sys
-import tempfile
 import urllib.request
 
 SKILL = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SKILL.parent / "wigtn-ppt" / "scripts"))
+import brand  # noqa: E402  로고 찾기·다듬기는 세 스킬이 함께 쓴다
 FORMATS = {
     "brief": "한 장 요약",
     "guide": "긴 안내서",
@@ -49,7 +47,6 @@ FONT_URLS = [
 ]
 LOGO_NAME = "WIGTN_LOGO_NAVY.png"  # 밝은 바탕용 풀 워드마크. 테마가 light 하나라 이것만 쓴다
 LOGO_OUT = "brand/wigtn-logo.png"
-LOGO_WIDTH = 480
 LOGO_IMG = '<img src="brand/wigtn-logo.png" alt="WIGTN">'
 WORDMARK = ('<span class="wigtn-wordmark" role="img" aria-label="WIGTN">WIGT<span class="wigtn-n">n</span>'
             '<span class="wigtn-dot"></span></span>')
@@ -106,79 +103,35 @@ def find_logo(given):
             if not path.is_file():
                 sys.exit(f"{name}로 준 로고 파일이 없다: {path}")
             return path, True
-    # 팀 로컬 위치(둘 다 gitignore). wigtn-ppt와 같은 파일을 쓴다
-    found = [SKILL.parent / "wigtn-ppt" / "assets" / "logo" / LOGO_NAME]
-    if len(SKILL.parents) > 3:
-        found.append(SKILL.parents[3] / "docs" / "images" / LOGO_NAME)
-    return next(((p, False) for p in found if p.is_file()), (None, False))
+    return brand.find(LOGO_NAME), False
 
 
-def valid_png(path, magick):
-    """ImageMagick이 경고 없이 끝까지 읽은 PNG만 온전하다고 본다. magick이 없으면 판단하지 않고 False다.
-    Pillow는 쓰지 않는다. 서명·CRC가 맞고 픽셀 행만 모자란 PNG를 오류 없이 읽어 버린다."""
-    if not magick:
-        return False
-    done = subprocess.run([magick, "identify", "-regard-warnings", "-format", "%m\n", str(path)], capture_output=True)
-    return done.returncode == 0 and done.stdout.decode(errors="replace").split() == ["PNG"]
-
-
-def place_logo(src, dest, magick):
-    """첫 프레임의 여백을 잘라 폭 LOGO_WIDTH로 줄인 PNG를 dest에 쓴다. 성공하면 True.
-    임시 파일은 실행마다 고유한 이름으로 만든다. 실패하면 이 실행이 만든 파일과 폴더만 지운다."""
-    made_dir = not dest.parent.exists()
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    fd, name = tempfile.mkstemp(dir=dest.parent, prefix=".wigtn-logo-", suffix=".part")
-    os.close(fd)
-    part = pathlib.Path(name)
-    try:
-        done = subprocess.run([magick, "-regard-warnings", f"{src}[0]", "-trim", "+repage",
-                               "-resize", f"{LOGO_WIDTH}x>", f"PNG:{part}"], capture_output=True)
-        if done.returncode != 0:
-            print(f"  magick이 로고를 읽지 못함: {done.stderr.decode(errors='replace').strip()[:200]}", file=sys.stderr)
-            return False
-        if not valid_png(part, magick):
-            return False
-        os.replace(part, dest)
-        os.chmod(dest, 0o644)  # mkstemp은 0600으로 만든다
-        return True
-    finally:
-        part.unlink(missing_ok=True)
-        if made_dir and not dest.exists():
-            try:
-                dest.parent.rmdir()
-            except OSError:
-                pass
-
-
-def use_logo(a, out):
+def use_logo(given, out):
     """{{로고}} 자리에 넣을 HTML과 게시할 로고 파일(없으면 None)."""
     dest = out / LOGO_OUT
-    magick = shutil.which("magick")
     if dest.exists():
         # 이미 있는 로고가 먼저다. 덮어쓰지 않는다
-        if a.logo:
+        if given:
             sys.exit(f"이미 있다: {dest}. 덮어쓰지 않는다. 다른 폴더를 주거나 그 파일을 지운 뒤 다시 실행한다.")
-        if valid_png(dest, magick):
+        if brand.valid(dest):
             print(f"로고: 이미 있는 {dest}를 그대로 쓴다. 덮어쓰지 않았다.")
             return LOGO_IMG, dest
-        why = "magick이 없어 확인하지 못했다" if not magick else "온전한 PNG가 아니다"
-        print(f"로고: {dest}가 이미 있지만 {why}. 덮어쓰지 않고 워드마크(WIGTn.)를 넣었다.", file=sys.stderr)
+        print(f"로고: {dest}가 이미 있지만 온전한 PNG가 아니다. 덮어쓰지 않고 워드마크(WIGTn.)를 넣었다.", file=sys.stderr)
         return WORDMARK, None
-    src, explicit = find_logo(a.logo)
+    src, explicit = find_logo(given)
     if src is None:
-        print("로고 파일을 찾지 못해 워드마크(WIGTn.)를 넣었다. 로고는 --logo나 WIGTN_LOGO로 줄 수 있다.")
+        print("로고 파일이 없어 워드마크(WIGTn.)를 넣었다. "
+              f"설치: python3 {brand.__file__} install <로고 폴더>", file=sys.stderr)
         return WORDMARK, None
-    if not magick:
-        problem = "ImageMagick(magick)이 없어 로고를 넣지 못한다"
-    elif not place_logo(src, dest, magick):
-        problem = "로고를 PNG로 읽거나 다듬지 못했다"
-    else:
-        print(f"로고: {dest}")
-        return LOGO_IMG, dest
-    if explicit:
-        sys.exit(f"{problem}: {src}. 온전한 그림 파일을 주거나 ImageMagick을 설치한다.")
-    print(f"{problem}. 워드마크(WIGTn.)를 넣었다: {src}", file=sys.stderr)
-    return WORDMARK, None
+    try:
+        brand.place(src, dest)
+    except brand.BadPng as exc:
+        if explicit:
+            sys.exit(f"로고를 쓸 수 없다: {src} ({exc})")
+        print(f"로고를 쓸 수 없어 워드마크(WIGTn.)를 넣었다: {src} ({exc})", file=sys.stderr)
+        return WORDMARK, None
+    print(f"로고: {dest}")
+    return LOGO_IMG, dest
 
 
 def main():
@@ -204,7 +157,7 @@ def main():
             body = body.rstrip() + "\n\n" + (SKILL / "assets" / script).read_text(encoding="utf-8")
     files = {}
     if "{{로고}}" in body:
-        logo_html, logo_file = use_logo(a, out)
+        logo_html, logo_file = use_logo(a.logo, out)
         body = body.replace("{{로고}}", logo_html)
         if logo_file:
             files[LOGO_OUT] = str(logo_file)

@@ -21,6 +21,7 @@ from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Pt
 
+import brand
 from fonts import parse_runs
 from layout import H, W
 
@@ -259,33 +260,67 @@ class Writer:
             return
         x, y, _, h = it["box"]
         name = logo.get(it.get("variant", "full"))
-        for d in self.logo_dirs:
-            p = d / name if name else None
-            if p and p.is_file():
-                slide.shapes.add_picture(str(p), Pt(x), Pt(y), height=Pt(h))
+        src = brand.find(name, self.logo_dirs) if name else None
+        if src:
+            try:
+                # The team PNG floats in a wide transparent canvas; trim it so `h` is the logo's own height.
+                pic = brand.place(src, self.cache / "brand" / name)
+                slide.shapes.add_picture(str(pic), Pt(x), Pt(y), height=Pt(h))
                 return
+            except brand.BadPng as exc:
+                self.ctx.warn("logo", f"로고 파일을 쓸 수 없어 글자로 대신했습니다: {src} ({exc})")
+        elif name:
+            self.ctx.warn("logo", f"{name}이 없어 글자로 대신했습니다. 설치: python3 {brand.__file__} install <로고 폴더>")
         word = logo.get("wordmark")
-        if not word:
+        if word:
+            self.wordmark(slide, word, x, y, h)
+
+    def wordmark(self, slide, word, x, y, h):
+        """Letters standing in for the logo file, with the proportions measured from the logo.
+
+        The logo is 304 units tall: cap height 283 with the baseline at 288, and a dot 61 wide that
+        starts 243 down and 53 right of the n. The letters go in as outlines, not text: a text box
+        sits a little differently in every viewer, and then the dot no longer lines up with the n.
+        """
+        unit = h / 304
+        outline = self.ctx.measure.outline(word[:-1], word[-1], x, y + 288 * unit, 283 * unit)
+        if outline is None:  # no font file to take outlines from
+            tb = slide.shapes.add_textbox(Pt(x), Pt(y), Pt(h * 6), Pt(h * 1.4))
+            tf = tb.text_frame
+            tf.margin_left = tf.margin_top = 0
+            for chunk, token in ((word, "text"), (".", "accent")):
+                r = tf.paragraphs[0].add_run()
+                r.text = chunk
+                r.font.size, r.font.bold, r.font.color.rgb = Pt(h), True, self.rgb(token)
+                self.set_font(r._r.get_or_add_rPr())
             return
-        # Fallback wordmark: the last letter set at cap height, then the signature dot.
-        size = h * 0.95
-        head, tail = word[:-1], word[-1]
-        tb = slide.shapes.add_textbox(Pt(x), Pt(y - size * 0.25), Pt(size * 6), Pt(size * 1.4))
-        tf = tb.text_frame
-        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
-        tf.word_wrap = False
-        p = tf.paragraphs[0]
-        for chunk, sz in ((head, size), (tail, size * 1.33)):
-            r = p.add_run()
-            r.text = chunk
-            r.font.size = Pt(sz)
-            r.font.bold = True
-            r.font.color.rgb = self.rgb("text")
-            self.set_font(r._r.get_or_add_rPr())
-        m = self.ctx.measure
-        wdt = m.width(head, size, True) + m.width(tail, size * 1.33, True)
-        d = size * 0.2
-        self.shape(slide, {"t": "oval", "box": (x + wdt + d * 0.6, y + size * 0.78, d, d), "fill": "accent"})
+        paths, right = outline
+        self.outline(slide, "wordmark", paths, "text")
+        d = 61 * unit
+        self.shape(slide, {"t": "oval", "box": (right + 53 * unit, y + 243 * unit, d, d), "fill": "accent"})
+
+    def outline(self, slide, name, ops, token):
+        """One filled freeform from (op, points) in slide points; counters are cut by winding."""
+        pts = [p for _, ps in ops for p in ps]
+        x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+        w, h = max(p[0] for p in pts) - x0, max(p[1] for p in pts) - y0
+        shp = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Pt(x0), Pt(y0), Pt(w), Pt(h))
+        shp.name = name
+        self.strip_style(shp)
+        shp.fill.solid()
+        shp.fill.fore_color.rgb = self.rgb(token)
+        shp.line.fill.background()
+        geom = etree.Element(qn("a:custGeom"))
+        for tag in ("avLst", "gdLst", "ahLst", "cxnLst"):
+            etree.SubElement(geom, qn("a:" + tag))
+        path = etree.SubElement(etree.SubElement(geom, qn("a:pathLst")), qn("a:path"),
+                                w=str(round(w * 1000)), h=str(round(h * 1000)))
+        for op, ps in ops:
+            el = etree.SubElement(path, qn("a:" + op))
+            for px, py in ps:
+                etree.SubElement(el, qn("a:pt"), x=str(round((px - x0) * 1000)), y=str(round((py - y0) * 1000)))
+        old = shp._element.spPr.find(qn("a:prstGeom"))
+        shp._element.spPr.replace(old, geom)
 
     # charts --------------------------------------------------------------------
     def number_format(self, v: dict) -> str:

@@ -3,14 +3,8 @@ argument-hint: "<feature name>"
 description: |
   Generate screen specifications (IA / User Flow / Screen Spec / Wireframe / Dev Handoff) from an existing PRD.
 
-  Trigger keywords:
-  - Commands: "/screen-spec", "화면정의서 만들어줘", "화면 명세 만들어줘", "와이어프레임 만들어줘"
-
-  - Natural language (바이브 코더 친화):
-    - "화면 어떻게 생겼는지 보여줘", "UI 정의해줘"
-    - "와이어프레임 그려줘", "프로토타입 만들어줘"
-    - "화면별로 정리해줘", "페이지 명세 만들어줘"
-    - "PRD 다음 단계", "화면 만들기 전에 정리"
+  Needs a PRD with frontend pages.
+  Trigger keywords: "/screen-spec", "화면정의서 만들어줘", "화면 명세 만들어줘", "와이어프레임 만들어줘".
 ---
 
 # Screen Specification Generation
@@ -60,9 +54,9 @@ PRD 골격은 `${CLAUDE_PLUGIN_ROOT}/contracts/PRD-CONTRACT.md` 가 정본 — �
 
 1. `docs/prd/PRD_<feature-name>.md` 에서 §3.3 User Roles(→ 화면 Audience), §3.4 Acceptance Criteria(→ 시나리오와 Flow 매핑), §5 FR, §6.9 Pages(FE 행만), §6.9.1 Page State Matrix, §6.10 User Flow를 읽는다. §6.9.1이나 §6.10이 없으면 무엇이 없는지 알리고 stop — 추측으로 채우지 않는다.
 2. `screen-spec` 스킬로 5종을 순서대로 생성한다 (뒤 산출물이 앞 산출물을 입력으로 쓴다).
-3. `frontend-developer` 에이전트로 리뷰한다.
+3. 체크리스트(`${CLAUDE_PLUGIN_ROOT}/skills/screen-spec/references/handoff-checklist.md`)와 한 번 대조한다.
 
-`--verify-vision` 이 주어지면, 리뷰 전에 `04-WIREFRAME.html` 을 렌더·캡처해 §6.9.1의 상태 목록과
+`--verify-vision` 이 주어지면, 대조하기 전에 `04-WIREFRAME.html` 을 렌더·캡처해 §6.9.1의 상태 목록과
 `03-SCREEN-SPEC.md` 를 눈으로 대조한다. 렌더 도구가 없으면 스킵하고 스킵했다고 보고한다.
 
 ## 리뷰 게이트 (findings 롤업)
@@ -80,5 +74,5 @@ PRD 골격은 `${CLAUDE_PLUGIN_ROOT}/contracts/PRD-CONTRACT.md` 가 정본 — �
 산출물 5개 경로와 게이트 결과를 보고하고, `04-WIREFRAME.html` 을 브라우저로 열어 확인하도록 안내한다.
 이어서 `/implement <feature-name>` — 화면정의서가 있으면 `/implement` 는 추측 대신 03(컴포넌트 props/state) · 04(레이아웃 마크업) · 05(task 분해)를 그대로 따른다.
 
-- 스타일·브랜드·타이포 결정은 `/screen-spec` 책임 밖이다. `design-discovery` 가 `/implement` 직전에 고른다.
+- 스타일·브랜드·타이포 결정은 `/screen-spec` 책임 밖이다. `/implement` Step 5.6이 정한다.
 - PRD에 `TBD` / 빈 셀이 5건 이상이면 `--interview` 재실행을 권한다.

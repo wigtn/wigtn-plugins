@@ -10,6 +10,7 @@
   3. 플래그 정의         — 본문이 쓰는 --flag 가 그 커맨드 Parameters에 있는가
   4. hooks.json 무결성   — 이벤트명·구조·참조 스크립트 실재 (과거 4회 파손)
   5. README 에이전트명   — 공개 문서가 나열한 에이전트가 실재하는가
+  8. 에이전트 실행 가능성 — 서브에이전트가 못 쓰는 질문 도구나 풀리지 않는 상대 경로를 지시하지 않는가
 
 일부러 넣지 않은 것: 임계값 리터럴 grep. 판정 경계 숫자는 코드(롤업)와
 문서 양쪽에 필연적으로 존재하므로, "1곳에만 있어야 한다"는 검사는 구현
@@ -297,8 +298,24 @@ def check_prd_contract() -> None:
             )
 
 
+# ── 8. 에이전트 실행 가능성 ─────────────────────────────────────────────
+# 디자인 에이전트가 서브에이전트에 없는 AskUserQuestion 으로 설계돼 있었고, 세 에이전트가
+# 사용자 프로젝트에서는 풀리지 않는 `skills/...` 경로를 가리키고 있었다.
+def check_agents_runnable() -> None:
+    global checked
+    bare = re.compile(r"(?<![\w}./-])skills/[a-z-]+/[A-Za-z0-9_./\[\]-]*")
+    for f in sorted((PLUGIN / "agents").glob("*.md")):
+        text = f.read_text(encoding="utf-8")
+        checked += 1
+        if "AskUserQuestion" in text:
+            errors.append(f"{rel(f)}: 서브에이전트는 AskUserQuestion 을 쓸 수 없다. 질문은 커맨드에서 한다")
+        for m in bare.finditer(text):
+            errors.append(f"{rel(f)}: '{m.group(0)}' 는 사용자 프로젝트에서 풀리지 않는다. ${{CLAUDE_PLUGIN_ROOT}}/ 를 붙인다")
+
+
 def main() -> int:
     for fn in (
+        check_agents_runnable,
         check_referenced_paths,
         check_agent_references,
         check_flag_definitions,

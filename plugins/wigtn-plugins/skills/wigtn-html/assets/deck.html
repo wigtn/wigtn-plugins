@@ -145,6 +145,7 @@ body { overflow: hidden; }
 .slide[data-layout="cover"] { padding-top: 64px; grid-template-rows: auto minmax(0, 1fr) auto; }
 .slide[data-layout="cover"] .s-body { justify-content: flex-start; gap: 14px; }
 .slide[data-layout="cover"] .sub { font-size: 20px; }
+.cover-logo { width: 150px; }
 .cover-fig { min-height: 0; border-top: 1.5px solid var(--text); padding-top: 8px; }
 .cover-fig svg { width: 100%; height: 100%; }
 .stage th, .stage td { padding: 9px 14px; }
@@ -230,6 +231,7 @@ html:has(.deck:not(.is-ready)), html:has(.deck:not(.is-ready)) body { height: au
   <main class="stage">
 
     <section class="slide" data-layout="cover">
+      <div class="logo cover-logo">{{로고}}</div>
       <div class="s-body">
         <span class="label">{{행사나 자리 이름}}</span>
         <h1>{{발표 제목}}</h1>

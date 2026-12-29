@@ -101,6 +101,7 @@ class Measurer:
     def __init__(self, fonts: dict[str, Path] | None):
         self.exact = False
         self._adv: dict[bool, tuple[dict[int, int], int]] = {}
+        self._bold: Path | None = None
         if fonts:
             try:
                 from fontTools.ttLib import TTFont
@@ -114,6 +115,40 @@ class Measurer:
                 adv = {cp: hmtx[g][0] for cp, g in cmap.items()}
                 self._adv[bold] = (adv, font["head"].unitsPerEm)
             self.exact = True
+            self._bold = fonts["bold"]
+
+    def outline(self, head: str, tail: str, x: float, baseline: float, cap: float):
+        """Bold letter outlines as (path ops, right ink edge) in points, or None without the font.
+
+        Capitals are `cap` tall. `tail` (a lowercase letter) is scaled up to the same height, as in the logo.
+        """
+        if not self._bold:
+            return None
+        from fontTools.pens.boundsPen import BoundsPen
+        from fontTools.pens.recordingPen import DecomposingRecordingPen
+        from fontTools.ttLib import TTFont
+
+        font = TTFont(str(self._bold))
+        glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
+
+        def bounds(ch):
+            pen = BoundsPen(glyphs)
+            glyphs[cmap[ord(ch)]].draw(pen)
+            return pen.bounds
+
+        names = {"moveTo": "moveTo", "lineTo": "lnTo", "curveTo": "cubicBezTo", "closePath": "close"}
+        ops, right = [], x
+        cursor = x - bounds(head[0])[0] * cap / bounds("H")[3]  # ink, not side bearing, starts at x
+        for ch in head + tail:
+            left, _, inkright, top = bounds(ch)
+            scale = cap / (top if ch == tail else bounds("H")[3])
+            pen = DecomposingRecordingPen(glyphs)
+            glyphs[cmap[ord(ch)]].draw(pen)
+            for op, pts in pen.value:
+                ops.append((names[op], [(cursor + px * scale, baseline - py * scale) for px, py in pts]))
+            right = cursor + inkright * scale
+            cursor += glyphs[cmap[ord(ch)]].width * scale
+        return ops, right
 
     def char_width(self, ch: str, size: float, bold: bool) -> float:
         if self.exact:

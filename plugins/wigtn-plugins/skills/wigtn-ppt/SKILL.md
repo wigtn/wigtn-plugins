@@ -39,7 +39,6 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion, Skill
 | [references/brand.md](references/brand.md) | WIGTN 테마를 쓸 때. 로고·퍼플 점 규칙 |
 | [references/templates.md](references/templates.md) | 0단계에서 템플릿을 고를 때, 레퍼런스 덱으로 새 템플릿을 만들 때 |
 | [references/figures.md](references/figures.md) | 2단계. 구조·흐름 그림 도구 확인·설치, 그리는 순서, 덱에 넣는 법 |
-| [references/design-guide.md](references/design-guide.md) | HTML로 낼 때만 |
 
 ## 실행
 
@@ -143,24 +142,22 @@ $DECK templates                        # 내장 템플릿 목록 (check·build�
 
 ## HTML로 낼 때
 
-사용자가 HTML(브라우저 발표)을 원해도 1–2단계는 그대로 한다. 3단계 대신 [design-guide.md](references/design-guide.md)와 [brand.md](references/brand.md)로 단일 HTML을 만든다. 격자와 글자 크기는 layout.md의 pt × 4/3을 1280×720px 캔버스에 쓴다.
-
-넘기는 동작과 파일 한 개로 묶는 일까지 필요하면 `wigtn-html` 스킬을 쓴다. 1280×720 무대, 키보드 넘김, 단계 공개, 글꼴을 파일 안에 넣는 스크립트가 들어 있다.
+브라우저에서 넘기는 발표는 `wigtn-html` 스킬로 만든다. 1단계 이야기까지는 같은 규칙이고, 장표부터 그 스킬을 따른다.
 
 ## 테마와 로고
 
 - 내장 테마: `themes/wigtn-light.json`, `themes/wigtn-dark.json`, `themes/neutral.json`. 다른 회사·행사 테마는 같은 형식의 JSON을 이 저장소 밖에 두고 경로로 쓴다(`--theme ~/talk-themes/event.json`). 이 플러그인은 공개 저장소라서 남의 브랜드 파일을 커밋하지 않는다.
 - 테마에 필요한 색 이름: `bg` `surface` `surface2` `text` `text2` `muted` `line` `accent` `accent_deep` `risk` `chart_base` `on_accent`.
-- WIGTN 로고 PNG는 팀 전용이라 커밋하지 않는다. 작업 폴더, `assets/logo/`, `docs/images/` 순서로 찾는다. 없으면 글자 워드마크(`WIGTn` + 퍼플 점)로 대신한다. 자세한 규칙은 [brand.md](references/brand.md).
+- WIGTN 로고는 설치된 PNG를 쓴다. 직접 그리지 않는다. 빌드가 `…없어 글자로 대신했습니다`를 내면 [brand.md](references/brand.md)의 "로고 설치"를 한 번 하고 다시 빌드한다.
 
 ## 파일
 
 ```
 wigtn-ppt/
 ├── SKILL.md
-├── references/  storyline.md · layout.md · deck-spec.md · brand.md · templates.md · figures.md · design-guide.md(HTML)
+├── references/  storyline.md · layout.md · deck-spec.md · brand.md · templates.md · figures.md
 ├── scripts/     deck.sh(실행) · deck.py(CLI) · story.py(이야기 검사) · layout.py(격자·레이아웃)
-│                writer.py(pptx 작성) · fonts.py(글꼴·글자 폭)
+│                writer.py(pptx 작성) · fonts.py(글꼴·글자 폭) · brand.py(로고 찾기·설치)
 ├── templates/   talk/ · briefing/ (template.json · README.md · example.json · theme.json) · _starter/(새 템플릿 시작 파일)
 ├── themes/      wigtn-light.json · wigtn-dark.json · neutral.json
 ├── examples/    talk.json · briefing.json · assets/search-flow.svg

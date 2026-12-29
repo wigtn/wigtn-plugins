@@ -85,6 +85,7 @@ Run the same checks CI runs (`.github/workflows/validate.yml`):
 python3 .github/scripts/validate_plugin.py      # JSON, plugin.json arrays, counts, version
 python3 .github/scripts/check_contracts.py      # prompt contracts, agent names, hooks schema
 python3 .github/scripts/test_knowledge_wiki.py  # knowledge-wiki boundaries
+python3 .github/scripts/test_brand.py           # logo lookup and trimming
 bash .github/scripts/test_gate.sh               # commit gate
 bash .github/scripts/test_danger_hook.sh        # dangerous-command hook
 bash .github/scripts/test_context_scripts.sh    # bundled context scripts

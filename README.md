@@ -2,13 +2,12 @@
 
 [English](README.md) | [한국어](README.ko.md) | [中文](README.cn.md)
 
-<img src="assets/readme/banner.jpg" width="100%" alt="WIGTN Plugins: one plugin, 11 agents, from idea to a verified commit. /prd, /screen-spec, parallel /implement, /auto-commit">
+<img src="assets/readme/banner.jpg" width="100%" alt="WIGTN Plugins: one plugin, 7 agents, from idea to a verified commit. /prd, /screen-spec, parallel /implement, /auto-commit">
 
-![Version](https://img.shields.io/badge/v0.1.36-Unified_Plugin-FF6B6B?style=for-the-badge)
-![Agents](https://img.shields.io/badge/11-Agents-5A67D8?style=for-the-badge)
+![Version](https://img.shields.io/badge/v0.1.37-Unified_Plugin-FF6B6B?style=for-the-badge)
+![Agents](https://img.shields.io/badge/7-Agents-5A67D8?style=for-the-badge)
 ![Commands](https://img.shields.io/badge/5-Commands-38B2AC?style=for-the-badge)
-![Skills](https://img.shields.io/badge/12-Skills-00D4AA?style=for-the-badge)
-![Styles](https://img.shields.io/badge/20-Design_Styles-F59E0B?style=for-the-badge)
+![Skills](https://img.shields.io/badge/13-Skills-00D4AA?style=for-the-badge)
 
 [![GitHub Stars](https://img.shields.io/github/stars/wigtn/wigtn-plugins?style=flat-square)](https://github.com/wigtn/wigtn-plugins/stargazers)
 [![License](https://img.shields.io/badge/license-Apache_2.0-blue?style=flat-square)](LICENSE)
@@ -31,7 +30,7 @@ You run `/prd` → get a structured contract → generate screen specifications 
 
 ## What it does
 
-WIGTN Plugins is a Claude Code plugin with 11 specialized agents for requirements, architecture, implementation, and review. It uses parallel work only where tasks are independent, and carries one contract from PRD through commit.
+WIGTN Plugins is a Claude Code plugin with 7 specialized agents for requirements, architecture, implementation, and review. It uses parallel work only where tasks are independent, and carries one contract from PRD through commit.
 
 For WIGTN members it also keeps a team knowledge wiki: what you learn in WIGTN repos is collected and comes back as context in later work ([details](#team-knowledge-wiki)).
 
@@ -65,109 +64,14 @@ That's it. The plugin handles PRD generation, 4-category quality analysis, archi
 
 <img src="assets/readme/pipeline-flow.jpg" width="100%" alt="End-to-end pipeline: /prd (context, scale grade, four adversarial lenses) → /screen-spec (IA, user flow, lo-fi wireframe HTML) → /implement --parallel (Backend, Frontend, AI Server and Ops teams sharing SHARED_CONTEXT) → /auto-commit (evidence findings, objective checks, PR)">
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  /prd "SaaS dashboard with OAuth"                                          │
-│                                                                             │
-│  1. Context Gathering ─── scan project structure, tech stack, package.json  │
-│  2. AskUserQuestion ───── Scale Grade? (Hobby / Startup / Growth / Enterprise) │
-│  3. PRD Generation ────── PRD_{feature}.md  (7 sections, Gherkin stories)  │
-│  4. Task Planning ─────── PLAN_{feature}.md (phases + tasks)               │
-│                                                                             │
-│  ┌─── prd-reviewer — 4 adversarial lenses ────────────────────────────┐    │
-│  │  Phase 0: Context Harvest (CLAUDE.md, code patterns, deps)         │    │
-│  │  Phase 1: PRD Structure Parsing                                    │    │
-│  │  Phase 2: ═════════════ 4 ADVERSARIAL LENSES ══════════            │    │
-│  │           │ Completeness │ Feasibility │ Security │ Consistency │   │    │
-│  │           │ FR/NFR/edge  │ stack fit   │ OWASP    │ naming/arch │   │    │
-│  │           │ cases, dups  │ blast radius│ auth/z   │ PRD↔code    │   │    │
-│  │  Phase 3: Cross-Category Synthesis (compound risks)                │    │
-│  │  Phase 4: Quality Gate ─── PASS / WARN / BLOCKED                   │    │
-│  └────────────────────────────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                    │
-                          BLOCKED → stop
-                                    │ PASS / WARN
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  /implement ai-landing                                                      │
-│                                                                             │
-│  ┌─── DESIGN PHASE ──────────────────────────────────────────────────┐     │
-│  │  ═══════════════ 3 AGENTS IN PARALLEL ═══════════════             │     │
-│  │  │ Agent A          │ Agent B              │ Agent C          │   │     │
-│  │  │ PRD load +       │ architecture-decision│ Project scan +   │   │     │
-│  │  │ quality gate     │ Mono/Modular/MSA     │ gap analysis     │   │     │
-│  │  ══════════════════════════════════════════════════════════════    │     │
-│  │                          │                                        │     │
-│  │  Team Allocation ─────── pattern match files → teams              │     │
-│  │    api/, services/   → Backend                                    │     │
-│  │    components/, app/ → Frontend                                   │     │
-│  │    ai/, llm/         → AI Server                                  │     │
-│  │    Dockerfile, CI/   → Ops                                        │     │
-│  │                                                                   │     │
-│  │  Design Discovery (Frontend only, if no existing style) ────────  │     │
-│  │    VS technique: 4 questions → suitability % per style → select   │     │
-│  │                                                                   │     │
-│  │  ✋ CHECKPOINT: AskUserQuestion ── proceed / review / cancel      │     │
-│  └───────────────────────────────────────────────────────────────────┘     │
-│                                                                             │
-│  ┌─── BUILD PHASE ─── team-build-coordinator ────────────────────────┐     │
-│  │                                                                   │     │
-│  │  Phase 0: Setup ─── SHARED_CONTEXT_{feature}.md + PLAN ledger    │     │
-│  │           Context Harvest: sample existing code → learn patterns   │     │
-│  │                                                                   │     │
-│  │  Phase 1: Foundation (if Backend + dependents exist)              │     │
-│  │           Backend writes: DB schema, shared types, API contracts   │     │
-│  │                    ↓ unblocks other teams                         │     │
-│  │                                                                   │     │
-│  │  Phase 2: ════════════ UP TO 4 TEAMS IN PARALLEL ════════════     │     │
-│  │           │ BACKEND        │ FRONTEND       │ AI SERVER    │ OPS │     │
-│  │           │ backend-       │ frontend-      │ ai-agent     │ gen │     │
-│  │           │ architect      │ developer      │              │ pur │     │
-│  │           │                │ + style guide  │              │     │     │
-│  │           │ API, services  │ pages, comps   │ LLM, STT    │ CI  │     │
-│  │           │ DB, middleware │ state, styling │ prompts      │ CD  │     │
-│  │           ════════════════════════════════════════════════════     │     │
-│  │           ▲ reads                  │ writes                       │     │
-│  │           └──── SHARED_CONTEXT ────┘                              │     │
-│  │                                                                   │     │
-│  │  Phase 3: Integration ─── API contract match, type consistency,   │     │
-│  │           pattern verification vs Phase 0 learned patterns        │     │
-│  │                                                                   │     │
-│  │  Phase 4: Build & Test ─── typecheck + test + build               │     │
-│  └───────────────────────────────────────────────────────────────────┘     │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│  /auto-commit                                                               │
-│                                                                             │
-│  Step 1: Branch Strategy                                                    │
-│          on feature branch → reuse │ on main + PLAN → feat/<name>          │
-│                                                                             │
-│  Step 2: Quality Gate                                                       │
-│  ┌─── code-reviewer — evidence-backed findings ───────────────────┐        │
-│  │  Each finding: file + line + severity + confidence + evidence  │        │
-│  │                                                                 │        │
-│  │  FAIL  ← critical ≥1                                            │        │
-│  │  WARN  ← critical 0 AND (major ≥1 OR minor ≥5)                  │        │
-│  │  PASS  ← critical 0 AND major 0 AND minor <5                    │        │
-│  └─────────────────────────────────────────────────────────────────┘        │
-│                                                                             │
-│  Step 3: Objective Checks ─── typecheck / lint / configured checks          │
-│          non-zero exit → blocked                                            │
-│  Step 4: Commit Message ─── <type>(<scope>): <subject> + gate result       │
-│  ✋ CHECKPOINT: AskUserQuestion ── PR / Draft PR / Commit only / Cancel    │
-│  Step 5: git commit → git push -u → gh pr create                           │
-└─────────────────────────────────────────────────────────────────────────────┘
+| Step | What happens | Stops when |
+|---|---|---|
+| `/prd` | Gathers project context, asks scale and output target, writes the PRD and a PLAN ledger. `prd-reviewer` reads it through four lenses (completeness, feasibility, security, consistency) | A Critical item is open |
+| `/screen-spec` | Only when the PRD has frontend pages: IA, user flow, screen spec, wireframe, handoff | State matrix or user flow is missing |
+| `/implement` | Sizes the work (quick-fix / feature / greenfield), plans, and asks you to confirm before writing code. Teams run in parallel only when two or more have large, independent work with no shared files; otherwise one context builds it in order. A separate verifier runs only when tests cannot cover the change or it touches auth, payments, or data | You do not confirm |
+| `/auto-commit` | Findings with file, line, severity, and evidence → rollup (critical ≥1 fails, major ≥1 or minor ≥5 warns) → typecheck/lint run by a hook → commit and PR | Rollup fails or a check exits non-zero |
 
-Shared Memory (3 layers):
-  Layer 1 — MEMORY.md ─────────── persistent cross-session conventions
-  Layer 2 — SHARED_CONTEXT ────── session-scoped API contracts, types, patterns
-  Layer 3 — PLAN ledger ───────── task checkboxes + execution log
-```
-
-Independent steps can run in parallel; dependent steps remain ordered. Runtime varies with the task, model, and configured checks.
+Teams share contracts through code, `SHARED_CONTEXT`, and the PLAN ledger; decisions worth keeping go to `MEMORY.md`.
 
 ---
 
@@ -199,23 +103,22 @@ For WIGTN members. The plugin collects nothing outside `github.com/wigtn/` repos
 
 ---
 
-<img src="assets/readme/agent-memory-tiers.jpg" width="100%" alt="Agent tiers: Coordinators (team-build-coordinator, architecture-decision), Developers (frontend-developer, backend-architect, mobile-developer, ai-agent), Quality and Guardrails (code-reviewer, pr-reviewer, prd-reviewer, code-formatter, design-discovery), all connected to three layers of shared memory: MEMORY.md, SHARED_CONTEXT, PLAN ledger">
+<img src="assets/readme/agent-memory-tiers.jpg" width="100%" alt="Agent tiers: Coordinators (team-build-coordinator), Developers (frontend-developer, backend-architect, mobile-developer, ai-agent), Quality and Guardrails (code-reviewer, prd-reviewer), all connected to three layers of shared memory: MEMORY.md, SHARED_CONTEXT, PLAN ledger">
 
 <details>
-<summary><b>Agents (11)</b> — click to expand</summary>
+<summary><b>Agents (7)</b> — click to expand</summary>
 
 ### Coordinators
 
 | Agent | Role |
 |-------|------|
 | `team-build-coordinator` | Dispatches Backend, Frontend, AI, Ops teams in parallel |
-| `architecture-decision` | MSA vs Monolithic vs Modular Monolith |
 
 ### Developers
 
 | Agent | Role |
 |-------|------|
-| `frontend-developer` | React 19, Next.js 16+, 20 design styles |
+| `frontend-developer` | React 19, Next.js 16+, the project's own design system |
 | `backend-architect` | API design, database schema, backend patterns |
 | `mobile-developer` | React Native / Expo, native modules |
 | `ai-agent` | WhisperX STT, OpenAI/Anthropic integration |
@@ -224,21 +127,19 @@ For WIGTN members. The plugin collects nothing outside `github.com/wigtn/` repos
 
 | Agent | Role |
 |-------|------|
-| `code-reviewer` | Evidence-backed findings with deterministic PASS/WARN/FAIL rollup |
-| `pr-reviewer` | GitHub PR diff review, severity findings, inline review comments (used by `/review-pr`) |
+| `code-reviewer` | Evidence-backed findings and a deterministic PASS/WARN/FAIL rollup, for `/auto-commit` and `/review-pr` |
 | `prd-reviewer` | Finds gaps across completeness, feasibility, security, consistency |
-| `code-formatter` | Multi-language auto-formatting and lint fixes |
-| `design-discovery` | VS-based style recommendation for Web and Mobile |
 
 </details>
 
 <details>
-<summary><b>Skills (12)</b> — click to expand</summary>
+<summary><b>Skills (13)</b> — click to expand</summary>
 
 | Skill | What it provides |
 |-------|-----------------|
-| `code-review-levels` | Deep review (Level 3: call chains, edge cases, concurrency) and architecture review (Level 4: SOLID, layer violations, scalability) |
-| `design-system-reference` | 20 style guides with typography, color, components, motion, and anti-patterns. Works with design-discovery for context-aware recommendations |
+| `code-review-levels` | Deep review (Level 3: call chains, edge cases, concurrency) and architecture review (Level 4: dependency direction, boundaries, scale) |
+| `frontend-design` | Anthropic's design skill, bundled unmodified (Apache-2.0). `/implement` uses it for new screens when the project has no design system and you gave no mockup |
+| `wigtn-writing` | Keeps AI-sounding wording out of Korean and English text. The other skills follow it for UI copy, documents, and decks |
 | `architecture-diagram` | Draws architecture / flow diagrams as committable hand-drawn SVG + PNG (Excalidraw / Mermaid handDrawn look: rough outlines, pastel hachure, Korean handwriting titles; a clean style too). Labels are measured in a real browser before ELK layout so text never clips, fonts are embedded in the SVG, and a layout check fails the render on overflow or overlap |
 | `demo-video` | Builds a product or system demo video with Remotion. Fixes the length limit and resolution first, keeps one script as the single source for captions and optional TTS audio, checks every claim and number against code or result files before recording, drops real screen recordings into capture slots (an empty slot renders a placeholder), reviews still frames against a checklist before the full render, and measures the output with ffprobe. Two profiles: `paper-demo` for system demonstration papers and `showcase` |
 | `knowledge-wiki` | Settings, policy, diagnosis, and manual runs for the team knowledge wiki. The hooks collect and recall automatically; this skill is for checking and adjusting them |
@@ -249,38 +150,6 @@ For WIGTN members. The plugin collects nothing outside `github.com/wigtn/` repos
 | `wigtn-artifact` | Builds document-style pages as claude.ai artifacts and polishes them at the same URL, one layer at a time (structure → spacing and copy → color → details). Asks for the format first (one-page brief, long guide, data-led overview, status board); pages that summarize research skip the question and use the research report format (a tab per study under the title, a contents list that changes with the tab, and per study Story (Loophole → Approach → Finding), research questions, every paper figure with its caption beside or below it, technical depth, results with sources, unique insight, bottlenecks and scalability). It then assembles a light-only starting file with generous line height, letter spacing and paragraph gaps, Pretendard body type and WIGTN color tokens. Pages with a left contents list put the WIGTN logo at its top (the team's local logo file, or a CSS wordmark when the file is absent), and research overview cards show a progress bar per study. Diagrams come from a JSON spec laid out by ELK and fail on overlaps, detours and unmarked cycles |
 | `wigtn-html` | Builds a talk as one self-contained `.html` file that you present from the browser, in place of a .pptx. 16:9 slides on a fixed 1280×720 stage that scales to the window, keyboard and swipe navigation, step-by-step reveals, tabs, diagrams whose nodes highlight their connections on click, evidence panels with captured web pages, bar comparisons and big-number rows, an outline panel, speaker notes, and browser print to a one-slide-per-page PDF. Story rules come from `wigtn-ppt`, type and color tokens from `wigtn-artifact`. Pretendard is subset to the glyphs in use and inlined with the images, so the file opens offline and survives being mailed. Can also export a scrolling document as a single file |
 | `wigtn-ppt` | Builds a talk or briefing as an editable .pptx, story first: a one-sentence thesis and a stage map (the agenda), then each slide's claim title, lead, evidence, hero number and source. A checker blocks topic-only titles, numbers without a source, a proposal with no counter-argument before it, text that overflows, and Korean spacing errors before anything is built. 16 layouts on a fixed grid (title 28pt, lead 16pt, readable text 14pt or more); native charts, SVG pictures PowerPoint can convert to shapes, speaker notes; LibreOffice render for review. WIGTN Light/Dark and neutral themes, or a theme file. HTML output is still available. Templates bundle one kind of deck (slide frame, theme, skeleton, allowed layouts, tone rules, example): `talk` (default) and `briefing` (conclusion first, eyebrow, claim title, ☞ takeaway, source and status on every slide), plus a starter folder and a guide for turning a reference deck into a new template. Structure and flow figures default to `architecture-diagram`; `paper-workflow-figure` is the option for reusing a paper figure |
-
-</details>
-
-<details>
-<summary><b>Design Styles (20)</b> — click to expand</summary>
-
-Each style guide covers philosophy, typography, layout, color, components, motion, and an anti-pattern checklist.
-
-| Style | Vibe |
-|-------|------|
-| Editorial | Magazine layouts, strong serif typography |
-| Brutalist | Raw, bold, unconventional |
-| Glassmorphism | Frosted glass, blur, transparency |
-| Swiss Minimal | Grid-based, typography-focused |
-| Neomorphism | Soft UI, inset/outset shadows |
-| Bento Grid | Card-based grid (Apple-inspired) |
-| Dark Mode First | Dark interfaces from the ground up |
-| Minimal Corporate | Clean professional aesthetic |
-| Retro Pixel | CRT effects, monospace, terminal nostalgia |
-| Organic Shapes | Blobs, natural curves, earthy tones |
-| Maximalist | Bold type, intense colors, layered |
-| 3D Immersive | CSS 3D transforms, parallax, depth |
-| Liquid Glass | Fluid translucent glass, dynamic reflections |
-| Claymorphism | Soft 3D clay elements, pastel tones |
-| Minimalism | Extreme simplicity, whitespace-driven |
-| Neobrutalism | Colorful accents, bold borders |
-| Skeuomorphism | Realistic textures, physical metaphors |
-| Aurora / Gradient Mesh | Mesh gradients, ambient glow, ethereal |
-| Terminal / Hacker | Monospace-driven, information-dense, semantic color |
-| Kinetic Typography | Scroll-driven text animation, split reveals |
-
-The `design-discovery` agent recommends the best style for your project context using VS (Verbalized Sampling).
 
 </details>
 
@@ -340,7 +209,7 @@ The `design-discovery` agent recommends the best style for your project context 
 /prd AI startup landing page with modern design
 
 /implement ai-landing
-# design-discovery activates → recommends Glassmorphism or Liquid Glass
+# no design system yet → frontend-design drafts a direction from the product's subject, you confirm it
 # Frontend team builds Hero, Features, Pricing, CTA with chosen style
 ```
 
@@ -371,7 +240,7 @@ The `design-discovery` agent recommends the best style for your project context 
 | Mobile | React Native 0.73+, Expo SDK 52+ |
 | AI | WhisperX, OpenAI GPT, Anthropic Claude |
 | DevOps | Docker, Kubernetes, GitHub Actions |
-| Design | 20 style systems, VS-based discovery, HIG, MD3 |
+| Design | Anthropic `frontend-design` skill (bundled), HIG, MD3 |
 
 ---
 
@@ -383,6 +252,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for layout, conventions, and versioning. 
 python3 .github/scripts/validate_plugin.py      # manifests, counts, version
 python3 .github/scripts/check_contracts.py      # prompt contracts, hooks schema
 python3 .github/scripts/test_knowledge_wiki.py  # knowledge-wiki boundaries (no model calls)
+python3 .github/scripts/test_brand.py           # logo lookup and trimming
 bash .github/scripts/test_gate.sh && bash .github/scripts/test_danger_hook.sh && bash .github/scripts/test_context_scripts.sh
 ```
 

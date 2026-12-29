@@ -3,7 +3,7 @@ name: screen-spec
 description: |
   PRD를 입력으로 화면정의서 5종(IA, User Flow, Screen Spec, Wireframe HTML, Dev Handoff)을
   순차 생성한다. Wireframe은 흑백 + 의미색만 사용하는 lo-fi 산출물(스타일/브랜드는 별도 단계).
-  frontend-developer 자동 리뷰 지원. /screen-spec 명령어에서 호출되며,
+  /screen-spec 명령어에서 호출되며,
   /prd → /implement 사이의 선택적 게이트로 동작한다.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent
 ---
@@ -85,9 +85,10 @@ PRD에 `TBD` / `???` / 빈 셀이 5건 이상이면 종료 안내에서 `--inter
 - 모든 페이지는 1개 이상의 FR에, 모든 FR은 1개 이상의 화면에 연결된다(양방향).
 - 모든 폼 필드는 validation과 microcopy를 둘 다 갖는다.
 
-## 리뷰 (필수)
+## 마무리 대조
 
-`frontend-developer` 에이전트에 산출물 디렉토리와 `${CLAUDE_PLUGIN_ROOT}/skills/screen-spec/references/handoff-checklist.md` 를 넘겨 검증한다. INTERVIEW 결정사항이 있으면 그것이 일관되게 반영됐는지도 확인한다.
+산출물을 다 만든 뒤 `${CLAUDE_PLUGIN_ROOT}/skills/screen-spec/references/handoff-checklist.md`와 한 번 대조한다. 별도 리뷰 에이전트는 띄우지 않는다.
+anchor와 FR 매핑처럼 셀 수 있는 것은 눈으로 보지 말고 검색으로 확인한다. INTERVIEW 결정사항이 반영됐는지도 본다.
 
 판정은 findings 롤업이다 — critical ≥1이면 **FAIL**(해당 산출물만 재생성 후 재검증), critical 0이고 major ≥1 또는 minor ≥5면 **WARN**(표시하고 진행), 그 외 **PASS**. 점수는 매기지 않는다.
 
@@ -97,8 +98,8 @@ PRD에 `TBD` / `???` / 빈 셀이 5건 이상이면 종료 안내에서 `--inter
 
 ## 참고
 
-- `${CLAUDE_PLUGIN_ROOT}/skills/screen-spec/references/state-checklist.md` — 상태별 UI 패턴
-- `${CLAUDE_PLUGIN_ROOT}/skills/screen-spec/references/microcopy-patterns.md` — 마이크로카피 패턴
-- `${CLAUDE_PLUGIN_ROOT}/skills/screen-spec/references/handoff-checklist.md` — 리뷰 체크리스트 + 반환 스키마
-- 스타일/브랜드 선택은 이 스킬 밖이다. `design-discovery` 가 `/implement` 직전에 담당한다.
+- `${CLAUDE_PLUGIN_ROOT}/skills/screen-spec/references/state-checklist.md` — 상태마다 적을 것
+- `${CLAUDE_PLUGIN_ROOT}/skills/screen-spec/references/microcopy-patterns.md` — 문구 규칙
+- `${CLAUDE_PLUGIN_ROOT}/skills/screen-spec/references/handoff-checklist.md` — 마무리 체크리스트와 심각도 기준
+- 스타일/브랜드 선택은 이 스킬 밖이다. `/implement` Step 5.6이 정한다.
 - 산출물은 `/implement` 의 입력이다: 03 → 컴포넌트 props/state, 04 → 레이아웃 마크업, 05 → task 분해.

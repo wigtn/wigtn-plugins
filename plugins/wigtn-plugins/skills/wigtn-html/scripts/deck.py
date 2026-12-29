@@ -4,7 +4,8 @@
     python3 scripts/deck.py <작업 폴더> [--no-font]
 
 <작업 폴더>/index.html 에 wigtn-artifact의 공통 토큰(assets/base.html)과 발표용 뼈대
-(assets/deck.html)를 이어 붙여 온전한 HTML 문서로 만든다. 글꼴은 <작업 폴더>/fonts/ 에 받는다.
+(assets/deck.html)를 이어 붙여 온전한 HTML 문서로 만든다. 글꼴은 <작업 폴더>/fonts/ 에 받고
+표지 로고는 <작업 폴더>/brand/ 에 둔다.
 다 채운 뒤 scripts/pack.py 로 파일 한 개로 묶는다.
 """
 import argparse
@@ -43,6 +44,8 @@ def main():
     head = (ARTIFACT / "assets" / "base.html").read_text(encoding="utf-8").replace("{{형식 이름}}", "발표 자료")
     deck = (SKILL / "assets" / "deck.html").read_text(encoding="utf-8")
     cut = deck.index("</style>") + len("</style>")
+    logo_html, _ = start.use_logo(None, out)
+    deck = deck.replace("{{로고}}", logo_html)
     page.write_text(start.standalone(head.rstrip() + "\n" + deck[:cut], deck[cut:].lstrip()), encoding="utf-8")
     print(f"작업 파일: {page}")
 

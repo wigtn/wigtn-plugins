@@ -200,14 +200,3 @@ demo-video/
     ├── factcheck.md         사실 확인 표
     └── narration-manifest.json   줄마다 음성을 만든 글·voice·model, 파일, 길이
 ```
-
-## 체크리스트
-
-- [ ] 1단계: 길이 제한을 제출처 공고에서 확인했고 `src/config.ts`에 적었다
-- [ ] 2단계: `npm run budget`이 제한 안에 들어온다
-- [ ] 3단계: `factcheck.md`의 모든 줄이 `verified`이거나 대본에서 빠졌다
-- [ ] 4단계: clip을 첫 프레임부터 끝까지 봤고 비밀 값·개인정보·비공개 화면이 없다
-- [ ] 5단계: `npx remotion compositions`가 통과한다
-- [ ] 6단계: TTS를 썼다면 실행 전에 승인을 받았다
-- [ ] 7단계: 씬별 스틸을 눈으로 확인했다. 음성이 있으면 끝까지 들었다
-- [ ] 8단계: `check-video.mjs` 종료 코드 0. 측정·코드 검사·사람 확인·확인하지 못한 것을 나눠 보고했다
