@@ -331,6 +331,9 @@ def check_open_questions_handled() -> None:
     # 질문이 승인보다 먼저 나오고, 물을 것이 없을 때 바로 승인으로 가는 길이 적혀 있어야 한다
     if not 0 <= ask < approve or "진행(권장)" in text[:approve] or "바로 2)로" not in text[ask:approve]:
         errors.append("implement.md Step 6: 미결 질문(있을 때만) → 승인 순서가 아니다")
+    # 재시작하면 1) 을 건너뛴다. 앞선 실행에서 적은 보류와 임시값이 승인 요약에서 빠지면 안 된다
+    if "§7에 적힌 결정과" not in text[approve:] or "`--restart`" not in text[approve:]:
+        errors.append("implement.md Step 6: 재시작 때 §7 의 보류·임시값을 승인 요약에 넣는 요건이 없다")
 
 
 def main() -> int:
