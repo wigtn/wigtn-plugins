@@ -211,7 +211,7 @@ def cmd_build(args) -> int:
         fail(f"python-pptx가 필요합니다 ({exc}). uv run --with python-pptx --with fonttools python deck.py build ...")
     out = Path(args.out) if args.out else path.with_suffix(".pptx")
     cache = path.parent / ".wigtn-ppt"
-    logo_dirs = [path.parent, SKILL / "assets" / "logo", Path.cwd() / "docs" / "images"]
+    logo_dirs = [path.parent, Path.cwd() / "docs" / "images"]  # brand.py가 설치 위치를 이어서 찾는다
     writer = Writer(theme, ctx, logo_dirs, lambda svg: svg_to_png(svg, cache / (svg.stem + ".png"), 3), cache)
     for i, (items, _s) in enumerate(pages):
         ctx.index, ctx.slide_id = i + 1, _s.get("id", "")
@@ -221,6 +221,7 @@ def cmd_build(args) -> int:
         print("빌드하지 않았습니다.")
         return 1
     writer.save(out)
+    warnings += [w for w in ctx.warnings if w not in warnings]
     report([], warnings)
     print(f"pptx: {out}  ({len(pages)}장, 템플릿 {(deck.get('_template') or {}).get('name', '없음')}, 테마 {theme.get('name')}, 글꼴 {theme.get('fonts', {}).get('family')})")
     return 0

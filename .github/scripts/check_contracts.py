@@ -10,6 +10,7 @@
   3. 플래그 정의         — 본문이 쓰는 --flag 가 그 커맨드 Parameters에 있는가
   4. hooks.json 무결성   — 이벤트명·구조·참조 스크립트 실재 (과거 4회 파손)
   5. README 에이전트명   — 공개 문서가 나열한 에이전트가 실재하는가
+  8. 에이전트 실행 가능성 — 서브에이전트가 못 쓰는 질문 도구나 풀리지 않는 상대 경로를 지시하지 않는가
 
 일부러 넣지 않은 것: 임계값 리터럴 grep. 판정 경계 숫자는 코드(롤업)와
 문서 양쪽에 필연적으로 존재하므로, "1곳에만 있어야 한다"는 검사는 구현
@@ -297,8 +298,48 @@ def check_prd_contract() -> None:
             )
 
 
+# ── 8. 에이전트 실행 가능성 ─────────────────────────────────────────────
+# 디자인 에이전트가 서브에이전트에 없는 AskUserQuestion 으로 설계돼 있었고, 세 에이전트가
+# 사용자 프로젝트에서는 풀리지 않는 `skills/...` 경로를 가리키고 있었다.
+def check_agents_runnable() -> None:
+    global checked
+    bare = re.compile(r"(?<![\w}./-])skills/[a-z-]+/[A-Za-z0-9_./\[\]-]*")
+    for f in sorted((PLUGIN / "agents").glob("*.md")):
+        text = f.read_text(encoding="utf-8")
+        checked += 1
+        if "AskUserQuestion" in text:
+            errors.append(f"{rel(f)}: 서브에이전트는 AskUserQuestion 을 쓸 수 없다. 질문은 커맨드에서 한다")
+        for m in bare.finditer(text):
+            errors.append(f"{rel(f)}: '{m.group(0)}' 는 사용자 프로젝트에서 풀리지 않는다. ${{CLAUDE_PLUGIN_ROOT}}/ 를 붙인다")
+
+
+# ── 9. 화면정의서의 미결 질문이 승인 전에 처리되는가 ────────────────────
+# 핸드오프 문서는 /implement Step 6 이 묻는다고 안내했는데 Step 6 에는 그 요건이 없었다.
+def check_open_questions_handled() -> None:
+    global checked
+    checked += 3
+    handoff = (PLUGIN / "skills/screen-spec/templates/05-DEV-HANDOFF.md").read_text(encoding="utf-8")
+    if not re.search(r"^## 7\. Open Questions", handoff, re.M):
+        errors.append("05-DEV-HANDOFF.md: /implement Step 6 이 읽는 '## 7. Open Questions' 절이 없다")
+    body = (PLUGIN / "commands/implement.md").read_text(encoding="utf-8")
+    step6 = re.search(r"^### Step 6:.*?(?=^### )", body, re.M | re.S)
+    if not step6 or "`05-DEV-HANDOFF.md` §7" not in step6.group(0):
+        errors.append("implement.md Step 6: 승인 전에 `05-DEV-HANDOFF.md` §7 의 미결 질문을 묻는 요건이 없다")
+        return
+    text = step6.group(0)
+    ask, approve = text.find("**1) 미결 질문**"), text.find("**2) 승인**")
+    # 질문이 승인보다 먼저 나오고, 물을 것이 없을 때 바로 승인으로 가는 길이 적혀 있어야 한다
+    if not 0 <= ask < approve or "진행(권장)" in text[:approve] or "바로 2)로" not in text[ask:approve]:
+        errors.append("implement.md Step 6: 미결 질문(있을 때만) → 승인 순서가 아니다")
+    # 재시작하면 1) 을 건너뛴다. 앞선 실행에서 적은 보류와 임시값이 승인 요약에서 빠지면 안 된다
+    if "§7에 적힌 결정과" not in text[approve:] or "`--restart`" not in text[approve:]:
+        errors.append("implement.md Step 6: 재시작 때 §7 의 보류·임시값을 승인 요약에 넣는 요건이 없다")
+
+
 def main() -> int:
     for fn in (
+        check_open_questions_handled,
+        check_agents_runnable,
         check_referenced_paths,
         check_agent_references,
         check_flag_definitions,

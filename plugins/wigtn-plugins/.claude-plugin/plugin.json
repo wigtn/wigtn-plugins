@@ -1,17 +1,17 @@
 {
   "name": "wigtn-plugins",
-  "version": "0.1.36",
-  "description": "AI-native Vibe Coding — From idea to Deploy, Zero friction. 11 agents, 5 commands, 12 skills, team-based parallel build, 20 design styles, screen-spec generator (IA / User Flow / Wireframe HTML), presentation builder (storyline checks → editable pptx, WIGTN themes, deck templates with frame, skeleton and tone rules), research-paper workflow figures (TikZ from Python), team knowledge wiki (auto-collect + recall for WIGTN repos), document-style pages as claude.ai artifacts and browser-presented talks as single-file HTML (WIGTN type scale and tokens, ELK-laid diagrams).",
+  "version": "0.1.37",
+  "description": "AI-native Vibe Coding — From idea to Deploy, Zero friction. 7 agents, 5 commands, 13 skills, team-based parallel build, frontend design skill, screen-spec generator (IA / User Flow / Wireframe HTML), presentation builder (storyline checks → editable pptx, WIGTN themes, deck templates with frame, skeleton and tone rules), research-paper workflow figures (TikZ from Python), team knowledge wiki (auto-collect + recall for WIGTN repos), document-style pages as claude.ai artifacts and browser-presented talks as single-file HTML (WIGTN type scale and tokens, ELK-laid diagrams).",
+  "author": {
+    "name": "WIGTN Crew",
+    "url": "https://github.com/wigtn"
+  },
   "agents": [
     "./agents/ai-agent.md",
-    "./agents/architecture-decision.md",
     "./agents/backend-architect.md",
-    "./agents/code-formatter.md",
     "./agents/code-reviewer.md",
-    "./agents/design-discovery.md",
     "./agents/frontend-developer.md",
     "./agents/mobile-developer.md",
-    "./agents/pr-reviewer.md",
     "./agents/prd-reviewer.md",
     "./agents/team-build-coordinator.md"
   ],
@@ -24,7 +24,8 @@
   ],
   "skills": [
     "./skills/team-memory-protocol",
-    "./skills/design-system-reference",
+    "./skills/frontend-design",
+    "./skills/wigtn-writing",
     "./skills/screen-spec",
     "./skills/code-review-levels",
     "./skills/architecture-diagram",

@@ -136,7 +136,3 @@ Pretendard 두 굵기(Regular, Bold)만 쓴다. 한 장에 크기는 세 단계 
   - SVG 안 글자는 14px 이상. 글자가 많으면 그림 대신 `side` 블록에 쓴다.
   - pptx에는 PNG와 원본 SVG가 함께 들어간다. PowerPoint에서 그림을 골라 "도형으로 변환"하면 객체 단위로 고칠 수 있다.
 - **스크린샷**: 전체 화면을 줄여 넣지 않는다. 핵심 문장 부분만 잘라 넣고, 화면에서 글자가 12pt 이상으로 보여야 한다.
-
-## 8. HTML로 낼 때
-
-같은 격자를 1280 × 720px 캔버스에 옮긴다(pt × 4/3). 구현 규칙은 [design-guide.md](design-guide.md), 브랜드는 [brand.md](brand.md).

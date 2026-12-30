@@ -6,8 +6,8 @@
 
 ## 1. FR ↔ Screen ↔ Component Mapping
 
-| FR | Description | Screens | Components | Estimated Tasks |
-|----|------------|---------|-----------|----------------|
+| FR | Description | Screens | Components | Tasks |
+|----|------------|---------|-----------|-------|
 | FR-001 | {요약} | {route-list} | {Component-list} | {sub-task-list} |
 | FR-002 | {요약} | {route-list} | {Component-list} | {sub-task-list} |
 | FR-003 | {요약} | {route-list} | {Component-list} | {sub-task-list} |
@@ -32,22 +32,13 @@
 - {FeatureList}
 - {FeatureModal}
 
-## 3. State Management
+## 3. 데이터
 
-| Scope | Library | Note |
-|-------|---------|------|
-| Auth | {프로젝트 표준 — Supabase / Auth.js / 자체} | session, user |
-| Form | {react-hook-form + zod 등} | {대상 화면} |
-| Server data | {TanStack Query / SWR / RTK Query} | {목록/페이지네이션 화면} |
-| UI state | {jotai / zustand / Context} | modal, toast 등 |
+저장소가 이미 쓰는 상태 관리와 요청 방식을 따른다. 새로 정해야 하는 것만 적는다.
 
-## 4. Data Fetching Patterns
-
-| Screen | API | Strategy |
-|--------|-----|----------|
-| {route-1} | {endpoint} | {query / mutation / optimistic} |
-| {route-2} | {endpoint} | {query + filter} |
-| {route-3} | {endpoint} | {query + pagination} |
+| Screen | API | 읽기 / 쓰기 | 캐시·갱신 조건 |
+|--------|-----|-------------|----------------|
+| {route-1} | {endpoint} | {읽기} | {언제 다시 불러오는가} |
 
 ## 5. Routing
 
@@ -64,28 +55,11 @@ app/
 
 > **모바일(`--platform=mobile`)인 경우**: 라우팅이 React Navigation Stack/Tab/Drawer 구조로 변환됨. 화면명을 라우트 키 대신 NavigatorScreenName으로 사용.
 
-## 6. Suggested Implementation Order
+## 6. 구현 순서
 
-Task Plan(`docs/todo_plan/PLAN_{feature-name}.md`)에 반영할 순서:
+FR 의존성과 우선순위로 정하고 `docs/todo_plan/PLAN_{feature-name}.md`에 반영한다. 화면이 함께 쓰는 것을 먼저 둔다.
 
-1. **Phase 1: Foundation**
-   - 프로젝트 부트스트랩 (프레임워크 + 스타일)
-   - 데이터 레이어 / 마이그레이션
-   - 인증
-
-2. **Phase 2: {Primary User} Path**
-   - {핵심 화면 1}
-   - {핵심 화면 2}
-   - {보조 요소}
-
-3. **Phase 3: {Secondary User} Path**
-   - {관리/제한 화면}
-   - {익스포트 또는 부가 기능}
-
-4. **Phase 4: Polish**
-   - 반응형 마무리
-   - 에러 처리 / 빈 상태
-   - 부가 기능 (Should/Could)
+1. {FR-00X} — {화면} — {먼저 하는 이유}
 
 ## 7. Open Questions Carried Over
 
@@ -94,7 +68,7 @@ Task Plan(`docs/todo_plan/PLAN_{feature-name}.md`)에 반영할 순서:
 - [ ] {결정 보류 항목 1}
 - [ ] {결정 보류 항목 2}
 
-**규칙**: 이 질문들은 `/implement` 진행 중 즉시 결정하거나, 결정 보류 시 코드 주석으로 TODO 표시.
+**규칙**: `/implement`가 Step 6에서 승인받기 전에 모두 묻고, 결정이나 보류를 이 목록에 적는다. 남은 질문이 없으면 "없음"이라고 쓴다.
 
 ## 8. Acceptance Mapping for /implement
 

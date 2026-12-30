@@ -3,16 +3,10 @@ description: |
   Generate structured PRD documents from vague feature requests, and deliver them
   where the team reads documents: a Confluence page, a .docx for Google Docs, or Markdown.
 
-  Trigger keywords:
-  - Commands: "/prd", "PRD 작성해줘", "기능 정의서", "요구사항 문서"
-
-  - Natural language (바이브 코더 친화):
-    - "~하는거 만들고 싶어", "~하는 기능 필요해"
-    - "~할 수 있게 해줘", "~하는 앱 만들어줘"
-    - "~하는 서비스 기획해줘", "이런 거 가능해?"
-    - "아이디어가 있는데", "기능 추가하고 싶어"
-    - "~하는 사이트 만들어줘", "~하는 시스템 구축해줘"
-    - "컨플루언스에 PRD 올려줘", "PRD 워드로 뽑아줘", "PRD 영어로 써줘"
+  Use when the user asks for a PRD, a requirements document, or a feature spec to be written.
+  Not for questions about whether something is possible, or requests to build something right away.
+  Trigger keywords: "/prd", "PRD 작성해줘", "기능 정의서", "요구사항 문서", "서비스 기획해줘",
+  "컨플루언스에 PRD 올려줘", "PRD 워드로 뽑아줘", "PRD 영어로 써줘".
 ---
 
 # PRD Generation
@@ -80,9 +74,8 @@ Overview와 Metrics / KPIs에는 근거 수치가 들어간다. 대화나 저장
 3. **검증 가능하게** — 모든 시나리오에 수용 기준
 4. **읽는 사람의 말로** — Overview부터 Metrics / KPIs까지는 엔지니어가 아닌 사람도 읽는다.
    내부 식별자와 약어를 풀어 쓴다. 기술 용어는 Technical Requirements에서 쓴다.
-5. API 명세는 Request / Response / Error를 모두 정의한다.
-   REST 외(GraphQL / gRPC / WebSocket / OpenAPI) 템플릿이 필요하면
-   `${CLAUDE_PLUGIN_ROOT}/commands/references/prd-api-templates.md`를 읽는다.
+5. API 명세는 Request / Response / Error / 인가 주체를 모두 정의한다. 형식은 저장소의 기존 API를 따르고,
+   GraphQL·gRPC·WebSocket이면 그 방식의 스키마로 쓴다.
 
 영어로 쓸 때도 같은 규칙이다. 한국어 초안을 옮기지 않고 처음부터 영어로 쓴다.
 
@@ -125,8 +118,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/prd_wording.py" <PRD.md 경로>
 - 뜻이 달라지는 고침은 하지 않는다. 표현만 고친다.
 - 고친 뒤 스크립트를 다시 돌려 남은 것을 본다. 일부러 남긴 표현은 이유를 한 줄로 알린다.
 
-`Language`가 `en`이면 스크립트를 돌리지 않는다. 대신 한 번 읽으며 뜻 없는 강조어
-(seamless, robust, leverage, cutting-edge 등)와 수치 없는 주장을 덜어 낸다.
+`Language`가 `en`이면 스크립트를 돌리지 않는다. 대신 `${CLAUDE_PLUGIN_ROOT}/skills/wigtn-writing/SKILL.md`의 영어 표로 한 번 읽고,
+수치 없는 주장을 덜어 낸다.
 
 ## Step 8 — 내놓기
 

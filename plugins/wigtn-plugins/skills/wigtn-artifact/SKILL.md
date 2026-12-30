@@ -15,17 +15,17 @@ description: >-
   고쳐 달라고 하면 이 스킬을 쓴다. Triggers on: '아티팩트 만들어줘', '아티팩트로
   정리', '아티팩트 다듬어줘', '아티팩트 깎아줘', '페이지로 만들어줘', '공유할 페이지',
   '현황 페이지', '연구 보고서', '연구보고서 아티팩트', '논문 정리 페이지', '행간 넓혀줘',
-  '여백 더 줘', 'artifact', 'research report', 'polish the artifact'.
+  '여백 더 줘', 'artifact', 'research report', 'polish the artifact'. 제품이나 웹앱의 화면 코드를 고치는 일에는 쓰지 않는다.
 ---
 
 # WIGTN 아티팩트
 
 아티팩트를 한 번에 완성하려 하지 않는다. 읽을 수 있는 첫 판을 빨리 게시한 뒤 같은 주소에서
 한 층씩 깎아 낸다. 이 스킬은 그 순서와, 깎을 때마다 흔들리지 않아야 할 WIGTN 기준을 정한다.
-연구 보고서(`research`)만 예외로, 수치와 주장을 교차 검증한 판을 첫 판으로 게시한다.
+연구 보고서(`research`)만 예외로, 수치와 주장을 원고와 대조한 판을 첫 판으로 게시한다.
 
 페이지 규약(문서 뼈대, CDN 허용 목록, 테마 토큰 구조, 좁은 화면 대응)은 `artifact-design`
-스킬이 정한다. 이 스킬은 그 위에 얹는 기준이다. 둘이 부딪히면 사용자의 말 → 이 스킬 →
+스킬이 정한다. 이 스킬은 그 위에 얹는 기준이다. 글의 말투는 `../wigtn-writing/SKILL.md`를 따른다. 둘이 부딪히면 사용자의 말 → 이 스킬 →
 `artifact-design` 순서로 따른다.
 
 ## 기준
@@ -60,7 +60,7 @@ description: >-
 
 ### 색은 WIGTN 퍼플 한 점
 
-WIGTN의 시그니처는 워드마크 `wigtn.` 끝의 퍼플 마침표 하나다. 페이지에서도 퍼플은 넓게
+WIGTN의 시그니처는 워드마크 `WIGTn.` 끝의 퍼플 마침표 하나다. 페이지에서도 퍼플은 넓게
 칠하는 색이 아니라 찍는 색이다.
 
 | 토큰 | 값 | 쓰는 곳 |
@@ -94,17 +94,11 @@ WIGTN의 시그니처는 워드마크 `wigtn.` 끝의 퍼플 마침표 하나다
 폭 980px 아래에서 목차가 위쪽 띠가 되면 긴 안내서와 수치 소개서는 로고를 머리로 옮긴다.
 연구 보고서는 목차가 본문 위 상자가 되므로 그 상자 맨 위에 그대로 둔다.
 
-- 로고 파일은 팀 전용이라 공개 저장소에 없다. `scripts/start.py`가 `--logo`로 준 경로, 환경 변수
-  `WIGTN_LOGO`, `../wigtn-ppt/assets/logo/WIGTN_LOGO_NAVY.png`, 소스 저장소의
-  `docs/images/WIGTN_LOGO_NAVY.png` 순서로 찾는다. 찾으면 ImageMagick(`magick`)으로 투명한 여백을 잘라 폭 480px로 줄인 뒤
-  `brand/wigtn-logo.png`에 두고 게시할 `files` 줄에도 넣는다.
-- 찾지 못하면 `../wigtn-ppt/references/brand.md`의 CSS 워드마크(`WIGTn.`)를 넣는다. 오류 없이
-  넘어가므로 게시한 뒤 로고가 그림으로 나왔는지 본다.
-- 로고는 `magick`이 경고 없이 끝까지 읽은 PNG만 넣는다. Pillow는 픽셀 행이 모자란 PNG도 오류 없이
-  읽기 때문에 판정에 쓰지 않는다. `magick`이 없으면 로고 파일을 넣지 않는다.
-- 작업 폴더에 `brand/wigtn-logo.png`가 이미 있으면 덮어쓰지 않는다. 온전한 PNG면 그대로 쓴다.
-  아니면 워드마크를 넣는다. 이때 `--logo`를 주면 멈춘다. `WIGTN_LOGO`만 있으면 이미 있는 로고를 먼저 쓴다.
-- `--logo`나 `WIGTN_LOGO`로 준 파일을 쓸 수 없으면 멈춘다. 자동으로 찾은 파일이면 워드마크로 넘어간다.
+- 로고를 직접 그리거나 글자로 흉내 내지 않는다. `scripts/start.py`가 설치된 로고 파일을 찾아 여백을 자르고
+  `brand/wigtn-logo.png`에 둔다. 게시할 `files` 줄에도 넣어 준다.
+- `로고 파일이 없어 워드마크를 넣었다`가 나오면 아직 설치하지 않은 것이다.
+  `../wigtn-ppt/references/brand.md`의 "로고 설치"를 한 번 하고 새 작업 폴더로 다시 만든다.
+- 다른 파일을 쓰려면 `--logo <PNG>`를 준다. 이미 있는 `brand/wigtn-logo.png`는 덮어쓰지 않는다.
 - 원본 비율을 지키고 색, 그림자, 회전을 더하지 않는다. 로고 안에 퍼플 점이 있으니 옆에 점을
   또 찍지 않는다.
 
@@ -182,7 +176,7 @@ Pretendard는 Google Fonts에 없어서 파일로 함께 게시한다(레퍼런�
 
 ### 2. 첫 판
 
-1. Artifact 도구의 `quickstart`를 부른다. 일반 페이지면 `artifact-design` 규약을 읽는다.
+1. Artifact 도구의 `quickstart`를 부른다. 페이지 규약이 함께 나오지 않았으면 `artifact-design`을 읽는다.
 2. 작업 파일을 만든다. 1단계에서 고른 형식을 넣는다.
 
    ```bash
@@ -198,8 +192,7 @@ Pretendard는 Google Fonts에 없어서 파일로 함께 게시한다(레퍼런�
 4. 도식이 필요하면 `references/diagrams.md`를, 차트가 필요하면 `dataviz`를 먼저 읽는다.
    차트·도식의 글자와 선 색도 위 토큰에서 가져온다.
 5. 렌더 결과를 한 번 보고 글꼴·로고 파일과 함께 게시한다. 연구 보고서(`research`)는 예외다.
-   첫 게시와 주소 공유 전에 `references/research.md`의 "게시 전 교차 검증"을 마치고 반영본을
-   한 번 더 확인받는다. 수치와 주장이 원고와 맞는지가 구조보다 먼저다.
+   첫 게시 전에 `references/research.md`의 "게시 전 대조"를 마친다. 수치와 주장이 원고와 맞는지가 구조보다 먼저다.
 
 형식마다 목차가 다르다. 뼈대에 이미 들어 있으니 다른 형식의 목차로 바꿔 끼우지 않는다.
 
@@ -216,7 +209,7 @@ Pretendard는 Google Fonts에 없어서 파일로 함께 게시한다(레퍼런�
 꺼져 있어도 목차는 링크로 동작하고 연구 보고서는 모든 tab의 내용이 차례로 보인다.
 
 첫 판의 목표는 구조가 맞는 것이다. 세부를 붙들고 있지 말고 주소부터 건넨다. 연구 보고서는
-위 5번대로 교차 검증을 마친 판부터 건넨다.
+위 5번대로 대조를 마친 판부터 건넨다.
 
 작업 파일은 만든 때의 `assets/base.html`을 복사한 것이다. 스킬의 `base.html`을 나중에 고쳐도
 이미 만든 작업 파일에는 들어가지 않는다. 필요한 규칙은 작업 파일에 직접 옮긴다.
@@ -226,7 +219,8 @@ Pretendard는 Google Fonts에 없어서 파일로 함께 게시한다(레퍼런�
 
 ### 3. 깎는다
 
-한 번에 한 층만 고친다. 층을 섞으면 무엇이 나아졌는지 사용자도 나도 알 수 없다.
+위 층부터 차례로 고친다. 구조가 바뀌면 간격과 색 손질을 다시 해야 하기 때문이다. 사용자가 여러 층을 한 번에
+말했으면 그 순서로 모두 고쳐 한 번에 게시한다. 층마다 나눠 게시하거나 확인받지 않는다.
 
 | 층 | 보는 것 | 흔한 손질 |
 |---|---|---|
@@ -235,7 +229,7 @@ Pretendard는 Google Fonts에 없어서 파일로 함께 게시한다(레퍼런�
 | 색과 강조 | 퍼플이 몇 군데에 있는가, 눈이 먼저 가는 곳 | 강조 줄이기, 역할 하나로 모으기 |
 | 세부 | 좁은 화면, 표 넘침, 정렬 | 줄바꿈, 가로 스크롤 블록, 기준선 맞추기 |
 
-- 위 층이 정리되기 전에 아래 층을 만지지 않는다. 구조가 바뀌면 간격과 색 손질을 다시 해야 한다.
+- 말한 층만 고친다. 다른 층에서 고칠 것이 보이면 고치지 않고 한 줄로 알린다.
 - 사용자의 말을 층으로 옮겨 읽는다. "답답하다"는 대개 간격, "눈에 안 들어온다"는 구조나 강조,
   "산만하다"는 색이다. 어느 층인지 모르겠으면 고치기 전에 한 번 묻는다.
 - 간격 요청은 요소별 값이 아니라 토큰을 고친다. 한 곳만 벌리면 다른 곳과 리듬이 어긋난다.
@@ -263,16 +257,6 @@ Pretendard는 Google Fonts에 없어서 파일로 함께 게시한다(레퍼런�
 
 ## 파일
 
-- `assets/base.html`: 토큰, 글자 규칙, 공통 부품(장 제목, 사실 띠, 상태 칩, 목차, 로고, 포인트 글자) 스타일. 형식 뼈대의 머리가 된다.
-- `assets/formats/`: 형식별 뼈대 다섯(`brief`, `guide`, `data`, `status`, `research`). 목차가 형식마다 다르다.
-- `assets/nav.html`: 목차의 현재 위치 표시와 읽은 정도 막대 스크립트.
-- `assets/tabs.html`: 연구 보고서의 tab 전환, tab별 목차, 지금 읽는 절 표시 스크립트.
-- `scripts/start.py`: 형식을 받아 작업 파일을 조립하고 Pretendard(SIL OFL 1.1)를 받아 둔다. 팀 로고 파일을 찾아 `brand/`에 둔다. 없으면 워드마크를 넣는다. `--standalone`은 `wigtn-html` 스킬이 쓴다.
-- `references/formats.md`: 형식을 묻는 AskUserQuestion 모양과, 답을 뼈대로 옮기는 표.
-- `references/research.md`: 연구 보고서 형식의 절 순서, 절마다 쓰는 법, 넣지 않는 것, figure 뽑기, 게시 전 교차 검증.
-- `references/patterns.md`: 긴 문서형 페이지의 뼈대와 부품. 필요한 항목만 읽는다.
-- `references/corpus.md`: 레퍼런스별 측정값 비교, 패턴의 근거, 레퍼런스를 더하는 순서.
-- `references/diagrams.md`: 도식을 그리기 전에 정할 것, 세 가지 방식과 고르는 기준, `diagram.mjs` 입력 형식.
-- `scripts/diagram.mjs`: 노드·선 목록(JSON)을 ELK로 배치해 페이지 토큰을 쓰는 SVG 조각을 낸다. 겹침을 검사한다.
-- `assets/diagram-example.json`: `diagram.mjs` 입력 예시.
-- `scripts/measure.py`: 아티팩트 HTML 한 개에서 형식 수치를 뽑는다.
+- `assets/base.html` 토큰과 공통 부품 · `assets/formats/` 형식별 뼈대 · `assets/nav.html`, `assets/tabs.html` 목차와 tab 동작
+- `scripts/start.py` 작업 파일 조립 · `scripts/diagram.mjs` 도식 배치 · `scripts/measure.py` 형식 수치 재기
+- `references/formats.md` 형식 고르기 · `research.md` 연구 보고서 · `patterns.md` 부품 · `diagrams.md` 도식 · `corpus.md` 레퍼런스 기록

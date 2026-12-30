@@ -134,5 +134,23 @@ check "감지되는 검사기 없음 -> 무마찰" 0 "$(run 'git commit -m x')"
 check "  생성하지 않는다" "no" "$([ -e .wigtn/checks.sh ] && echo yes || echo no)"
 
 echo
+echo "== .wigtn/ 커밋 혼입 방지 (info/exclude) =="
+LIB="$REPO_ROOT/plugins/wigtn-plugins/hooks/checks-lib.sh"
+AC="$REPO_ROOT/plugins/wigtn-plugins/commands/auto-commit.md"
+ignored() { git check-ignore -q "$1" && echo yes || echo no; }
+setup_repo
+printf '*.local' > .git/info/exclude   # 마지막 줄에 개행이 없다
+for _ in 1 2 3; do bash -c '. "$1"; wigtn_exclude_dir' _ "$LIB"; done
+check "개행 없는 파일: 기존 패턴이 살아 있다" yes "$(ignored a.local)"
+check "개행 없는 파일: .wigtn/ 도 유효하다" yes "$(ignored .wigtn/gate-pass)"
+check "세 번 실행해도 한 줄만 있다" 1 "$(grep -cxF '.wigtn/' .git/info/exclude)"
+setup_repo; rm -rf .git/info
+CLAUDE_PLUGIN_ROOT="$REPO_ROOT/plugins/wigtn-plugins" bash -c "$(grep wigtn_exclude_dir "$AC")"
+check "/auto-commit 명령: info 폴더가 없어도 적는다" yes "$(ignored .wigtn/gate-pass)"
+git worktree add -q "$TMP/wt" 2>/dev/null
+check "worktree 에서도 무시된다" yes "$(cd "$TMP/wt" && mkdir -p .wigtn && ignored .wigtn/gate-pass)"
+git worktree remove --force "$TMP/wt"
+
+echo
 echo "결과: $PASS 통과 / $FAIL 실패"
 [ "$FAIL" -eq 0 ]

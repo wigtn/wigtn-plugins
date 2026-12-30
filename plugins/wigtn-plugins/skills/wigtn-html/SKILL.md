@@ -52,7 +52,8 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion
 제목은 주제("성능 결과")가 아니라 주장을 담는다. 말투는 늘 개조식이다. 명사나 명사형으로 끝낸다
 ("캐시 도입 후 응답 시간 절반으로 감소", "묶는 단계 하나로 파일 한 개 보장"). "~한다", "~했다",
 "~입니다"로 끝나는 서술문 제목은 쓰지 않는다. 구간 이름과 표지 제목도 같다. 제목 아래의 요지와
-본문은 문장으로 써도 된다.
+본문은 문장으로 써도 된다. 상투어와 번역투는
+`../wigtn-writing/SKILL.md`를 따른다.
 
 ### 2. 작업 파일을 만든다
 
@@ -65,6 +66,10 @@ python3 scripts/deck.py <작업 폴더>
 
 파일은 `A/assets/base.html`의 토큰에 `assets/deck.html`의 발표 뼈대를 이어 붙인 온전한 문서다.
 장표마다 본보기가 하나씩 들어 있다. 필요한 만큼 복사하고 쓰지 않는 것은 지운다.
+
+표지에는 WIGTN 로고가 그림으로 들어간다. 직접 그리지 않는다. `로고 파일이 없어 워드마크를 넣었다`가
+나오면 `P/references/brand.md`의 "로고 설치"를 한 번 하고 다시 만든다. WIGTN 발표가 아니면 표지의
+`.cover-logo`를 지운다.
 
 ### 3. 장표를 채운다
 
@@ -220,8 +225,7 @@ python3 scripts/pack.py <작업 폴더>/index.html --out <내보낼 경로>.html
 장표를 한 장씩 찍어 본다. 주소 끝의 `#3`은 3쪽을 연다. `?steps=all`은 단계 공개를 모두 펼친다.
 
 ```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-  --window-size=1280,720 --screenshot=<작업 폴더>/s3.png "file://<내보낼 경로>.html?steps=all#3"
+python3 scripts/shot.py "file://<내보낼 경로>.html?steps=all#3" --width 1280 --height 720 --out <작업 폴더>/s3.png
 ```
 
 - 글이나 그림이 무대 아래로 잘린 장이 없는가

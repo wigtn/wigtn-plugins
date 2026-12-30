@@ -4,12 +4,13 @@
     python3 scripts/shot.py <주소> --out <작업 폴더>/img/<이름>.png
                             [--width 1280] [--height 900] [--crop x,y,w,h] [--wait 4000]
 
-헤드리스 Chrome으로 페이지 위쪽을 찍는다. --crop은 찍은 그림에서 쓸 부분만 잘라 낸다(CSS px 기준,
+헤드리스 Chrome으로 페이지 위쪽을 찍는다. 만든 장표를 확인할 때는 file:// 주소를 준다. --crop은 찍은 그림에서 쓸 부분만 잘라 낸다(CSS px 기준,
 그림은 2배 해상도로 저장된다). 스크롤해야 보이는 곳은 --height를 키워 길게 찍은 뒤 잘라 낸다.
 로그인해야 보이는 페이지와 결제해야 보이는 글은 찍지 않는다. 찍은 그림을 고쳐 그리지 않는다.
 """
 import argparse
 import datetime
+import os
 import pathlib
 import shutil
 import subprocess
@@ -19,6 +20,8 @@ CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    *(str(pathlib.Path(os.environ[v]) / exe) for v in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")
+      if os.environ.get(v) for exe in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe")),
     "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "msedge",
 ]
 
@@ -43,8 +46,9 @@ def main():
     ap.add_argument("--wait", type=int, default=4000, help="페이지가 그려지기를 기다리는 시간(ms)")
     a = ap.parse_args()
 
-    if not a.url.startswith(("http://", "https://")):
-        sys.exit("주소는 http:// 나 https:// 로 시작해야 한다.")
+    local = a.url.startswith("file://")
+    if not local and not a.url.startswith(("http://", "https://")):
+        sys.exit("주소는 http://, https://, file:// 가운데 하나로 시작해야 한다.")
     chrome = find_chrome()
     if not chrome:
         sys.exit("Chrome이나 Chromium을 찾지 못했다. 설치한 뒤 다시 돌리거나, 직접 찍은 그림을 img/ 에 넣는다.")
@@ -76,8 +80,10 @@ def main():
         size = f", {im.width // 2}×{im.height // 2}px"
     except ImportError:
         pass
-    today = datetime.date.today().isoformat()
     print(f"찍음: {out} ({out.stat().st_size // 1024}KB{size})")
+    if local:
+        return
+    today = datetime.date.today().isoformat()
     print(f"출처 줄에 적을 것: {a.url} ({today} 확인)")
     print("그림을 Read로 열어 쓸 부분이 찍혔는지 본다. 쿠키 안내나 로그인 창이 가렸으면 쓰지 않는다.")
 

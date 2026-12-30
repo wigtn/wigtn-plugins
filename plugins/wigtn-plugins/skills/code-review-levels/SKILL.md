@@ -1,20 +1,12 @@
 ---
 name: code-review-levels
-description: Reference documents for deep code review (Level 3) and architecture review (Level 4). Used by code-reviewer agent for advanced review levels.
-allowed-tools: Read
+description: Deep review (Level 3) and architecture review (Level 4) guides that the code-reviewer agent reads. Use when the user asks for a deep or architecture-level code review.
+allowed-tools: Read, Grep, Glob, Bash
 ---
 
-# Code Review Levels Reference
+# 심층 리뷰
 
-`code-reviewer` 에이전트가 Level 3/4 리뷰 시 참조하는 상세 가이드입니다.
+`code-reviewer` 에이전트의 기준과 출력 형식을 그대로 쓰고, 필요한 문서 하나만 더 읽는다.
 
-## Available References
-
-| Level | File | 용도 |
-|-------|------|------|
-| Level 3 (Deep) | [deep-review.md](deep-review.md) | 호출 체인, 에지 케이스, 동시성, 보안 심층 분석 |
-| Level 4 (Architecture) | [architecture-review.md](architecture-review.md) | SOLID 원칙, 의존성 분석, 계층 위반 탐지, 확장성 |
-
-## Usage
-
-`code-reviewer` 에이전트가 Level 3 또는 4 리뷰를 수행할 때 해당 파일을 Read하여 프로토콜을 따릅니다.
+- [deep-review.md](deep-review.md): 호출 체인, 경계 입력, 동시성, 부분 실패, 보안
+- [architecture-review.md](architecture-review.md): 의존 방향, 경계, 데이터 소유권, 규모, 운영

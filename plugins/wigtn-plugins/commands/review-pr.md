@@ -1,15 +1,11 @@
 ---
 argument-hint: "<PR번호 또는 URL>"
-description: GitHub PR을 터미널에서 리뷰합니다. PR diff를 분석하고, 코드 리뷰 점수를 매기고, 리뷰 코멘트를 남깁니다. Trigger on "/review-pr", "PR 리뷰해줘", "리뷰해줘", "PR 봐줘", "코드 리뷰", "review this PR".
+description: GitHub PR을 터미널에서 리뷰합니다. PR diff에서 findings를 찾아 근거와 함께 보고하고, 확인받은 뒤 리뷰 코멘트를 남깁니다. PR 번호나 URL이 있는 리뷰 요청에 씁니다. Trigger on "/review-pr", "PR 리뷰해줘", "PR 봐줘", "review this PR".
 ---
 
 # Review PR
 
 GitHub Pull Request를 터미널에서 리뷰하고 피드백을 남깁니다.
-
-## Pipeline Position
-
-`[/prd] → [/implement] → [/auto-commit] → PR 생성` 이후, 동료가 `[/review-pr #123]`으로 리뷰 결과 + 코멘트를 남기는 단계.
 
 ## Usage
 
@@ -50,65 +46,32 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/pr-context.sh" $PR_NUMBER
 - `state: CLOSED` → "닫힌 PR입니다. 리뷰를 계속할까요?" (AskUserQuestion)
 - `state: OPEN` → 정상 진행
 
-**정보 요약 출력:**
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  PR #123: Add user authentication API                       │
-├─────────────────────────────────────────────────────────────┤
-│  Author: @username                                          │
-│  Branch: feature/user-auth → main                           │
-│  Files: 5 changed (+234, -12)                               │
-│  Status: OPEN | Reviews: 0 approved, 0 changes requested    │
-└─────────────────────────────────────────────────────────────┘
-```
+제목, 작성자, 브랜치, 파일 수와 증감, 상태를 한두 줄로 보여준다.
 
 ### Step 2: 변경사항 분석
 
-> **연동**: `pr-reviewer` 에이전트를 호출합니다.
+`code-reviewer` 에이전트 하나에 PR 메타데이터, diff, 기존 리뷰를 넘긴다. severity와 finding 형식은 그 에이전트가 정한다.
+PR이라서 더 볼 것도 함께 넘긴다: 설명과 실제 변경의 일치, 불필요한 파일, 이미 달린 리뷰와 겹치는 지적 제외.
 
-**리뷰 레벨별 동작:**
+| Level | 범위 |
+|-------|------|
+| 1 (Quick) | diff만 |
+| 2 (Standard, 기본) | diff + 변경 파일 전체 + 관련 테스트 |
+| 3 (Deep) | `${CLAUDE_PLUGIN_ROOT}/skills/code-review-levels/deep-review.md`를 읽고 따르게 한다 |
+| 4 (Architecture) | `${CLAUDE_PLUGIN_ROOT}/skills/code-review-levels/architecture-review.md`를 읽고 따르게 한다 |
 
-| Level | 분석 범위 | 에이전트 |
-|-------|----------|---------|
-| 1 (Quick) | 린트 수준, 포맷팅, 명명 규칙 | `pr-reviewer` 단독 |
-| 2 (Standard) | 5-Category 전체 평가 | `pr-reviewer` (병렬 이득이 크면 병렬) |
-| 3 (Deep) | 호출 체인, 에지 케이스, 보안 | `pr-reviewer` + `deep-review` 스킬 |
-| 4 (Architecture) | SOLID, 계층 위반, 확장성 | `pr-reviewer` + `architecture-review` 스킬 |
-
-**병렬 리뷰 (Level 2+, 변경 범위가 넓을 때):** 변경 영역(모듈/디렉토리)별로 리뷰어를 나눠 실행한 뒤 findings를 합쳐 롤업한다. 렌즈 분할은 하지 않는다.
+서로 독립적인 모듈 여럿이 크게 바뀐 PR만 모듈별로 나눠 실행하고 findings를 합친다.
 
 ### Step 3: 리뷰 결과 출력
 
-#### Coverage-First 보고
+판정(critical/major/minor 건수와 추천 판단)을 먼저, 이어서 findings를 심각한 순서로 모두 보여준다.
+각 finding은 `파일:라인`, 문제, 영향, 고치는 법, confidence를 담는다.
 
-findings는 severity로 사전 필터링하지 않고 전량 보고하되 각 finding에 `severity`(critical/major/minor/info)와 `confidence`(high/medium/low)를 표기한다(recall 우선, 취사선택은 하류에 위임).
-
-```markdown
-## PR Review Result
-
-### PR #123: Add user authentication API
-
-| 판정 | critical | major | minor |
-|------|---------|-------|-------|
-| **PASS / WARN / FAIL** | N | N | N |
-
-### Findings
-
-#### Critical (즉시 수정 필요)
-- 없음
-
-#### Major (수정 권장)
-- `src/api/auth.ts:45` — 에러 응답에 내부 스택 트레이스 노출
-  → try-catch에서 generic error message 반환 권장
-
-#### Minor (개선 제안)
-- `src/types/auth.ts:12` — `any` 타입 사용
-  → 구체적인 타입 정의 권장
-
-### Recommendation
-✅ APPROVE — 전반적으로 양호한 품질. Major 이슈 1건 수정 권장.
-```
+| 롤업 | 추천 |
+|---|---|
+| critical ≥1 또는 major ≥3 | Request Changes |
+| critical 0, major 1~2 | Comment |
+| critical 0, major 0 | Approve |
 
 ### Step 4: GitHub 리뷰 제출 (선택)
 
@@ -130,10 +93,9 @@ options:
     description: "로컬 결과만 확인하고 종료합니다"
 ```
 
-**`--approve` 플래그 사용 시 (findings 롤업 기준 — 노이즈 큰 점수로 자동 승인하지 않음):**
+**`--approve` 플래그 사용 시:**
 - **PASS** (critical 0, major 0): 사용자 확인 없이 자동 Approve + 코멘트
 - **WARN/FAIL** (major ≥1 또는 critical ≥1): AskUserQuestion으로 확인 (자동 승인 불가)
-- 코멘트에는 롤업 판정(critical/major/minor 건수)만 쓴다. 합산 점수는 쓰지 않는다.
 
 **GitHub 리뷰 제출:**
 
@@ -142,17 +104,12 @@ options:
 gh pr review $PR_NUMBER --approve --body "$(cat <<'EOF'
 ## Code Review (by Claude)
 
-**Quality Gate: PASS — critical 0, major 1, minor 1**
+**critical 0 · major 0 · minor 1**
 
 ### Summary
-- 전반적으로 양호한 코드 품질
-- 인증 로직이 잘 분리되어 있음
-- 테스트 커버리지 적절
+두세 문장
 
 ### Findings
-#### Major
-- `src/api/auth.ts:45` — 에러 응답에 내부 스택 트레이스 노출
-
 #### Minor
 - `src/types/auth.ts:12` — `any` 타입 사용 → 구체적인 타입 정의 권장
 
@@ -183,98 +140,10 @@ gh api repos/{owner}/{repo}/pulls/$PR_NUMBER/comments \
 
 ### Step 5: 결과 요약
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  ✅ PR Review Complete                                       │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│  PR #123: Add user authentication API                       │
-│  Gate: PASS/WARN/FAIL (critical N / major N / minor N)      │
-│  Decision: (판단)                                           │
-│                                                             │
-│  📝 GitHub Actions:                                         │
-│  • Review comment posted                                    │
-│  • 1 inline comment (Major issue)                           │
-│  • Status: Approved                                         │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
-```
-
-## Review Decision Matrix
-
-| 점수 | 추천 판단 | 설명 |
-|------|----------|------|
-| **90+** | ✅ Approve | 즉시 머지 가능 |
-| **80-89** | ✅ Approve (with suggestions) | 머지 가능, 사소한 개선점 |
-| **70-79** | 💬 Comment | 머지 전 개선 권장 |
-| **60-69** | ❌ Request Changes | 수정 후 재리뷰 필요 |
-| **<60** | ❌ Request Changes | 상당한 수정 필요 |
-| Security Critical | ❌ Request Changes (강제) | 보안 이슈 발견 시 점수와 무관하게 FAIL/차단 — 해결 필수 |
-
-## Integration Points
-
-### 호출하는 에이전트
-
-| 구성요소 | 역할 | 호출 조건 |
-|----------|------|----------|
-| `pr-reviewer` 에이전트 | PR diff 기반 코드 리뷰 | 항상 |
-
-### 외부 도구
-
-| 도구 | 용도 |
-|------|------|
-| `gh pr view` | PR 메타데이터 조회 |
-| `gh pr diff` | PR diff 가져오기 |
-| `gh pr review` | 리뷰 제출 (approve/request-changes/comment) |
-| `gh api` | 인라인 코멘트 |
+판정, 남긴 리뷰 종류, 인라인 코멘트 수, PR 링크를 두세 줄로 알린다.
 
 ## Rules
 
-1. **사용자 확인 필수**: GitHub에 리뷰를 제출하기 전 반드시 AskUserQuestion으로 확인 (`--approve` 80+ 제외)
-2. **증거 기반**: 모든 이슈는 파일명, 라인번호, 코드 스니펫, 수정 제안 포함
-3. **건설적 피드백**: 비판이 아닌 개선 방향 제시
-4. **기존 리뷰 존중**: 이미 달린 리뷰/코멘트를 확인하고 중복 피드백 회피
-5. **Security Zero-Tolerance**: 보안 이슈(Security Critical) 발견 시 점수와 무관하게 FAIL/차단(Request Changes)
-6. **인라인 코멘트**: Critical/Major 이슈만 인라인으로, Minor/Info는 본문에 포함
-7. **PR 작성자 배려**: 긍정적인 부분도 언급, 학습 관점의 피드백
-8. **점수는 근거와 함께**: 보고하는 모든 점수는 구체적 findings(파일/라인/근거)와 함께 제시 — 근거 없는 단순 숫자만 출력 금지
-
-## Examples
-
-### 기본 리뷰
-
-```
-입력: /review-pr 123
-
-결과:
-PR #123: Add user authentication API
-Gate: PASS — critical 0 / major 1 / minor 2
-- 1 Major issue (인라인 코멘트)
-- 2 Minor suggestions
-GitHub에 리뷰 코멘트를 남겼습니다.
-```
-
-### 심층 리뷰
-
-```
-입력: /review-pr 123 --level 3
-
-결과:
-PR #123: Add user authentication API
-Gate: WARN — critical 0 / major 2 / minor 3 → COMMENT (수정 권장)
-- 호출 체인 분석: AuthService → UserRepo → DB (3단계)
-- 에지 케이스 3건 발견
-- 동시성 이슈 1건
-GitHub에 상세 리뷰 코멘트를 남겼습니다.
-```
-
-### 로컬만 확인
-
-```
-입력: /review-pr 123 --no-comment
-
-결과:
-PR #123: Add user authentication API
-Gate: PASS — critical 0 / major 0 / minor 1
-(GitHub에 코멘트를 남기지 않았습니다)
-```
+1. GitHub에 제출하기 전에 AskUserQuestion으로 확인한다. `--approve`를 주었고 critical 0, major 0일 때만 확인 없이 승인한다.
+2. 보안 critical이 있으면 다른 결과와 무관하게 Request Changes를 추천한다.
+3. critical·major는 인라인으로, minor는 본문에 남긴다. 건수를 적고 점수는 적지 않는다.
